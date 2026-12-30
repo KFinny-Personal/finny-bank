@@ -1,4 +1,4 @@
-"""python3 work/typography.py   # requires demo on loopback port 48322, Playwright WebKit.
+"""python3 work/typography.py   # requires demo on loopback port 48345, Playwright WebKit.
 Synthetic 150% text stress scales computed px values in RAM. Contrast includes
 solid backgrounds only. 44 px control size is a design target. No screenshots saved.
 """
@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 from hashlib import sha256
 from collections import defaultdict
 
-URL='http://127.0.0.1:48322/'
+URL='http://127.0.0.1:48345/'
 TEST=r"""({scale,stress})=>{
  const results=[]
  const saved=[accounts[0][0],accounts[0][1],tx[0][0],tx[0][1]]

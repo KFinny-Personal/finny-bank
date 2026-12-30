@@ -1,11 +1,11 @@
-"""python3 work/startup.py with the demo served on 127.0.0.1:48322."""
+"""python3 work/startup.py with the demo served on 127.0.0.1:48345."""
 import json
 import os
 import sys
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
 
-BASE = os.getenv('QA_BASE', 'http://127.0.0.1:48322/')
+BASE = os.getenv('QA_BASE', 'http://127.0.0.1:48345/')
 assert urlparse(BASE).hostname == '127.0.0.1'
 TRACE = r"""
 (() => {

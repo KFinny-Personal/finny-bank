@@ -7,9 +7,9 @@ with sync_playwright() as pw:
   p=b.new_page(viewport={'width':430,'height':932},device_scale_factor=3,is_mobile=True,has_touch=True,reduced_motion='reduce')
   errors=[]
   p.on('pageerror',lambda e:errors.append(str(e)))
-  p.on('request',lambda r:None if r.url.startswith('http://127.0.0.1:48322/') else errors.append('external request'))
+  p.on('request',lambda r:None if r.url.startswith('http://127.0.0.1:48345/') else errors.append('external request'))
   p.clock.set_fixed_time('2026-12-29T17:41:00Z')
-  p.goto('http://127.0.0.1:48322/')
+  p.goto('http://127.0.0.1:48345/')
   p.evaluate("document.documentElement.style.cssText='--top:59px;--safe:34px'")
   views=p.evaluate("""()=>['start','home','activity','explore','insights','menu','search','more0',...accounts.flatMap((_,i)=>[0,1,2].map(k=>'acct'+i+':'+k)),...tx.map((_,i)=>'tx'+i),...sections.map((_,i)=>'info'+i)]""")
   for route in views:

@@ -6,7 +6,7 @@ with sync_playwright() as pw:
         browser = engine.launch()
         p = browser.new_page(viewport={"width":430,"height":932}, device_scale_factor=3,
                              has_touch=True, is_mobile=True)
-        p.goto("http://127.0.0.1:48322/")
+        p.goto("http://127.0.0.1:48345/")
         p.evaluate("""() => {
             document.documentElement.style.cssText='--top:59px;--safe:34px';
             document.querySelector('.splash')?.click();

@@ -7,7 +7,7 @@ with sync_playwright() as pw:
   page.set_default_timeout(5000)
   errs=[]
   page.on('pageerror',lambda e:errs.append(str(e)))
-  page.goto('http://127.0.0.1:48322/')
+  page.goto('http://127.0.0.1:48345/')
   page.evaluate("document.documentElement.style.cssText='--top:59px;--safe:34px'")
   def tap(a):page.locator('[data-go="'+a+'"]').first.tap()
   def check(a):

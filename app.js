@@ -1,5 +1,5 @@
 // Optional, private preview files are excluded from the portable shell.
-if (location.hostname === "127.0.0.1" && ["48322", "48329"].includes(location.port)
+if (location.hostname === "127.0.0.1" && ["48345", "48346"].includes(location.port)
     && !new URLSearchParams(location.search).has("portable")) {
   const look = document.createElement("link");
   look.rel = "stylesheet";
@@ -268,7 +268,7 @@ function tile(k) {
 function grid(ids) {
   return '<div class="grid">' + ids.map(tile).join("") + "</div>";
 }
-let returnedCash = false, offerDismissed = false;
+let offerDismissed = false;
 function home() {
   return (
     '<div class="scope">' +
@@ -283,10 +283,10 @@ function home() {
     groups
       .map(([name, ids], k) => {
         const open = expanded.has(k);
-        const returned = k === 0 && open && returnedCash;
+        const stackedCash = k === 0 && open;
         return (
           '<section class="card group ' +
-          (returned ? "opened" : !open && ids.length > 1 ? "stack" : "") +
+          (stackedCash ? "opened" : !open && ids.length > 1 ? "stack" : "") +
           '">' +
           button(
             "group" + k,
@@ -308,14 +308,14 @@ function home() {
           ) +
           (open
             ? ids
-                .map((id) => accountRow(id, returned) +
-                  (returned && id === 0 && !offerDismissed
+                .map((id) => accountRow(id, stackedCash) +
+                  (stackedCash && id === 0 && !offerDismissed
                     ? '<div class="offer">' + feature() +
                       iconBtn("dismissOffer", "x", "Dismiss portfolio suggestion") + "</div>"
-                    : !returned && id === 1 && !offerDismissed ? feature() : ""))
+                    : ""))
                 .join("")
             : "") +
-          (returned ? button("group0", i("chevron-down"), "collapseCash",
+          (stackedCash ? button("group0", i("chevron-down"), "collapseCash",
             'aria-label="Collapse cash accounts"') : "") +
           "</section>"
         );
@@ -406,7 +406,7 @@ function checkingActivity(entries) {
       `aria-label="Filter: ${options[ledgerFilter]}. Show ${options[(ledgerFilter + 1) % 3].toLowerCase()}"`,
     ) +
     '</div><div class="entries">' +
-    visible.slice(0, 5).map(ledgerEntry).join("") +
+    visible.slice(0, 6).map(ledgerEntry).join("") +
     "</div>" +
     button("more0", "See all transactions " + i("chevron-right"), "outline") +
     feature() +
@@ -655,7 +655,7 @@ function screen() {
     return [
       accounts[k][0],
       '<div class="fullList"><h3>All transactions</h3>' +
-        transactions(tx.filter((t) => t[3] === k)) +
+        (k === 0 ? tx.filter((t) => t[3] === k).map(ledgerEntry).join("") : transactions(tx.filter((t) => t[3] === k))) +
         "</div>",
     ];
   if (page.startsWith("tx")) return ["Transaction details", receipt(tx[k])];
@@ -733,6 +733,7 @@ function render(mode = "forward", scroll = 0, view) {
       '<main class="' +
       (root
         ? "dashboard"
+        : page === "more0" ? "sub allChecking"
         : checking ? "sub account checking"
         : record ? "sub record" + (fromChecking ? " fromChecking" : "")
         : page.startsWith("acct")
@@ -838,7 +839,7 @@ function slideOut(outgoing, scroll, offset, interactive) {
   layer.scrollTop = scroll;
   const timing = interactive
     ? { duration: 175, easing: "ease-out" }
-    : { duration: 433, easing: "cubic-bezier(.13,.75,.24,1)" };
+    : { duration: 433, easing: "cubic-bezier(.271,1,.298,.962)" };
   if (!interactive)
     incoming.animate([{ transform: "translateX(-25%)" }, { transform: "none" }], timing);
   const finish = () => layer.remove();
@@ -865,7 +866,6 @@ function go(a, fromTab = false, interactive = false) {
       {duration:365,easing:"ease-in-out",fill:"both"}).finished.then(close,close);
     return;
   }
-  if (a === "group0" || a === "exit") returnedCash = false;
   if (a === "ledgerFilter") {
     ledgerFilter = (ledgerFilter + 1) % 3;
     return render("update", scroll);
@@ -890,7 +890,6 @@ function go(a, fromTab = false, interactive = false) {
   if (a === "back") {
     if (!stack.length) return;
     const prev = stack.pop();
-    if (page === "acct0" && prev.page === "home") returnedCash = expanded.has(0);
     const outgoing = app.querySelector("main");
     const slide = !interactive && !reduced &&
       !matchMedia("(prefers-reduced-motion:reduce)").matches &&

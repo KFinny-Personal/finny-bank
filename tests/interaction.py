@@ -5,12 +5,13 @@ with sync_playwright() as pw:
   p=browser.new_page(viewport={'width':430,'height':932},has_touch=True,is_mobile=True,device_scale_factor=3)
   errors=[]
   p.on('pageerror',lambda e:errors.append(str(e)))
-  p.goto('http://127.0.0.1:48322/')
+  p.goto('http://127.0.0.1:48345/')
   p.evaluate("document.documentElement.style.cssText='--top:59px;--safe:34px';go('home')")
+  p.evaluate("document.fonts.ready")
   p.wait_for_timeout(400)
   for y in (37,39,0):
    p.evaluate('y=>app.querySelector("main").scrollTop=y',y)
-   p.wait_for_timeout(100)
+   p.wait_for_function('compact=>document.querySelector("main").classList.contains("compact")===compact',arg=y>38,timeout=1200)
    assert p.locator('main.compact').count()==int(y>38)
   print(kind,p.evaluate("""() => {
     const probe=(sel)=>{let e=document.querySelector(sel),a=e.getAnimations()[0];a.pause();let ms=a.effect.getTiming().duration;

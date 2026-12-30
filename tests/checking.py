@@ -8,7 +8,7 @@ from struct import unpack
 from playwright.sync_api import sync_playwright
 import json, sys
 
-BASE = "http://127.0.0.1:48322/"
+BASE = "http://127.0.0.1:48345/"
 FIXED = datetime.fromisoformat("2026-12-29T09:41:00-08:00")
 DATA = [("Juniper Coffee","Dining","-$6.25"),("Westline Market","Groceries","-$82.35"),
         ("Harbor Studio","Payroll","$2,450.00")]
