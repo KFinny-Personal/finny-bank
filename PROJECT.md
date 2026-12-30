@@ -1,3 +1,13 @@
+# Private checking history
+
+The current runtime replaces the synthetic dashboard data with a locked, encrypted snapshot. The original portfolio module is inactive. Historical records below predate this change and their visual acceptance is stale.
+
+The tested upgrade snapshot SHA256 is e4175402f82939550e0fdb7dcee79baf3c1d41b9312b0ff1e317fd0860a433c7. Chromium and WebKit passed normal and interrupted cache upgrades from c2142ac. Both passed the import check at 430 × 932 CSS pixels, DPR 3, after the local server stopped. The test checks incorrect key recovery, all 1,076 rows against both CSVs, cents, per-account counts, details, filtering, search, navigation and lock. WebKit simulated offline mode prevented local file reads, so the offline check used a stopped server and cache reload. Physical iPhone behavior remains unverified.
+
+Keep the key and raw CSVs outside Git. Restore access with the separate key after reload. No hosted deployment or paid services used. Next check is physical iPhone file selection.
+
+## Historical evidence
+
 # Finny Bank · implementation and evidence
 
 ## State and authority

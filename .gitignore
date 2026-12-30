@@ -10,3 +10,6 @@ work/
 tests/*failure.png
 # Private local preview assets
 /local-*
+
+/Finny-Checking-Key*
+*.csv
