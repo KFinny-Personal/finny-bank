@@ -1,3 +1,9 @@
+# Pages r28 · static sample dashboard
+
+This release replaces the previous embedded checking page. It has no local reader, live account connection or transaction fixtures. Welcome controls are decorative except for preview navigation. Existing historical commits and prior downloads remain unchanged. This is a forward release and does not erase Git history. Do not roll back to an embedded-data build.
+
+Run tests/public_preview.py with a trailing-slash static server URL. Local 430 × 932 touch tests passed in WebKit and Chromium, including account expansion, product links, search, masking and exit. Chromium passed offline reload. WebKit offline emulation raised an internal error, then a separate WebKit reload passed after stopping the HTTP server. No physical device verification. No new paid services. Earlier records below are historical.
+
 # Automatic checking history
 
 The dashboard opens directly with 1,076 transactions in an inert JSON block in index.html. The Git repository, clones, Git history and offline cache hold the unencrypted snapshot at the owner's request. Keep private. Exit is navigation only. No public deployment or paid services.

@@ -1,62 +1,85 @@
-// Optional, private preview files are excluded from the portable shell.
-if (
-  location.hostname === "127.0.0.1" &&
-  ["48322", "48329"].includes(location.port) &&
-  !new URLSearchParams(location.search).has("portable")
-) {
-  const look = document.createElement("link");
-  look.rel = "stylesheet";
-  look.href = "local-look.css";
-  document.head.append(look);
-}
 const app = document.querySelector("#app"),
   i = (name) => icons[name] || "",
   money = (n) =>
     n.toLocaleString("en-US", { style: "currency", currency: "USD" });
 
-const accounts = ["Checking 1", "Checking 2"];
-const escapeText = (value) =>
-  value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;");
-const period = "Dec 30, 2025 – Dec 29, 2026";
-const historyData = document.getElementById("history-data");
-const tx = JSON.parse(historyData.textContent).map((r) => [
-  escapeText(r.raw[1]),
-  r.cents / 100,
-  "receipt-text",
-  r.acct - 1,
-  r.raw[0],
-  escapeText(r.raw[4]),
-  r,
-]);
-historyData.remove();
-const entriesFor = (id) => tx.filter((t) => t[3] === id);
-const net = (items) =>
-  price(items.reduce((sum, t) => sum + t[6].cents, 0) / 100);
+let profile=null, tx=[], accounts=[];
+const escapeText = value => String(value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+const entriesFor = id => tx.filter(t=>t[3]===id);
+const net = items => price(items.reduce((sum,t)=>sum+t[6].cents,0)/100);
+const period="Sample accounts";
+// Public Pages has no local file service. Keep the transaction list empty.
+function openHistory() {
+  accounts = ["Business Checking", "Personal Checking", "Savings", "Brokerage", "Credit card"];
+  profile = {
+    groups: ["Business Accounts", "Personal Accounts"],
+    values: [825000, 1215400, 35000, 4812050, 21525],
+    notices: { alerts: 6, help: 4 },
+    credit: { score: 745, change: 3, asOf: "12/01/2026" }
+  };
+  page = tab = "home";
+  render("fade");
+}
+const amountFor=ids=>price(ids.reduce((n,id)=>n+profile.values[id],0)/100);
+function snapshotRow(id,staticView=false) {
+  const label=id===3?"Value as of previous close":id===4?"Outstanding balance":"Available balance";
+  const name='<b>'+accounts[id]+'</b>';
+  const broker=id===3?'<span class="broker">Sample brokerage account</span>':"";
+  if(staticView)return name+broker+"<h2>"+amountFor([id])+"</h2>"+label;
+  return button("acct"+id,name+broker+'<strong>'+amountFor([id])+'</strong><small>'+label+(id===3?i('info'):'')+'</small>',"balanceRow");
+}
+function cluster(name,ids){
+  return '<div class="accountCluster"><div class="clusterTitle"><b>'+name+'</b><b>'+amountFor(ids)+'</b></div>'+
+    ids.map(id=>snapshotRow(id)).join("")+(ids[0]===3?'<details><summary>Subaccounts</summary><p>No subaccount export loaded.</p></details>':"")+'</div>';
+}
+function home() {
+  const groups=[["Cash Accounts",[0,1,2],"Total available balance"],["Investments",[3],"Total account value"],["Credit",[4],"Total outstanding balance"]];
+  return '<div class="scope">Business and Personal Accounts'+button("hide",hide?i("eye-off"):'<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor"><path d="M2 5h12M2 11h12"/><g fill="white"><circle cx="6" cy="5" r="1.5"/><circle cx="10" cy="11" r="1.5"/></g></svg>',"icon",'aria-label="'+(hide?"Show balances":"Hide balances")+'"')+'</div>'+
+  groups.map(([title,ids,label],k)=>{
+    const open=expanded.has(k);
+    const summary=button("group"+k,'<span>'+i("chevron-down")+'<em>'+title+'</em><small>'+ids.length+' account'+(ids.length>1?"s":"")+'</small></span><span>'+amountFor(ids)+'<small>'+label+'</small></span>',"summary",'aria-expanded="'+open+'"');
+    const rows=!open?"":k===0?cluster(profile.groups[0],[0])+cluster(profile.groups[1],[1,2]):k===1?
+      button("acct3","View all brokerage accounts","brokerList")+cluster(profile.groups[1],[3]):cluster(profile.groups[1],[4]);
+    return '<section class="card group '+(open?"isOpen":k===0?"stack":"")+'">'+summary+rows+
+      (open?button("group"+k,i("chevron-down"),"closeGroup",'aria-label="Collapse '+title+'"'):"")+'</section>';
+  }).join("")+products()+creditCard()+historyLinks();
+}
+function creditCard() {
+  const credit = profile.credit;
+  if (!credit || !Number.isInteger(credit.score)) return "";
+  const heading = hide ? "Credit score" :
+    "Your FICO<sup>®</sup> score is " + (credit.change < 0 ? "down " : "up ") +
+    Math.abs(credit.change) + " points";
+  return button("infoCredit", `<span class="creditDial ${hide ? "concealed" : ""}">
+    <svg viewBox="0 0 60 60" aria-hidden="true"><path d="M11 48 A26.5 26.5 0 1 1 49 48" pathLength="100"/><path d="M11 48 A26.5 26.5 0 1 1 49 48" pathLength="100" stroke-dasharray="${hide ? 0 : Math.max(0, Math.min(100,(credit.score-300)/5.5))} 100"/></svg>
+    <b>${hide ? "•••" : credit.score}</b></span>
+    <span class="creditCopy"><strong>${heading}</strong><u>Tap for details in Credit Close-Up</u><span>As of ${escapeText(credit.asOf)}</span></span>`, "card creditSnapshot");
+}
+function historyLinks() {
+  return '<section class="card">'+row("info17","receipt-text","About account history")+'</section>';
+}
 
 const tabs = [
   ["home", "house", "Accounts"],
   ["activity", "receipt-text", "Activity"],
-  ["insights", "chart-no-axes-combined", "Insights"],
+  ["info13", "banknote", "Deposit"],
   ["explore", "compass", "Explore"],
   ["menu", "menu", "Menu"],
 ];
 let savedTabs = {},
   panel = 0,
   stack = [],
-  expanded = new Set([0]),
+  expanded = new Set(),
   hide = false,
   reduced = false,
   filter = 0,
   ledgerFilter = 0,
   tab = "home",
-  page = "home",
+  page = "start",
   query = "";
 const greeting = () => {
   const h = new Date().getHours();
-  return "Good " + (h < 12 ? "morning" : h < 18 ? "afternoon" : "evening");
+  return "Good " + (h < 12 ? "morning" : h < 18 ? "afternoon" : "evening") + ", Kyle";
 };
 const button = (action, html, cls = "", attrs = "") =>
   '<button type="button" data-go="' +
@@ -70,72 +93,121 @@ const button = (action, html, cls = "", attrs = "") =>
   "</button>";
 const iconBtn = (action, icon, label) =>
   button(action, i(icon), "icon", 'aria-label="' + label + '"');
-const tag = '<span class="tag">Imported</span>';
+const tag = '<span class="tag">Sample data</span>';
 const price = (n) => (hide ? "••••••" : money(n));
 
+function welcomeGreeting() {
+  return greeting().replace(/,\s*/, ",\n");
+}
 function welcome() {
-  return `<main class="welcome"><div class="brand"><img src="finny-bank.svg" alt="Finny Bank" width="211" height="23"></div>
-    <h1>${greeting()}.</h1><div class="glass"><h2>Private checking</h2>
-    <p>${period}</p>
-    ${button("home", "Open history " + i("arrow-right"), "primary")}</div></main>`;
+  const title = welcomeGreeting().replaceAll("&", "&amp;").replaceAll("<", "&lt;");
+  const shortcut = (key, icon, heading, description) =>
+    button("info" + key, '<b>' + i(icon) + '</b><span>' + heading +
+      i("arrow-up-right") + '</span><small>' + description + '</small>', "localShortcut");
+  return `<main class="welcome localWelcome">
+    <div class="localMark">FINNY BANK
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+    </div>
+    <h1 id="welcomeGreeting">${title}</h1>
+    <section class="localPanel" aria-label="Finny Bank preview. No authentication.">
+      <div class="previewNotice" role="status">Sample data · No sign-in</div>
+      <div class="localField userPreview" inert>
+        <div><small>Username</small>${greeting().split(", ")[1].slice(0,3).toLowerCase()}*****</div>
+        <svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 7V5q0-3 3-3h3m8 0h3q3 0 3 3v2M2 17v2q0 3 3 3h3m8 0h3q3 0 3-3v-2M7 9v2m10-2v2M12 9v4l-1 1m-3 2q4 3 8 0"/>
+        </svg>
+      </div>
+      <div class="localField passwordPreview" inert>Password <u>Show</u></div>
+      <div class="savePreview" inert><b>${i("check")}</b>Save username</div>
+      ${button("home", "Open preview", "primary")}
+      <div class="localLinks" inert><div>Sign on with a passkey</div><div>Forgot username or password?</div></div>
+    </section>
+    <div class="localShortcuts">
+      ${shortcut(16, "compass", "Explore accounts", "Find your fit")}
+      ${shortcut(17, "credit-card", "Account history", "About this preview")}
+    </div>
+  </main>`;
 }
-const groups = [["Checking", [0, 1]]];
-let returnedCash = false;
-function home() {
-  return (
-    '<div class="scope">' +
-    i("layers") +
-    " All accounts" +
-    iconBtn(
-      "hide",
-      hide ? "eye-off" : "eye",
-      hide ? "Show amounts" : "Hide amounts",
-    ) +
+function bottomNav(tab) {
+  const items = [
+    ["home", "Accounts", '<path fill="currentColor" stroke="none" d="M2 10.6 11 2a1.5 1.5 0 0 1 2 0l9 8.6a1.25 1.25 0 0 1-.9 2.2h-1v8.1a1.6 1.6 0 0 1-1.6 1.6H14v-7H10v7H5.5a1.6 1.6 0 0 1-1.6-1.6v-8.1h-1a1.25 1.25 0 0 1-.9-2.2Z"/>'],
+    ["info13", "Deposit", '<path d="M12 13V2m-5 5 5-5 5 5M7 10H1v12h22V10h-5M4 14h4m-4 4h15"/>'],
+    ["unavailable", "Pay &amp; Transfer", '<path d="M5.1 5.5a10.5 10.5 0 1 1 0 13M.9 8.8h5M-.2 12h5.4M.9 15.2h5M17.1 8.7c-1.8-1.8-5.8-1.4-5.8.9 0 3.3 6 1.5 6 4.7 0 2.4-4.1 3-6.2 1m3.1-9.6v1.8m0 9.2v1.6"/>'],
+    ["explore", "Explore", '<circle cx="12" cy="12" r="9.8"/><path d="m16.8 7.2-3 6.6-6.6 3 3-6.6Z"/><path fill="currentColor" d="M10.2 10.2 16.8 7.2l-3 6.6Z"/>'],
+    ["menu", "Menu", '<path stroke-width="2" d="M.5 2.5h23M.5 12h23M.5 21.5h23"/>'],
+  ];
+  return '<nav class="bottom-nav" aria-label="Main">' +
+    items.map(([action, label, paths]) => button(
+      action,
+      '<svg aria-hidden="true" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">' +
+        paths + '</svg><span>' + label + '</span>',
+      "",
+      action === "unavailable" ? 'disabled aria-disabled="true"' :
+        tab === action ? 'aria-current="page"' : "",
+    )).join("") + "</nav>";
+}
+function noticeCount(key) {
+  const count=profile?.notices?.[key];
+  return Number.isInteger(count) && count>0 ? '<b class="noticeCount" aria-hidden="true">'+count+'</b>' : "";
+}
+function alertsButton() {
+  return button("info9", '<svg aria-hidden="true" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M11 1.5v1.3M4.8 9a6.2 6.2 0 0 1 12.4 0c0 3.8.7 5.1 2 6.6.45.55.09 1.4-.65 1.4H3.45c-.74 0-1.1-.85-.65-1.4 1.3-1.5 2-2.8 2-6.6ZM8.9 19a2.23 2.23 0 0 0 4.2 0"/></svg>' + (page==="home" ? noticeCount("alerts") : ""), "icon", 'aria-label="Alerts from sample preview' + (page==="home" && Number.isInteger(profile?.notices?.alerts) ? ', ' + profile.notices.alerts : '') + '"');
+}
+function helpBubble() {
+  return '<svg viewBox="0 0 30 30"><path fill="none" stroke="white" stroke-width="4" stroke-linecap="round" d="M8 10h13M8 18h10M8 18v3l3-3"/></svg>';
+}
+
+const productArt = [
+  `<rect x="22" y="1" width="53" height="84" rx="7" fill="#7a65cc"/>
+  <path fill="#ccc3fa" d="M25 73V9Q25 1 33 1H67Q75 1 75 9V73Z"/>
+  <rect x="43" y="77" width="15" height="3" rx="1.5" fill="#ccc3fa"/>
+  <rect x="34" y="33" width="63" height="29" rx="3" fill="#feeae6" stroke="white"/>
+  <path fill="#f2ab9e" d="M35 36q0-2 3-2h37v27H38q-3 0-3-3Z"/>
+  <rect x="41" y="15" width="50" height="30" rx="3" fill="#f7ce5a" stroke="white"/>
+  <path fill="#dea73c" d="M42 19q0-3 3-3h30v29H45q-3 0-3-3Z"/>
+  <rect x="46" y="24" width="9" height="7" rx="1" fill="#bd342e"/>
+  <path stroke="#bd342e" stroke-linecap="round" stroke-width="3" d="M48 37H77"/>
+  <path fill="none" stroke="#df7056" stroke-linecap="round" stroke-width="2" d="M43 55H58M62 58Q76 51 71 50T68 56Q74 60 81 53C85 47 74 49 78 56Q85 61 91 53"/>`,
+  `<rect x="13" y="31" width="86" height="54" rx="6" fill="#b549a0"/>
+  <g fill="#f7ce5a" stroke="#edac51" stroke-width="3"><circle cx="86" cy="14" r="12"/><circle cx="57" cy="30" r="15"/></g>
+  <path fill="#ffdc80" d="M78 8Q85 1 95 11L94 18 76 11ZM46 23Q53 13 68 24L67 32 45 25Z"/>
+  <path fill="#f19b63" stroke="#f7c498" d="M12 34Q12 38 18 38H86Q92 38 92 44V79Q92 85 86 85H18Q12 85 12 79Z"/>
+  <path fill="#f6c7a8" d="M100 52H77a8 8 0 0 0 0 16h23Z"/>
+  <circle cx="75" cy="60" r="5.5" fill="#f19b63"/>`,
+  `<defs>
+    <linearGradient id="finny-card" x1=".35" x2=".65" y1="0" y2="1"><stop offset=".56" stop-color="#c53432"/><stop offset="1" stop-color="#a73051"/></linearGradient>
+    <linearGradient id="finny-gloss" x1=".42" x2=".63" y1="0" y2=".65"><stop stop-color="#c53432"/><stop offset="1" stop-color="#d35464"/></linearGradient>
+  </defs>
+  <rect x="16" y="12" width="90" height="58" rx="6" transform="rotate(4 16 12)" fill="#f19b63"/>
+  <rect x="6" y="26" width="90" height="59" rx="6" fill="url(#finny-card)" stroke="white" stroke-width="4" paint-order="stroke"/>
+  <path fill="url(#finny-gloss)" d="M6 78V32q0-6 6-6H89Q65 60 6 78Z"/>
+  <rect x="15" y="46" width="16" height="12" rx="2" fill="#832541"/>
+  <rect x="15" y="67" width="51" height="5" rx="2.5" fill="#832541"/>`,
+  `<path stroke="#9c8cda" stroke-width="3" d="M1 72V84M15 69V84"/>
+  <path fill="#7c982c" d="M-7 71Q-5 60-2 48Q1 42 4 49L10 71Q9 80 1 78Q-8 78-7 71Z"/>
+  <path fill="#546822" d="M7 69Q8 58 12 39Q16 32 19 39L24 69Q25 76 16 77Q6 77 7 69Z"/>
+  <path fill="#98b1f6" d="M62 47H110V84H62Z"/>
+  <path fill="#7a65cc" d="M44 18H83L110 48H62Z"/>
+  <path fill="#584798" d="M79 18H83L88 24 79 29Z"/>
+  <path fill="#b7c8fa" d="M69 7H75Q79 7 79 11V29H69ZM21 84V48L44 18 65 48V84Z"/>
+  <path fill="#7a65cc" d="M35 84V70a8 8 0 0 1 16 0V84Z"/>
+  <circle cx="43" cy="40" r="4" fill="white"/>
+  <path fill="white" d="M28 50H35V60H28ZM51 50H58V60H51Z"/>
+  <path fill="#832541" d="M68 76Q68 71 73 70L76 63Q78 61 81 61H103Q108 61 111 70Q119 70 118 77Q118 81 114 81H72Q68 81 68 76Z"/>
+  <path fill="#c6d7fc" d="M79 64H88L87 69H77ZM93 64H101L104 69H91Z"/>
+  <path fill="#b44254" d="M87 64L90 61H104L109 69H105L100 64H94L91 69H87Z"/>
+  <g fill="#832541" stroke="#beb5db"><circle cx="91" cy="81" r="4.5"/><circle cx="107" cy="81" r="4.5"/></g>
+  <circle cx="77" cy="81" r="4" fill="#832541"/>
+  <g fill="white"><circle cx="71" cy="75" r="1.5"/><circle cx="83" cy="75" r="1.5"/></g>`
+].map(art=>'<svg viewBox="0 0 114 96" overflow="visible" aria-hidden="true">'+art+'</svg>');
+
+function tile(k){return button("info"+[0,1,2,15][k],productArt[k]+["Checking","Savings<br>&amp; CDs","Credit cards","Mortgages<br>&amp; Loans"][k],"tile illustrated");}
+function products(){return '<section class="card products"><div class="between"><strong>Open an account</strong>' +
+    button("explore", "Explore all " + i("chevron-right"), "link") +
     "</div>" +
-    groups
-      .map(([name, ids], k) => {
-        const open = expanded.has(k);
-        const returned = k === 0 && open && returnedCash;
-        return (
-          '<section class="card group ' +
-          (returned ? "opened" : !open && ids.length > 1 ? "stack" : "") +
-          '">' +
-          button(
-            "group" + k,
-            "<span>" +
-              i("chevron-down") +
-              "<em>" +
-              name +
-              "</em><small>" +
-              ids.length +
-              " account" +
-              (ids.length > 1 ? "s" : "") +
-              "</small></span><span>" +
-              tx.length.toLocaleString("en-US") +
-              "<small>" +
-              "transactions" +
-              "</small></span>",
-            "summary",
-            'aria-expanded="' + open + '"',
-          ) +
-          (open ? ids.map((id) => accountRow(id)).join("") : "") +
-          (returned
-            ? button(
-                "group0",
-                i("chevron-down"),
-                "collapseCash",
-                'aria-label="Collapse checking"',
-              )
-            : "") +
-          "</section>"
-        );
-      })
-      .join("") +
-    `<p>${period} · Net activity only. The exports contain no account balances.</p>` +
-    transactions(tx.slice(0, 5)) +
-    button("activity", "All transactions", "outline")
-  );
-}
+    '<div class="grid">' + [0, 1, 2, 3].map(tile).join("") + "</div>" +
+    "</section>" ;}
+
 const row = (action, icon, title, end = "") =>
   button(
     action,
@@ -185,7 +257,7 @@ function checkingActivity(entries, id) {
       `aria-label="Filter: ${options[ledgerFilter]}. Show ${options[(ledgerFilter + 1) % 3].toLowerCase()}"`,
     ) +
     '</div><div class="entries">' +
-    visible.slice(0, 5).map(ledgerEntry).join("") +
+    visible.slice(0, 6).map(ledgerEntry).join("") +
     "</div>" +
     button(
       "more" + id,
@@ -198,18 +270,18 @@ function checkingActivity(entries, id) {
 function shortcuts() {
   return (
     '<section class="card">' +
-    row("settings", "menu", "Settings") +
+    row("settings", "settings", "Settings") +
     row("info10", "book-open", "About this import") +
     "</section>"
   );
 }
 function receipt(t) {
   const [name, amount, , id, day, status, source] = t;
-  return `<div class="receipt detail"><div class="who">${name}</div><div class="total">${price(amount)}</div>
+  return `<div class="receipt detail ${amount > 0 ? "credit" : "debit"}"><div class="who">${name}</div><div class="total">${price(amount)}</div>
     <div class="meta">${day} · ${status}<br>${accounts[id]}</div>
     <h2>Transaction details</h2><div class="facts"><div><b>Transaction description</b>${name}</div>
     ${source.raw[3] ? "<div><b>Check number</b>" + escapeText(source.raw[3]) + "</div>" : ""}
-    <div><b>Source</b>Imported CSV · Row ${source.row}</div></div></div>`;
+    <div><b>Source</b>${source.acct === 1 ? "Checking.csv" : "Checking-2.csv"} · Row ${source.row}</div></div></div>`;
 }
 function summary(id) {
   const items = entriesFor(id);
@@ -221,7 +293,7 @@ function accountView(id) {
   const items = entriesFor(id);
   return [
     accounts[id],
-    `<div class="balance"><h2>${net(items)}</h2><small>Net activity · ${period}</small></div>
+    `<div class="balance"><h2>${amountFor([id])}</h2><small>Available balance · Snapshot</small></div>
     <div class="segments">${["Overview", "Details", "All activity"]
       .map((name, k) =>
         button("panel" + k, name, "", 'aria-pressed="' + (panel === k) + '"'),
@@ -288,11 +360,8 @@ function settings() {
 
 function searchResults() {
   const q = query.toLowerCase().trim();
-  return transactions(
-    tx.filter((t) =>
-      [accounts[t[3]], ...t[6].raw].join(" ").toLowerCase().includes(q),
-    ),
-  );
+  return accounts.map((name, id) => name.toLowerCase().includes(q)
+    ? row("acct"+id, "book-open", name) : "").join("") || "<p>No accounts found.</p>";
 }
 function screen() {
   if (page === "home") return [greeting(), home()];
@@ -316,45 +385,50 @@ function screen() {
         ),
     ];
 
-  if (page === "insights") return ["Insights", summary(0) + summary(1)];
-  if (page === "explore")
-    return [
-      "Explore",
-      '<section class="card">' +
-        accountRow(0) +
-        accountRow(1) +
-        "</section>" +
-        shortcuts(),
-    ];
-  if (page === "menu")
-    return ["Menu", shortcuts() + button("exit", "Exit history", "outline")];
-  if (page === "settings") return ["Settings", settings()];
-  if (page === "info9")
-    return [
-      "Alerts",
-      "<p>No live alerts. This history comes from exported files.</p>",
-    ];
-  if (page.startsWith("info"))
-    return [
-      "About this import",
-      `<p>${period}</p><p>Checking 1 comes from Checking.csv and Checking 2 from Checking-2.csv. Net activity adds the signed amounts in each file. No bank is connected.</p><p>History opens automatically on reload. Exit returns to the welcome screen.</p>`,
-    ];
+  if (page==="explore") return ["Explore",products()+historyLinks()+shortcuts()];
+  if (page==="menu") return ["Menu",historyLinks()+shortcuts()+button("exit","Exit","outline")];
+  if (page==="settings") return ["Settings",settings()];
+  if (page === "infoCredit" && profile?.credit) {
+    const credit=profile.credit;
+    return ["Credit Close-Up", '<section class="card article"><h2>' +
+      (hide ? "Score hidden" : "FICO® score · " + credit.score) + "</h2><p>" +
+      (hide ? "" : "Change · " + (credit.change>0 ? "+" : "") + Number(credit.change) + " points<br>") +
+      "As of " + escapeText(credit.asOf) + "</p><p>From the sample preview. No live credit report is connected.</p></section>"];
+  }
+  if (page.startsWith("info")){
+    const info={
+      info9:["Alerts","Badge counts come from the sample preview. Live notifications are unavailable."],
+      info10:["App guide","Open an account group to view example balances. All amounts are fictional."],
+      info11:["Privacy","This preview uses sample data and does not sign you in."],
+      info16:["Explore accounts","The dashboard groups cash accounts, investments and credit. Open a group to see the account snapshot."],
+      info17:["Account history","Private transactions are excluded from this preview."],
+      info13:["Deposit","Read-only view. Check deposits are unavailable."],
+      info0:["Checking","Expand Cash Accounts to view sample checking balances."],
+      info1:["Savings & CDs","No savings history has been imported."],
+      info2:["Credit cards","Only a balance snapshot is available."],
+      info15:["Mortgages & loans","No loan history has been imported."]
+    }[page]||["Help","Search by account name."];
+    return [info[0],"<p>"+info[1]+"</p>"];
+  }
   if (page === "search")
     return [
       "Search",
       '<label class="search">' +
         i("search") +
-        '<input type="search" maxlength="60" aria-label="Search Finny Bank" placeholder="Account, merchant or date" autocomplete="off"></label><div id="results">' +
+        '<input type="search" maxlength="60" aria-label="Search Finny Bank" placeholder="Account name" autocomplete="off"></label><div id="results">' +
         searchResults() +
         "</div>",
     ];
   const k = Number(page.match(/\d+/)[0]);
-  if (page.startsWith("acct")) return accountView(k);
+  if (page.startsWith("acct")) {
+    if (!entriesFor(k).length) return [accounts[k],'<div class="card article">'+snapshotRow(k,true)+'<p>Transaction history is available only in the private viewer.</p></div>'+historyLinks()];
+    return accountView(k);
+  }
   if (page.startsWith("more"))
     return [
       accounts[k],
       '<div class="fullList"><h3>All transactions</h3>' +
-        transactions(tx.filter((t) => t[3] === k)) +
+        entriesFor(k).map(ledgerEntry).join("") +
         "</div>",
     ];
   if (page.startsWith("tx")) return ["Transaction details", receipt(tx[k])];
@@ -363,9 +437,12 @@ function screen() {
 function saveView() {
   return {
     ledgerFilter,
+    subaccounts: Boolean(app.querySelector(".accountCluster details[open]")),
   };
 }
 function render(mode = "forward", scroll = 0, view) {
+  const disclosure = app.querySelector(".accountCluster details");
+  const keepOpen = view?.subaccounts ?? disclosure?.open;
   const focus = document.activeElement?.dataset.go;
   document.body.classList.toggle("still", reduced);
   const start = page === "start",
@@ -375,14 +452,14 @@ function render(mode = "forward", scroll = 0, view) {
   else {
     if (page.startsWith("acct") && view) ledgerFilter = view.ledgerFilter ?? 0;
     const [title, content] = screen();
-    const checking = page.startsWith("acct"),
+    const checking = page.startsWith("acct") && entriesFor(+page.slice(4)).length>0,
       record = page.startsWith("tx");
     const fromChecking = record && stack.at(-1)?.page.startsWith("acct");
     const bar =
       '<div class="bar">' +
       (stack.length
         ? iconBtn("back", "arrow-left", "Back")
-        : '<img alt="Finny Bank" src="icon-180.png">') +
+        : "") +
       (checking || record
         ? button(
             "info6",
@@ -393,13 +470,14 @@ function render(mode = "forward", scroll = 0, view) {
           tag
         : tag + '<div class="space"></div>') +
       (inHistory
-        ? iconBtn("info9", "bell", "Alerts") + button("exit", "Exit", "exit")
+        ? alertsButton() + button("exit", "Exit", "exit")
         : "") +
       "</div>";
     app.innerHTML =
       '<main class="' +
       (root
         ? "dashboard"
+        : page.startsWith("more") ? "sub allChecking"
         : checking
           ? "sub account checking"
           : record
@@ -418,39 +496,35 @@ function render(mode = "forward", scroll = 0, view) {
         ? button(
             "search",
             i("search") +
-              " Search Finny Bank <span>" +
-              i("sparkles") +
+              " Need help? Ask Finny <span aria-hidden=\"true\">" +
+              helpBubble() + noticeCount("help") +
               "</span>",
             "search",
+            Number.isInteger(profile?.notices?.help) ? 'aria-label="Search, ' + profile.notices.help + ' help messages in sample preview"' : "",
           )
         : "") +
       '</header><div class="sheet">' +
       content +
       "</div></main>" +
       (inHistory && !fromChecking
-        ? '<nav aria-label="Main">' +
-          tabs
-            .map(([key, icon, t]) =>
-              button(
-                key,
-                i(icon) + t,
-                "",
-                tab === key ? 'aria-current="page"' : "",
-              ),
-            )
-            .join("") +
-          "</nav>"
+        ? bottomNav(tab)
         : "");
   }
   const main = app.querySelector("main");
-  const compact = () => main.classList.toggle("compact", main.scrollTop > 38);
+  if (root && keepOpen) main.querySelector(".accountCluster details")?.setAttribute("open","");
+  // Follow native scrolling in both directions, including a restored offset.
+  const compact = () => {
+    const y = main.scrollTop;
+    main.classList.toggle("compact", y > 38);
+    if (root) main.style.setProperty("--bar-fill", Math.min(1, Math.max(0, y / 38)));
+  };
   main.onscroll = compact;
   main.scrollTop = scroll;
   compact();
   if (mode !== "update") main.classList.add(mode);
   if (
     mode === "forward" &&
-    /^acct[0-1]$/.test(page) &&
+    main.querySelector(".segments") &&
     !panel &&
     !reduced &&
     !matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -462,10 +536,12 @@ function render(mode = "forward", scroll = 0, view) {
     const edge = main.querySelector(".segments").getBoundingClientRect().bottom;
     veil.style.top = edge - main.getBoundingClientRect().top + "px";
     veil.innerHTML = "<i></i>" + "<b></b>".repeat(7);
-    veil.onanimationend = (event) => {
+    veil.onanimationcancel = veil.onanimationend = (event) => {
       if (event.target === veil) veil.remove();
     };
     main.append(veil);
+    // A user who starts scrolling should immediately see the actual rows.
+    main.addEventListener("scroll", () => veil.remove(), { once: true });
   }
   if (page === "search") {
     const input = app.querySelector("input");
@@ -504,7 +580,7 @@ function slideOut(outgoing, scroll, offset, interactive) {
   layer.scrollTop = scroll;
   const timing = interactive
     ? { duration: 175, easing: "ease-out" }
-    : { duration: 433, easing: "cubic-bezier(.13,.75,.24,1)" };
+    : { duration: 433, easing: "cubic-bezier(.271,1,.298,.962)" };
   if (!interactive)
     incoming.animate(
       [{ transform: "translateX(-25%)" }, { transform: "none" }],
@@ -522,8 +598,9 @@ function slideOut(outgoing, scroll, offset, interactive) {
     .finished.then(finish, finish);
 }
 function go(a, fromTab = false, interactive = false) {
+  if(page==="start" && a==="home")return openHistory();
+  if(a==="exit"){tx=[];profile=null;accounts=[];}
   const scroll = app.querySelector("main").scrollTop;
-  if (a === "group0" || a === "exit") returnedCash = false;
   if (a === "ledgerFilter") {
     ledgerFilter = (ledgerFilter + 1) % 3;
     return render("update", scroll);
@@ -537,7 +614,7 @@ function go(a, fromTab = false, interactive = false) {
     savedTabs = {};
     panel = 0;
     hide = reduced = false;
-    expanded = new Set([0]);
+    expanded = new Set();
     filter = ledgerFilter = 0;
     query = "";
     stack = [];
@@ -548,8 +625,6 @@ function go(a, fromTab = false, interactive = false) {
   if (a === "back") {
     if (!stack.length) return;
     const prev = stack.pop();
-    if (page.startsWith("acct") && prev.page === "home")
-      returnedCash = expanded.has(0);
     const outgoing = app.querySelector("main");
     const slide =
       !interactive &&
@@ -569,21 +644,47 @@ function go(a, fromTab = false, interactive = false) {
     !reduced &&
     !matchMedia("(prefers-reduced-motion:reduce)").matches
   ) {
-    const k = +a.slice(5),
-      before = app.querySelectorAll(".group")[k].getBoundingClientRect().height;
-    if (expanded.has(k)) expanded.delete(k);
-    else expanded.add(k);
-    render("update", scroll);
-    const group = app.querySelectorAll(".group")[k];
-    group.style.overflow = "hidden";
+    const k = +a.slice(5);
+    let group = app.querySelectorAll(".group")[k];
+    const before = group.getBoundingClientRect().height;
+    // Cancel a previous height transition before its completion can clear the clip.
+    for (const running of group.getAnimations()) {
+      running.onfinish = null;
+      running.cancel();
+    }
+    const opening = !expanded.has(k);
+    if (opening) {
+      expanded.add(k);
+      render("update", scroll);
+      group = app.querySelectorAll(".group")[k];
+    } else {
+      expanded.delete(k);
+      group.querySelector(".summary").setAttribute("aria-expanded","false");
+      for (const child of group.children) {
+        if (!child.matches(".summary")) child.inert = true;
+      }
+    }
+    // Retain the actual rows during collapse. A later render supersedes this animation.
+    const after = opening ? group.offsetHeight : group.querySelector(".summary").offsetHeight;
+    group.style.overflow = "clip";
+    group.style.overflowClipMargin = "4px";
+    const duration = opening ? 520 : 340;
     const anim = group.animate(
-      [{ height: before + "px" }, { height: group.offsetHeight + "px" }],
-      {
-        duration: expanded.has(k) ? 520 : 340,
-        easing: "cubic-bezier(.2,.73,.26,1)",
-      },
+      [{height: before+"px"}, {height: after+"px"}],
+      {duration, easing: "cubic-bezier(.2,.73,.26,1)", fill:"both"}
     );
-    anim.onfinish = () => (group.style.overflow = "");
+    if (opening) group.querySelector(".summary svg").animate(
+      [{transform:"rotate(0deg)"},{transform:"rotate(180deg)"}],
+      {duration:230, easing:"ease-out"});
+    anim.onfinish = () => {
+      if (!group.isConnected) return;
+      if (!opening) {
+        render("update", group.closest("main").scrollTop);
+      } else {
+        anim.cancel();
+        group.style.overflow = group.style.overflowClipMargin = "";
+      }
+    };
     return;
   }
   if (
@@ -746,6 +847,13 @@ app.addEventListener(
 document.onkeydown = (e) => {
   if (e.key === "Escape" && stack.length) go("back");
 };
+function updateGreeting() {
+  const title = app.querySelector(".dashboard header h1, .welcome h1");
+  if (title) title.textContent = page === "start" ? welcomeGreeting() : greeting();
+}
+document.addEventListener("visibilitychange", updateGreeting);
+window.addEventListener("pageshow", updateGreeting);
+setInterval(updateGreeting, 30000);
 render("fade");
 function intro() {
   let seen = false;
@@ -759,10 +867,10 @@ function intro() {
   splash.className = "splash";
   splash.setAttribute(
     "aria-label",
-    "Finny Bank. Private history. Skip introduction",
+    "Finny Bank. Sample data. Skip introduction",
   );
   splash.innerHTML =
-    '<span><b><svg aria-hidden="true" viewBox="0 0 144 144"><rect width="144" height="144" fill="#c30825"/></svg>Finny Bank</b><small>Private</small></span>';
+    '<span><b><svg aria-hidden="true" viewBox="0 0 144 144"><rect width="144" height="144" fill="#c30825"/></svg>Finny Bank</b><small>Preview</small></span>';
   main.inert = true;
   app.append(splash);
   const finish = () => {
