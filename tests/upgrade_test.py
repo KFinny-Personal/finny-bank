@@ -11,7 +11,7 @@ prior=git('rev-parse','1963013^{commit}').decode().strip()
 files=[k for k in git('ls-tree','--name-only',prior).decode().splitlines() if Path(k).suffix in ('.html','.js','.css','.svg','.webmanifest','.png','.woff2')]
 old={f:git('show',prior+':'+f) for f in files}
 fonts=sorted(f.name for f in ROOT.glob('lato-*.woff2'))
-new={f:(ROOT/f).read_bytes() for f in files+fonts if f!='checking.js'}
+new={f:(ROOT/f).read_bytes() for f in files+fonts+['finny-bank.svg'] if f!='checking.js'}
 shell=['','index.html','app.js','app.css','icons.js','portfolio.css','landscape.svg','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png']
 digest=lambda data:hashlib.sha256(data).hexdigest()
 fingerprint=lambda data:digest(json.dumps({k:digest(v) for k,v in data.items()},sort_keys=True).encode())
@@ -59,7 +59,7 @@ def check(p,server,expected):
         assert response.ok and response.from_service_worker, 'offline document response'
         p.locator('main .unlock' if expected is old else '[data-go=acct0]').first.wait_for()
         assert p.title()==re.search(r'<title>(.*?)</title>',expected['index.html'].decode()).group(1)
-        paths=shell+fonts+(['checking.js'] if expected is old else [])
+        paths=shell+fonts+(['checking.js'] if expected is old else ['finny-bank.svg'])
         hashes=p.evaluate("""files=>Promise.all(files.map(async file=>{
             const response=await fetch('./'+file,{cache:'no-store'})
             if(!response.ok)throw Error(file)

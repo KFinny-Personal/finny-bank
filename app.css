@@ -143,10 +143,10 @@ img {
   height: 33px;
   border-radius: 10px;
 }
-.brand img {
-  width: 39px;
-  height: 39px;
-  border-radius: 12px;
+.welcome .brand img {
+  width: 211px;
+  height: 23px;
+  border-radius: 0;
 }
 .tag {
   font:

@@ -74,7 +74,7 @@ const tag = '<span class="tag">Imported</span>';
 const price = (n) => (hide ? "••••••" : money(n));
 
 function welcome() {
-  return `<main class="welcome"><div class="brand"><strong>Finny Bank</strong></div>
+  return `<main class="welcome"><div class="brand"><img src="finny-bank.svg" alt="Finny Bank" width="211" height="23"></div>
     <h1>${greeting()}.</h1><div class="glass"><h2>Private checking</h2>
     <p>${period}</p>
     ${button("home", "Open history " + i("arrow-right"), "primary")}</div></main>`;

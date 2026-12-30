@@ -1,4 +1,4 @@
-const cacheName = "finny-bank-demo-" + self.registration.scope + "-16";
+const cacheName = "finny-bank-demo-" + self.registration.scope + "-18";
 const files = [
   "./",
   "portfolio.css",
@@ -11,6 +11,7 @@ const files = [
   "app.js",
   "icons.js",
   "landscape.svg",
+  "finny-bank.svg",
   "manifest.webmanifest",
   "icon-180.png",
   "icon-192.png",
