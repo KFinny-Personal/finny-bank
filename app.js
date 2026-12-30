@@ -96,10 +96,12 @@ const sections = [
   [
     "Find help",
     "circle-help",
-    "Using the demo",
+    "Using Finny Bank",
     "Search by page, account or merchant. If a list is empty, clear your search or select All.",
     "search",
   ],
+  ["Deposit guide", "banknote"],
+  ["Portfolio mix", "chart-no-axes-combined"],
 ];
 const tabs = [
   ["home", "house", "Accounts"],
@@ -219,7 +221,11 @@ function home() {
             "summary",
             'aria-expanded="' + open + '"',
           ) +
-          (open ? ids.map((id) => accountRow(id)).join("") : "") +
+          (open
+            ? ids
+                .map((id) => accountRow(id) + (id === 1 ? feature() : ""))
+                .join("")
+            : "") +
           "</section>"
         );
       })
@@ -266,6 +272,13 @@ const accountRow = (id) =>
       i("chevron-right"),
     "row account-row",
   );
+function feature() {
+  return button(
+    "info14",
+    '<img src="icon-180.png" alt=""><span>Explore your portfolio<small>See how your sample investments are divided.</small><em>View allocation ›</em></span>',
+    "feature",
+  );
+}
 function accountView(k) {
   const [name, value, icon, label] = accounts[k];
   const entries = tx.filter((t) => t[3] === k);
@@ -279,7 +292,7 @@ function accountView(k) {
       '<div class="between"><span><strong>Recent activity</strong><small>Posted transactions · USD</small></span>' +
       iconBtn("search", "search", "Search demo") +
       "</div>" +
-      transactions(entries.slice(0, 3)) +
+      transactions(entries.slice(0, 5)) +
       (entries.length > 3
         ? button(
             "more" + k,
@@ -287,9 +300,10 @@ function accountView(k) {
             "outline",
           )
         : "") +
+      feature() +
       "<h3>Account shortcuts</h3>" +
       list([5, 6]);
-  } else if (tabs[panel] === "Portfolio") content = portfolio();
+  } else if (tabs[panel] === "Portfolio") content = portfolio() + list([14]);
   else if (tabs[panel] === "Details")
     content =
       '<h3>Account overview</h3><dl class="card">' +
@@ -433,7 +447,7 @@ function screen() {
           tx.filter((t) => !filter || (filter === 1 ? t[1] > 0 : t[1] < 0)),
         ),
     ];
-  if (page === "insights") return ["Insights", portfolio() + list([4, 3])];
+  if (page === "insights") return ["Insights", portfolio() + list([14, 4, 3])];
   if (page === "explore")
     return [
       "Explore Finny Bank",
@@ -442,7 +456,7 @@ function screen() {
         "<h3>Services</h3>" +
         grid([4, 5, 6, 7]) +
         "<h3>Learn more</h3>" +
-        list([10, 8]),
+        list([13, 14, 10, 8]),
     ];
   if (page === "menu")
     return [
@@ -492,6 +506,25 @@ function screen() {
     ];
   }
   const [name, icon, title, copy, target] = sections[k];
+  if (k === 13)
+    return [
+      name,
+      `<section class="card article deposit"><small>Illustration only · No deposits</small><h3>Demo checking</h3><div class="detail">Example amount<h2>${price(0)}</h2></div><div class="pair"><div>${i("receipt-text")}Front</div><div>${i("receipt-text")}Back</div></div><p>These are sample check views. Finny Bank cannot capture checks, send information or move money.</p></section>`,
+    ];
+  if (k === 14)
+    return [
+      name,
+      `<section class="card article"><h2>Allocation</h2><p>Fictional portfolio · USD</p><div class="mix" aria-hidden="true"></div><dl>${[
+        ["Domestic stocks", 15000.34],
+        ["International stocks", 8120.59],
+        ["Bonds", 3028],
+      ]
+        .map(
+          ([label, amount]) =>
+            "<div><dt>" + label + "</dt><dd>" + price(amount) + "</dd></div>",
+        )
+        .join("")}</dl></section>` + list([3, 4]),
+    ];
   if (k === 7) return [name, settings()];
   if (k === 5) return [name, list([7, 4, 9, 6])];
   if (k === 6) return [name, list([10, 12, 11, 8])];
@@ -817,6 +850,32 @@ document.onkeydown = (e) => {
   if (e.key === "Escape" && stack.length) go("back");
 };
 render("fade");
+function intro() {
+  let seen = false;
+  try {
+    seen = sessionStorage.getItem("finny-intro") === "1";
+    sessionStorage.setItem("finny-intro", "1");
+  } catch {}
+  if (seen || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  const main = app.querySelector("main");
+  const splash = document.createElement("button");
+  splash.className = "splash";
+  splash.setAttribute("aria-label", "Finny Bank Demo. Skip introduction");
+  splash.innerHTML =
+    '<span><img src="icon-180.png" alt="">Finny Bank <small>Demo</small></span>';
+  main.inert = true;
+  app.append(splash);
+  const finish = () => {
+    splash.remove();
+    main.inert = false;
+  };
+  splash.onclick = finish;
+  splash.onanimationend = (e) => {
+    if (e.target === splash) finish();
+  };
+  setTimeout(finish, 2150);
+}
+intro();
 if ("serviceWorker" in navigator && location.protocol !== "file:")
   navigator.serviceWorker
     .register("./sw.js")
