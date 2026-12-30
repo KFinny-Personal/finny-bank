@@ -1,25 +1,27 @@
-const cacheName = "finny-bank-demo-" + self.registration.scope + "-33";
+const cacheName = "finny-bank-demo-" + self.registration.scope + "-34";
 const files = [
   "./",
-  "portfolio.css", "scenario.js?r=33", "scenario-editor.js?r=33", "scenario.css",
+  "positions-data.js?r=34","positions.js?r=34","positions.css?r=34",
+  "overview.js?r=34","overview.css?r=34","subaccounts.css?r=34",
+  "portfolio.css", "scenario.js?r=34", "scenario-editor.js?r=34", "scenario.css",
   "index.html",
   "app.css?r=32",
   "lato-400.woff2",
   "lato-600.woff2",
   "lato-700.woff2",
 
-  "app.js?r=33",
-  "broker.js?r=32", "broker.css",
+  "app.js?r=34",
+  "broker.js?r=34", "broker.css",
   "services.js", "services.css",
   "security.js", "security.css",
-  "worth.js?r=32", "worth.css",
+  "worth.js?r=34", "worth.css",
   "market.js", "market.css", "explore.js", "explore.css", "checking.js", "support.js?r=33", "support.css", "motion.js",
-  "icons.js", "appearance.js?r=33", "finny-wordmark.svg?r=32", "deposit.js?r=32", "menu.js?r=32", "menu.css", "deposit.css?r=32", "launch.css?r=32",
+  "icons.js", "appearance.js?r=33", "finny-preview-wordmark.svg?r=34", "deposit.js?r=32", "menu.js?r=32", "menu.css", "deposit.css?r=32", "launch.css?r=34",
   "landscape.svg",
-  "manifest.webmanifest?r=32",
-  "finny-180.png",
-  "finny-192.png",
-  "finny-512.png",
+  "manifest.webmanifest?r=34",
+  "finny-preview-180.png",
+  "finny-preview-192.png",
+  "finny-preview-512.png",
 ];
 self.addEventListener("install", (e) =>
   e.waitUntil(

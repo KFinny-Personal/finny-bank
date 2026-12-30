@@ -3,7 +3,35 @@ const scenario = (() => {
   const storageKey="finny-bank:what-if:v1";
   let active;
   const blank=()=>({cash:["","",""],mode:"target",target:"",factor:"",base:"",stocks:[]});
-  const draft=()=>active ? structuredClone(active.input) : blank();
+  // Never attach the public scenario to a private history link.
+  const seed=()=>profile?.preview && typeof portfolioSeed!=="undefined" ? portfolioSeed : [];
+  const seedTotal=()=>seed().reduce((sum,p)=>sum+p.cents,0);
+  const baseline=()=>seedTotal() || profile.values[3];
+  function positions(){
+    const source=seed();
+    const rows=active?.holdings.length ? active.holdings : source;
+    return rows.map(({symbol,cents})=>{
+      const ref=source.find(row=>row.symbol===symbol);
+      if(!ref) return {symbol,name:symbol,kind:"stock",cents,shares:null,priceCents:null,gainCents:null,dayCents:null};
+      const scale=ref.cents ? cents/ref.cents : 0;
+      return {...ref,cents,
+        shares:ref.shares==null?null:Math.round(ref.shares*scale*1e6)/1e6,
+        gainCents:ref.gainCents==null?null:Math.round(ref.gainCents*scale),
+        dayCents:ref.dayCents==null?null:Math.round(ref.dayCents*scale)};
+    });
+  }
+  function draft(){
+    const data=active ? structuredClone(active.input) : blank();
+    if(seed().length && !data.stocks.length){
+      if(data.mode==="target" && !data.target) data.mode="stocks";
+      if(data.mode==="factor" && data.base){
+        data.mode="stocks";
+        data.base=data.factor="";
+      }
+      data.stocks=positions().map(p=>({symbol:p.symbol,value:(p.cents/100).toFixed(2)}));
+    }
+    return data;
+  }
   const limit=999999999999;
   function cents(v) {
     const text=String(v??"").trim().replace(/^\$\s*(?=[\d.])/,"").replace(/^\.(?=\d)/,"0.");
@@ -53,7 +81,10 @@ const scenario = (() => {
       if(!stocks.length) throw Error("Add a stock first.");
       target=original;
     } else if(input.mode==="factor"){
-      const base=stocks.length?original:cents(input.base)??profile.values[3];
+      // The published seed is 5×. Shortcuts refer to the recorded basis,
+      // independent of the last applied target or multiplier.
+      const base=seed().length && !input.base ? seedTotal()/5 :
+        stocks.length ? original : cents(input.base)??profile.values[3];
       if(base==null) throw Error("Enter a starting investment value or add stocks.");
       const factor=String(input.factor).trim().replace(/^\.(?=\d)/,"0.");
       if(!/^\d{1,5}(\.\d{1,4})?$/.test(factor)||Number(factor)<=0)
@@ -66,7 +97,8 @@ const scenario = (() => {
       if(target===null&&stocks.length) throw Error("Enter a target or choose Stocks.");
     }
     if(target===null&&cash.every(v=>v===null)) throw Error("Enter a value or choose Reset.");
-    const holdings=allocate(stocks,target,original);
+    const holdings=stocks.length ? allocate(stocks,target,original) :
+      target!=null ? allocate(seed(),target,seedTotal()) : [];
     return {input,values:[...cash,target],holdings};
   }
   function restore(){
@@ -112,8 +144,12 @@ const scenario = (() => {
     close();
   }
   function holdingsView(){
-    if(!active?.holdings.length) return '<p>Holdings and historical prices unavailable.</p>';
-    return '<div class="allocation"><h3>Holdings</h3>'+active.holdings.map(h=>
+    const rows=positions();
+    if(!rows.length) return '<p>Holdings and historical prices unavailable.</p>';
+    if(typeof button==="function") return '<section class="allocation subPositions"><h3>Holdings</h3>'+
+      rows.map((h,index)=>button("position"+index,"<strong>"+escapeText(h.symbol)+"</strong><span>"+price(h.cents/100)+"</span>","subPosition")).join("")+
+      button("holdings","See all holdings","allPositions")+"</section>";
+    return '<div class="allocation"><h3>Holdings</h3>'+rows.map(h=>
       '<div><b>'+escapeText(h.symbol)+'</b><span>'+price(h.cents/100)+'</span></div>').join("")+
       '<div><b>Portfolio total</b><b>'+amountFor([3])+'</b></div><p>Historical prices unavailable.</p></div>';
   }
@@ -138,6 +174,6 @@ const scenario = (() => {
       '<svg viewBox="0 0 334 70" aria-hidden="true"><polyline fill="none" stroke="#644795" stroke-width="2" points="'+line+'"/></svg>'+
       '<details><summary>View all dates</summary>'+points.map(p=>'<div><span>'+p.day+'</span><b>'+price(p.cents/100)+'</b></div>').join("")+'</details></section>';
   }
-  return {draft,calculate,apply,restore,close,reset,holdingsView,chart,series,
-    get enabled(){return !!active},value(id){return active?.values[id]??profile.values[id]}};
+  return {draft,positions,baseline,get isPortfolio(){return !!seed().length},calculate,apply,restore,close,reset,holdingsView,chart,series,
+    get enabled(){return !!active},value(id){return active?.values[id]??(id===3?baseline():profile.values[id])}};
 })();

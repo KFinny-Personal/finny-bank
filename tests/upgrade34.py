@@ -1,10 +1,10 @@
-"""From repository root, check a warm Pages 32 installation against the working candidate."""
+"""From repository root, check a warm Pages 33 installation against the working candidate."""
 from pathlib import Path
 import http.server, subprocess, threading
 from playwright.sync_api import sync_playwright
 
-prior='bfda0acdd071d9669a8a7eef951d5eda9afc0273'
-changed=['index.html','sw.js','app.js','scenario.js','scenario-editor.js','appearance.js','support.js']
+prior='4e80b70'
+changed=['index.html','sw.js','app.js','scenario.js','scenario-editor.js','worth.js','broker.js','launch.css','manifest.webmanifest']
 old={name:subprocess.check_output(['git','show',prior+':'+name]) for name in changed}
 class Shell(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
@@ -36,28 +36,40 @@ with sync_playwright() as pw:
   p.goto('http://127.0.0.1:%d/'%server.server_port)
   poll('!!navigator.serviceWorker.controller')
   p.evaluate('caches.open("unrelated")')
-  assert p.evaluate('async()=> (await caches.keys()).some(k=>k.endsWith("-32"))')
+  assert p.evaluate('async()=> (await caches.keys()).some(k=>k.endsWith("-33"))')
+  p.locator('.primary').tap()
+  p.locator('nav [data-go=menu]').tap()
+  p.locator('[data-go=scenario]').tap()
+  p.locator('[name=cash1]').fill('12.34')
+  p.locator('[data-scenario=apply]').tap()
   server.previous=False
   p.evaluate('async()=>{await (await navigator.serviceWorker.ready).update()}')
-  poll('async()=> (await caches.keys()).some(k=>k.endsWith("-33"))&& !(await caches.keys()).some(k=>k.endsWith("-32"))')
+  poll('async()=> (await caches.keys()).some(k=>k.endsWith("-34"))&& !(await caches.keys()).some(k=>k.endsWith("-33"))')
   assert p.evaluate('async()=> (await caches.keys()).includes("unrelated")')
   server.shutdown();server.server_close()
   p.reload()
   assert p.locator('.localMark img').bounding_box()['width']==200
   p.locator('.primary').tap()
-  assert p.evaluate('page==="home" && tx.length===1076 && balanceCents(3)===4812050')
+  assert p.evaluate('page==="home" && tx.length===1076 && balanceCents(1)===1234 && balanceCents(3)===44436600 && scenario.positions().length===12')
   p.locator('nav [data-go=menu]').tap()
   p.locator('[data-go=scenario]').tap()
   p.locator('[name=cash0]').fill('15')
+  p.locator('.scStock [name=value]').first.fill('50')
   p.locator('[data-scenario=apply]').tap()
-  assert p.evaluate('scenario.enabled && balanceCents(0)===1500')
+  assert p.evaluate('scenario.enabled && balanceCents(0)===1500 && scenario.positions()[0].cents===5000')
   p.reload()
   p.locator('.primary').tap()
-  assert p.evaluate('scenario.enabled && balanceCents(0)===1500')
+  assert p.evaluate('scenario.enabled && balanceCents(0)===1500 && scenario.positions()[0].cents===5000')
+  p.locator('[data-go=group1]').tap()
+  p.locator('[data-go=acct3]').tap()
+  p.locator('[data-go=holdings]').first.tap()
+  p.locator('[data-go=position0]').tap()
+  assert p.locator('.positionDetail').is_visible()
+  for _ in range(3):p.locator('[data-go=back]').first.tap()
   p.locator('.scenarioEdit').tap()
   p.locator('[data-scenario=reset]').tap()
   p.reload()
   p.locator('.primary').tap()
   assert p.evaluate('!scenario.enabled && balanceCents(0)===825000')
-  print(engine.name,'v32 to v33 offline editor, restore and reset passed',flush=True)
+  print(engine.name,'v33 to v34 offline editor, restore and reset passed',flush=True)
   b.close()

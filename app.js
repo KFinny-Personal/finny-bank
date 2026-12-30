@@ -100,7 +100,7 @@ function cluster(name,ids){
   const shown=cashSubset(ids);
   if(shown.length<ids.length) name+=" · Subtotal";
   return '<div class="accountCluster"><div class="clusterTitle"><b>'+name+'</b><b>'+amountFor(shown)+'</b></div>'+
-    ids.map(id=>snapshotRow(id)).join("")+(ids[0]===3?'<details><summary>Subaccounts</summary><p>No subaccounts available.</p></details>':"")+'</div>';
+    ids.map(id=>snapshotRow(id)).join("")+(ids[0]===3?'<details><summary>Subaccounts</summary>'+scenario.holdingsView()+'</details>':"")+'</div>';
 }
 function home() {
   const groups=[["Cash Accounts",[0,1,2],"Total available balance"],["Investments",[3],"Total account value"],["Credit",[4],"Total outstanding balance"]];
@@ -177,7 +177,7 @@ function welcome() {
     button("info" + key, '<b>' + i(icon) + '</b><span>' + heading +
       i("arrow-up-right") + '</span><small>' + description + '</small>', "localShortcut");
   return `<main class="welcome localWelcome">
-    <div class="localMark"><img src="finny-wordmark.svg?r=32" width="200" height="22" alt="Finny Bank">
+    <div class="localMark"><img src="finny-preview-wordmark.svg?r=34" width="200" height="22" alt="Finny Bank">
       <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
     </div>
     <h1 id="welcomeGreeting">${title}</h1>
@@ -556,7 +556,13 @@ function render(mode = "forward", scroll = 0, view) {
   const start = page === "start",
     root = page === "home",
     inHistory = page !== "start" && !stack.some((x) => x.page === "start");
+  document.querySelector('meta[name="theme-color"]').content = start ? "#462f50" : "#eee9e5";
   if (start) app.innerHTML = welcome();
+  else if(page==="acct3" && scenario.positions().length){
+    app.innerHTML='<main class="investmentPage">'+investmentOverview()+'</main>';
+  } else if(page==="holdings" || /^position[0-9]+$/.test(page)){
+    app.innerHTML='<main class="positionsPage">'+positionsView(page==="holdings"?null:Number(page.slice(8)))+'</main>';
+  }
   else if (page==="info34") {
     app.innerHTML='<main class="brokerPage">'+brokerView()+'</main>';
   }
@@ -569,7 +575,7 @@ function render(mode = "forward", scroll = 0, view) {
     const [title, content] = screen();
     const checking = page.startsWith("acct") && entriesFor(+page.slice(4)).length>0,
       record = page.startsWith("tx");
-    const tag = root && profile?.preview && !scenario.enabled ? "" : '<span class="tag">Preview</span>';
+    const tag = root && profile?.preview && !scenario.enabled && !scenario.isPortfolio ? "" : '<span class="tag">Preview</span>';
     const fromChecking = record && /^(acct|more|activity|search)/.test(stack.at(-1)?.page);
     const menu = page==="menu", support = page==="scenario" || /^info3[012357]$/.test(page) || page==="info13" || page==="payments";
     const quick = menu || support || page==="explore";
@@ -632,9 +638,9 @@ function render(mode = "forward", scroll = 0, view) {
         : "");
   }
   const main = app.querySelector("main");
-  if (scenario.enabled && /^(home|scenario|acct\d+|tx\d+|more\d+|activity|search|info34|info35)$/.test(page)) {
+  if ((scenario.enabled || (scenario.isPortfolio && ["home","scenario","info34","info35"].includes(page))) && /^(home|scenario|acct\d+|tx\d+|more\d+|activity|search|info34|info35)$/.test(page)) {
     const bar=main.querySelector(".bar,.brokerBar");
-    const target=bar.querySelector(".tag,.quickHelp,.brokerBar small");
+    const target=bar?.querySelector(".tag,.quickHelp,.brokerBar small");
     if(target) target.outerHTML=root
       ? button("scenario",'<span class="scenarioBadge">What-if</span>',"scenarioEdit",'aria-label="Edit What-if balances"')
       : '<span class="scenarioBadge">What-if</span>';
@@ -685,9 +691,11 @@ function render(mode = "forward", scroll = 0, view) {
       .querySelector('[data-go="' + focus + '"]')
       ?.focus({ preventScroll: true });
   else {
-    const h = app.querySelector("h1");
-    h.tabIndex = -1;
-    h.focus({ preventScroll: true });
+    const h = main.querySelector("h1");
+    if(h){
+      h.tabIndex = -1;
+      h.focus({ preventScroll: true });
+    }
   }
 }
 // Move the detached view into an inert overlay without a second main landmark.
@@ -881,7 +889,7 @@ function go(a, fromTab = false, interactive = false) {
   }
   if (page === a) return;
   // Keep the detached parent only for a finger-tracked return to the row that opened this page.
-  const parent = /^(tx|acct|more)/.test(a) ? originMain : null;
+  const parent = /^(tx|acct|more|holdings|position)/.test(a) ? originMain : null;
   stack.push({ page, scroll, query, panel, view: saveView(), parent });
   if (a.startsWith("acct")) ledgerFilter = 0;
   panel = 0;
@@ -904,7 +912,19 @@ function go(a, fromTab = false, interactive = false) {
 }
 app.onclick = (e) => {
   const b = e.target.closest("button[data-go]");
-  if (b) go(b.dataset.go, !!b.closest("nav"));
+  if (!b) return;
+  const positionIndex = b.dataset.positionIndex;
+  go(b.dataset.go, !!b.closest("nav"));
+  if (positionIndex !== undefined && page==="scenario" && !hide) {
+    const stocks=app.querySelector('#scenarioEditor [name=mode][value=stocks]');
+    if(!stocks.checked) stocks.click();
+    const field=app.querySelectorAll('.scStock [name=value]')[Number(positionIndex)];
+    if(field){
+      field.focus({preventScroll:true});
+      field.select();
+      field.scrollIntoView({block:"center",behavior:"instant"});
+    }
+  }
 };
 let drag = null;
 function release(commit = false) {

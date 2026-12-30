@@ -1,0 +1,10 @@
+#app .subPositions{display:block;margin:0;padding:0;border:0;color:#231e1d;border-radius:0}
+#app .subPositions h3{margin:0;font-size:14px;font-weight:600;color:#625957;padding:8px 0 12px}
+#app .subPositions button{display:flex;align-items:center;width:100%;justify-content:space-between;gap:8px;min-height:46px;padding:10px 0;border-top:1px solid #e3e1df;font-size:15px;color:#201d1c;text-align:left;flex-wrap:wrap}
+#app .subPositions .subPosition strong{font-weight:600}
+#app .subPositions .subPosition span{font-variant-numeric:tabular-nums;margin-left:auto}
+#app .subPositions .allPositions{color:#55429a;justify-content:center;font-weight:600;padding:15px 0}
+#app .subPositions button:active{background:#f5f3f1}
+#app .brokerBalance .subPositions{margin:0 20px}
+#app .accountCluster .subPositions{margin:0 16px}
+#app #scenarioEditor [hidden]{display:none!important}

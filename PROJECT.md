@@ -1,4 +1,12 @@
-# Pages r33 · Saved What-if inputs
+# Pages r34 · Brokerage positions and launch safe area
+
+Base 4e80b70 includes upstream artwork changes. The app uses the independent white Finny preview artwork from fde4caf at separate paths. Welcome requests black-translucent status chrome, colors the launch surface and uses safe-area insets. Native status rendering still needs physical device verification.
+
+The default public portfolio is a 5× What-if scenario from recorded holdings (overview around 46–52 s, holdings around 52–55 and 58–62 s, stock detail around 56–57 s). The reconciled brokerage breakdown takes precedence over the different dashboard value. Eleven stocks and one cash position total $444,366.00. The lowest-value stock has a visible value but no verifiable quantity, per-share price or gain. No separate child account list was observed. Subaccounts is an alternate position list. No personal identifiers, activity screenshots, statements or original footage are included in this change.
+
+Publish only the approved scaled snapshot and application files. Inputs stay in site storage. The existing private-link route gets no public holdings. Test each position, both entry points, scroll return, cents, reset, masking, noncompounding and persistence. Run tests/portfolio34.py, tests/public_preview.py, tests/wordmark.py, tests/scenario.py, tests/gestures31.py and tests/direct_history.py against loopback with a trailing slash. Run python3 tests/upgrade34.py with 4e80b70 in Git history to check offline r33 upgrades. Run node tests/storage.cjs and node tests/scenario_math.cjs for isolated failures. Check Pages bytes and rerun portfolio and welcome tests against the deployed revision. Repair with follow-up commits. No new paid service. Runtime cost unknown.
+
+# Historical Pages r33 · Saved What-if inputs
 
 Based on bfda0ac. Supersedes the r32 default badge and session-only behavior for the regular Accounts route. No default dashboard tag. Edited views retain the pinned What-if marker. Apply stores only the editor input in versioned site storage. Account entry validates the draft and recomputes totals in cents. Sign off clears runtime state. Reset removes the saved draft. Private-link views remain memory-only. Imported history and the starting figures are unchanged. Client data never needs a Git operation.
 

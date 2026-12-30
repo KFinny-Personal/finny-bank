@@ -20,6 +20,8 @@ function brokerView(state = "ready") {
       (state === "skeleton" ? '<div aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>' : "") + '</div>';
   }
   const amount = brokerAmount();
+  const cash = scenario.positions().find(item=>item.kind==="cash");
+  const brokerCash = cash ? price(cash.cents/100) : "Unavailable";
   const displayed = amount == null || !String(amount).trim() || /NaN|Infinity/.test(String(amount)) ? "Unavailable" : escapeText(amount);
   return bar + `<div class="brokerOverview">
     <h1>Household View</h1>
@@ -38,7 +40,7 @@ function brokerView(state = "ready") {
       <summary><span>balance details</span></summary>
       <div>Brokerage account <strong>${displayed}</strong></div>
       ${scenario.holdingsView()}
-      <div>Cash available <strong>Unavailable</strong></div>
+      <div>Brokerage cash <strong>${brokerCash}</strong></div>
     </details>
     <button type="button" class="brokerEdit" disabled>Edit Overview</button>
     <div class="brokerLegal">

@@ -13,6 +13,8 @@ with sync_playwright() as pw:
   errors=[]
   p.on('pageerror',lambda ex:errors.append(ex.name))
   p.route('**/checking.js',lambda r:r.fulfill(body=fixture,content_type='application/javascript'))
+  # Exercise custom, empty portfolios independently of the recording preset.
+  p.route('**/positions-data.js*',lambda r:r.fulfill(body='const portfolioSeed=[];',content_type='application/javascript'))
   p.goto(url)
   e=p.evaluate;loc=p.locator
   e("document.documentElement.style.cssText='--top:59px;--safe:34px';window.beforeSnapshot=JSON.stringify(checkingSnapshot)")
