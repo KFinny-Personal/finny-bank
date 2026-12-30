@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self';connect-src 'self'; form-action 'none';object-src 'none';base-uri 'none'"
+      content="default-src 'self';connect-src 'self';img-src 'self' blob:; form-action 'none';object-src 'none';base-uri 'none'"
     />
     <title>Finny Bank</title>
     <link rel="manifest" href="manifest.webmanifest" />
@@ -37,10 +37,17 @@
       href="lato-700.woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="app.css?r=29" />
+    <link rel="stylesheet" href="app.css?r=30" />
     <script src="icons.js" defer></script>
     <link rel="stylesheet" href="portfolio.css" />
-    <script src="app.js?r=29" defer></script>
+    <link rel="stylesheet" href="menu.css">
+    <link rel="stylesheet" href="deposit.css">
+    <link rel="stylesheet" href="launch.css">
+    <link rel="preload" href="finny-bank.svg" as="image">
+    <script src="appearance.js" defer></script>
+    <script src="menu.js" defer></script>
+    <script src="deposit.js" defer></script>
+    <script src="app.js?r=30" defer></script>
   </head>
   <body>
     <div id="app"></div>

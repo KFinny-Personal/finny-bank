@@ -1,0 +1,86 @@
+main.menuPage {
+  background: linear-gradient(115deg, #f4f0ec, #e7dfda 75%, #ded5ce);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  color: #252322;
+  -webkit-font-smoothing: antialiased;
+}
+.menuPage > * { flex-shrink: 0; }
+.menuProfile {
+  justify-content: flex-start;
+  gap: 16px;
+  text-align: left;
+  padding: 7px 16px 13px;
+  min-height: 68px;
+  font-size: 1.5rem;
+  line-height: 1.16;
+}
+.menuProfile svg {
+  width: 48px;
+  height: 48px;
+  background: #827f7b;
+  border-radius: 50%;
+  stroke-width: 1.65;
+}
+.menuProfile small {
+  margin: 0;
+  color: inherit;
+  display: block;
+  font-size: .9375rem;
+  line-height: 1.3;
+}
+.menuSheet {
+  flex: 1 0 auto;
+  background: white;
+  border-radius: 24px 24px 0 0;
+  padding: 0 16px calc(103px + var(--safe));
+}
+.menuItem {
+  width: 100%;
+  min-height: 53.667px;
+  justify-content: space-between;
+  text-align: left;
+  padding: 10px 16px;
+  gap: 8px;
+  position: relative;
+  font-size: .9375rem;
+  line-height: 1.3;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.menuItem:not(.menuLegal)::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: #d1cdca;
+  transform: scaleY(.67);
+}
+.menuItem svg { width: 16px; height: 16px; stroke-width: 1.35; }
+.menuSecurity { min-height: 84.667px; padding-top: 18px; font-weight: 700; }
+.menuSecurity small {
+  display: block;
+  margin-top: 2px;
+  font-size: .8125rem;
+  color: #625f5d;
+  font-weight: 400;
+}
+.menuFeedback {
+  margin: 40px auto 35px;
+  border: 1px solid currentColor;
+  border-radius: 40px;
+  min-width: 150px;
+  max-width: 100%;
+  min-height: 40px;
+  font-size: .9375rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  position: relative;
+}
+.menuFeedback::after { content: ""; position: absolute; inset: -3px 0; }
+.menuLegal { color: #5c3286; min-height: 44px; }
+body.still .menuPage button { transition: none; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .menuPage button { transition: none; transform: none; }
+}

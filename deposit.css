@@ -1,0 +1,64 @@
+.deposit-example,
+.deposit-steps {
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 3px 10px #34262112;
+  padding: 0 18px;
+}
+.deposit-example {
+  text-align: center;
+  padding-block: 18px;
+}
+.deposit-example span {
+  color: var(--accent);
+  font-weight: 700;
+  font-size: .875rem;
+}
+.deposit-example h2 { margin: 5px 0 14px; }
+.deposit-example svg { display: block; width: 100%; height: auto; max-width: 340px; margin: auto; }
+.deposit-demo p { margin: 0; font-size: .975rem; }
+.deposit-example p { margin-top: 14px; }
+.deposit-steps details + details { border-top: 1px solid #dedbd8; }
+.deposit-steps summary {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 2px;
+  min-height: 60px;
+  list-style: none;
+  font-size: 1.05rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.deposit-steps summary::-webkit-details-marker { display: none; }
+.deposit-steps summary span {
+  display: grid;
+  place-items: center;
+  height: 1.7em;
+  width: 1.7em;
+  border-radius: 50%;
+  background: #f9edef;
+  color: var(--accent);
+  font-weight: 700;
+  font-size: .9rem;
+}
+.deposit-steps summary::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  margin-right: 3px;
+  border: solid var(--dim);
+  border-width: 0 1.6px 1.6px 0;
+  transform: rotate(45deg);
+}
+.deposit-steps details[open] summary::after { transform: rotate(225deg); }
+.deposit-steps details p { padding: 0 0 17px calc(1.53rem + 14px); }
+@media (prefers-reduced-motion: no-preference) {
+  .deposit-steps summary::after { transition: transform 180ms ease-out; }
+  .deposit-steps details[open] p { animation: deposit-reveal 180ms ease-out; }
+}
+@keyframes deposit-reveal {
+  from { opacity: 0; transform: translateY(-4px); }
+}

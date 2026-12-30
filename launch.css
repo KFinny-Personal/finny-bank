@@ -1,0 +1,67 @@
+.localMark img,.launchMark img {width:min(184px,55vw);display:block;filter:brightness(0) invert(1)}
+#app .splash,#app main.localWelcome{
+ background:linear-gradient(160deg,#452e50 0%,#693f5aef 24%,#8b5064ea 43%,#cb676bb0 60%,#ea7a5530 79%,#4c233852 100%),var(--scene,url(landscape.svg)) center/cover no-repeat,#9e656d;
+ background-blend-mode:normal,multiply,normal
+}
+#app .splash {animation:reveal 2.28s linear both}
+.launchMark {position:absolute;top:25.64%;left:50%;width:min(33.333%,144px);aspect-ratio:1;transform:translateX(-50%);background:#cc1b2b;display:grid;place-items:center;animation:mark 220ms ease-out 750ms both}
+.launchMark img {width:85%}
+.menuPage .bar {position:sticky;top:0;z-index:3;background:#f7f5f3e8;padding:var(--top) 10px 0 16px;gap:11px;height:calc(var(--top) + 48px);display:flex;align-items:center}
+.menuPage .bar .exit {min-width:54px;font:400 12px Localsans,Lato,sans-serif;color:#171516;padding-right:5px}
+.menuPage .bar .icon {position:relative;flex:none}
+.menuPage .bar .icon svg {width:23px;height:23px;stroke-width:1.1}
+.menuPage .quickHelp {width:min(186px,46vw);height:36px;background:white;border-radius:24px;border:1px solid #e8e3df;font:400 15px Localsans,Lato,sans-serif;display:flex;align-items:center;justify-content:flex-start;gap:5px;padding:0 6px;color:#3d3634}
+.quickHelp>svg {width:16px;height:16px;stroke-width:1.45}
+.quickHelp span {margin-left:auto;position:relative;border-left:1px solid #e8e3df;padding-left:6px}
+.quickHelp span svg {width:22px;height:22px;background:linear-gradient(135deg,#56317f,#84176c);border-radius:49% 49% 49% 10%}
+.menuPage .noticeCount {position:absolute;top:-6px;right:-10px;width:19px;height:19px;color:white;background:#d71e2b;border:1px solid white;border-radius:50%;text-align:center;font:400 12px/17px Localsans,Lato,sans-serif}
+.menuPage .icon .noticeCount {right:1px;top:4.5px}
+#app:has(.menuPage)::after {background:white;border-top:1px solid #eee}
+.menuPage+nav.bottom-nav button[aria-current] {background:#f0f0f0;color:#d7192a;box-shadow:4px 0 #f0f0f0,-4px 0 #f0f0f0}
+.menuPage+nav.bottom-nav button[aria-current] svg {stroke-width:3.6}
+@media(max-width:370px){.menuPage .quickHelp{font-size:13px;gap:3px}.menuPage .bar{gap:2px}}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.still) main.fade:is(.menuPage,:has(.deposit-demo)){animation:tabAppear .26s cubic-bezier(.2,.75,.3,1)}
+ @keyframes tabAppear{from{opacity:.25;transform:translateY(6px)}to{opacity:1;transform:none}}
+}
+.launchMark {align-content:center;gap:5%}
+.launchMark>div {height:100%;width:83%;aspect-ratio:78/16;background:url(finny-bank.svg) left center/190% 100% no-repeat;filter:brightness(0) invert(1)}
+.launchMark>div+div {width:72%;aspect-ratio:67/16;background-position:right center;background-size:221% 100%}
+#app .splash,#app main.localWelcome{
+ background:radial-gradient(ellipse 24% 12% at 50% 88%,#ffca6275,transparent),linear-gradient(168deg,#462f50 0%,#673f5ae8 23%,#98566dda 43%,#d76868b0 58%,#ff805d38 69%,#4c233830 77%),var(--scene,url(landscape.svg)) center/cover no-repeat,linear-gradient(#aa6772 52%,#e88065 64%,#945260 82%,#ffb256 89%,#a26368);
+ background-blend-mode:screen,normal,multiply,normal
+}
+.menuHeading {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+.menuPage .menuProfile svg {background:#9f9393;stroke-width:.9}
+.menuProfile b {width:10px;height:10px;border:solid currentColor;border-width:1.4px 1.4px 0 0;transform:rotate(45deg);margin:0 20px 0 auto}
+.menuPage .menuItem {font-size:15px;letter-spacing:normal;color:#161516}
+.menuPage .menuSecurity {padding-top:26px;font-weight:600}
+.menuSecurity small {font-weight:300;font-size:13px;color:#171516}
+.menuPage .menuFeedback {font-size:17px;letter-spacing:0}
+.menuPage .menuLegal {justify-content:flex-start;gap:7px;color:#6048ad}
+.menuPage .menuLegal svg {color:#362f30;width:13px}
+.menuPage .bar .quickHelp {letter-spacing:normal}
+.menuPage .quickHelp span {transform:translateY(1px)}
+.menuPage .quickHelp .noticeCount {top:-7px;right:-11px}
+.menuPage .bar .icon .noticeCount{right:1.5px}
+#app:has(main.menuPage):has(nav.bottom-nav)::after {background:white;border-top:1px solid #e9e8e7}
+#app .menuPage+nav {box-shadow:0 4px 16px #00000006}
+.menuPage+nav button[aria-current] svg path {stroke-width:3.6}
+.menuPage+nav button {font-size:11px}
+main.menuPage{background:linear-gradient(176deg,#f8f7f6,#ede7e2 190px)}
+#app .localWelcome #welcomeGreeting {font-weight:400;text-shadow:none;-webkit-text-stroke:0}
+.menuPage .menuProfile small {transform:translateY(2.333px)}
+.menuPage .menuLegal {margin-top:5px}
+.menuPage .menuProfile b {margin-right:22px}
+.menuPage .menuSecurity {padding-top:27px}
+.menuPage .quickHelp span {transform:translate(0,2px)}
+.menuPage .menuItem:not(.menuLegal)::after {background:#c6c6cd;transform:scaleY(.5)}
+.menuPage .menuProfile svg {stroke-width:1}
+#app .localMark img {height:auto;transform:translateY(-3px)}
+#app .menuPage .menuLegal {gap:7px}
+#app .menuPage .menuItem svg {flex:none}
+.menuPage .menuFeedback {margin-bottom:40px}
+.personalStyle,.personalStyle .tag {font-family:Localsans,Lato,sans-serif}
+#app .localMark img {transform:translateY(2px);width:min(188px,56vw);margin-left:-2px}
+#app .localWelcome #welcomeGreeting {transform:translateY(7px);font-size:27px}
+#app .localWelcome .localShortcuts {transform:translateY(1px)}

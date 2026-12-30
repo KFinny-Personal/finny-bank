@@ -1,3 +1,7 @@
+if(location.hostname==="127.0.0.1" && location.port==="48428" && !location.search.includes("portable")){
+  const look=document.createElement("link");
+  look.rel="stylesheet";look.href="local-look.css";document.head.append(look);
+}
 const app = document.querySelector("#app"),
   i = (name) => icons[name] || "",
   money = (n) =>
@@ -93,13 +97,16 @@ function creditCard() {
     <b>${hide ? "•••" : credit.score}</b></span>
     <span class="creditCopy"><strong>${heading}</strong><u>Tap for details in Credit Close-Up</u><span>As of ${escapeText(credit.asOf)}</span></span>`, "card creditSnapshot");
 }
+function accessHelp() {
+ return '<section class="card article"><p class="accessMessage" role="status">This preview has no transactions. Open your Finny-Access.json file or use your private history link. After a reload, reopen the file or link.</p>'+button("pickHistory","Open access file","outline")+"</section>";
+}
 function historyLinks() {
  if(tx.length) {
 
  return '<section class="card">'+row("activity","receipt-text","All CSV transactions")+
  [0,1].map(n=>row("acct"+(profile.mapping[n]??(5+n)),"book-open",n?"Checking-2.csv":"Checking.csv")).join("")+'</section>';
  }
-  return '<section class="card">'+row("info17","receipt-text","About account history")+'</section>';
+  return accessHelp();
 }
 
 const tabs = [
@@ -145,10 +152,10 @@ function welcomeGreeting() {
 function welcome() {
   const title = welcomeGreeting().replaceAll("&", "&amp;").replaceAll("<", "&lt;");
   const shortcut = (key, icon, heading, description) =>
-    button("info" + key, '<b>' + i(icon) + '</b><span>' + heading +
+    button(key===17 ? "pickHistory" : "info" + key, '<b>' + i(icon) + '</b><span>' + heading +
       i("arrow-up-right") + '</span><small>' + description + '</small>', "localShortcut");
   return `<main class="welcome localWelcome">
-    <div class="localMark">FINNY BANK
+    <div class="localMark"><img src="finny-bank.svg" alt="Finny Bank">
       <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
     </div>
     <h1 id="welcomeGreeting">${title}</h1>
@@ -167,13 +174,13 @@ function welcome() {
     </section>
     <div class="localShortcuts">
       ${shortcut(16, "compass", "Explore accounts", "Find your fit")}
-      ${shortcut(17, "credit-card", "Account history", "About this preview")}
+      ${shortcut(17, "credit-card", "Account history", "Open access file")}
     </div>
   </main>`;
 }
 function bottomNav(tab) {
   const items = [
-    ["home", "Accounts", '<path fill="currentColor" stroke="none" d="M2 10.6 11 2a1.5 1.5 0 0 1 2 0l9 8.6a1.25 1.25 0 0 1-.9 2.2h-1v8.1a1.6 1.6 0 0 1-1.6 1.6H14v-7H10v7H5.5a1.6 1.6 0 0 1-1.6-1.6v-8.1h-1a1.25 1.25 0 0 1-.9-2.2Z"/>'],
+    ["home", "Accounts", tab!=="home"?'<path d="M1 11 12 1l11 10M4 9v13h6v-8h4v8h6V9"/>':'<path fill="currentColor" stroke="none" d="M2 10.6 11 2a1.5 1.5 0 0 1 2 0l9 8.6a1.25 1.25 0 0 1-.9 2.2h-1v8.1a1.6 1.6 0 0 1-1.6 1.6H14v-7H10v7H5.5a1.6 1.6 0 0 1-1.6-1.6v-8.1h-1a1.25 1.25 0 0 1-.9-2.2Z"/>'],
     ["info13", "Deposit", '<path d="M12 13V2m-5 5 5-5 5 5M7 10H1v12h22V10h-5M4 14h4m-4 4h15"/>'],
     ["unavailable", "Pay &amp; Transfer", '<path d="M5.1 5.5a10.5 10.5 0 1 1 0 13M.9 8.8h5M-.2 12h5.4M.9 15.2h5M17.1 8.7c-1.8-1.8-5.8-1.4-5.8.9 0 3.3 6 1.5 6 4.7 0 2.4-4.1 3-6.2 1m3.1-9.6v1.8m0 9.2v1.6"/>'],
     ["explore", "Explore", '<circle cx="12" cy="12" r="9.8"/><path d="m16.8 7.2-3 6.6-6.6 3 3-6.6Z"/><path fill="currentColor" d="M10.2 10.2 16.8 7.2l-3 6.6Z"/>'],
@@ -194,7 +201,7 @@ function noticeCount(key) {
   return Number.isInteger(count) && count>0 ? '<b class="noticeCount" aria-hidden="true">'+count+'</b>' : "";
 }
 function alertsButton() {
-  return button("info9", '<svg aria-hidden="true" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M11 1.5v1.3M4.8 9a6.2 6.2 0 0 1 12.4 0c0 3.8.7 5.1 2 6.6.45.55.09 1.4-.65 1.4H3.45c-.74 0-1.1-.85-.65-1.4 1.3-1.5 2-2.8 2-6.6ZM8.9 19a2.23 2.23 0 0 0 4.2 0"/></svg>' + (page==="home" ? noticeCount("alerts") : ""), "icon", 'aria-label="Alerts from sample preview' + (page==="home" && Number.isInteger(profile?.notices?.alerts) ? ', ' + profile.notices.alerts : '') + '"');
+  return button("info9", '<svg aria-hidden="true" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M11 1.5v1.3M4.8 9a6.2 6.2 0 0 1 12.4 0c0 3.8.7 5.1 2 6.6.45.55.09 1.4-.65 1.4H3.45c-.74 0-1.1-.85-.65-1.4 1.3-1.5 2-2.8 2-6.6ZM8.9 19a2.23 2.23 0 0 0 4.2 0"/></svg>' + (["home","menu"].includes(page) ? noticeCount("alerts") : ""), "icon", 'aria-label="Alerts from sample preview' + (["home","menu"].includes(page) && Number.isInteger(profile?.notices?.alerts) ? ', ' + profile.notices.alerts : '') + '"');
 }
 function helpBubble() {
   return '<svg viewBox="0 0 30 30"><path fill="none" stroke="white" stroke-width="4" stroke-linecap="round" d="M8 10h13M8 18h10M8 18v3l3-3"/></svg>';
@@ -402,6 +409,12 @@ function settings() {
 }
 
 function searchResults() {
+ if (tab==="menu") {
+   const term=query.toLowerCase().trim();
+   return [["Profile & Settings","settings"],...menuEntries.map(([name],k)=>[name,"info"+(30+k)])]
+     .filter(([name])=>name.toLowerCase().includes(term))
+     .map(([name,a])=>row(a,"chevron-right",escapeText(name))).join("") || "<p>No menu items found.</p>";
+ }
  if(tx.length) {
 
   const q = query.toLowerCase().trim();
@@ -438,8 +451,11 @@ function screen() {
     ];
 
   if (page==="explore") return ["Explore",products()+historyLinks()+shortcuts()];
-  if (page==="menu") return ["Menu",historyLinks()+shortcuts()+button("exit","Exit","outline")];
-  if (page==="settings") return ["Settings",settings()];
+  if (page==="menu") return ["Menu",menuBody()];
+  if (page==="info13") return ["Deposit",depositView()];
+  if (page==="info32") return ["Account Services",historyLinks()+shortcuts()];
+  if (/^info3[0-9]$/.test(page)) return menuInfo(page);
+  if (page==="settings") return ["Profile & Settings",settings()];
   if (page === "infoCredit" && profile?.credit) {
     const credit=profile.credit;
     return ["Credit Close-Up", '<section class="card article"><h2>' +
@@ -456,7 +472,7 @@ function screen() {
       info11:["Privacy","This preview uses sample data and does not sign you in."],
       info16:["Explore accounts","The dashboard groups cash accounts, investments and credit. Open a group to see the account snapshot."],
       info17:["Account history","Private transactions are excluded from this preview."],
-      info13:["Deposit","Read-only view. Check deposits are unavailable."],
+
       info0:["Checking","Expand Cash Accounts to view checking balances."],
       info1:["Savings & CDs","No savings history has been imported."],
       info2:["Credit cards","Only a balance snapshot is available."],
@@ -469,13 +485,13 @@ function screen() {
       "Search",
       '<label class="search">' +
         i("search") +
-        '<input type="search" maxlength="60" aria-label="Search Finny Bank" placeholder="' + (tx.length ? 'Account, merchant or date' : 'Account name') + '" autocomplete="off"></label><div id="results">' +
+        '<input type="search" maxlength="60" aria-label="Search Finny Bank" placeholder="' + (tab==='menu' ? 'Search Menu' : tx.length ? 'Account, merchant or date' : 'Account name') + '" autocomplete="off"></label><div id="results">' +
         searchResults() +
         "</div>",
     ];
   const k = Number(page.match(/\d+/)[0]);
   if (page.startsWith("acct")) {
-    if (!entriesFor(k).length) return [accounts[k],'<div class="card article">'+snapshotRow(k,true)+'<p>No transaction export is linked to this account.</p></div>'+historyLinks()];
+    if (!entriesFor(k).length) return [accounts[k],'<div class="card article">'+snapshotRow(k,true)+(tx.length?'<p>No transaction export is linked to this account.</p>':'')+'</div>'+historyLinks()];
     return accountView(k);
   }
   if (page.startsWith("more"))
@@ -510,6 +526,7 @@ function render(mode = "forward", scroll = 0, view) {
       record = page.startsWith("tx");
     const tag = tx.length ? '<span class="tag">CSV history</span>' : sampleTag;
     const fromChecking = record && stack.at(-1)?.page.startsWith("acct");
+    const menu = page==="menu";
     const bar =
       '<div class="bar">' +
       (stack.length
@@ -523,15 +540,16 @@ function render(mode = "forward", scroll = 0, view) {
           ) +
           '<div class="space"></div>' +
           tag
-        : tag + '<div class="space"></div>') +
+         : (menu ? button("search",i("search")+' Need help?<span>'+helpBubble()+noticeCount("help")+'</span>',"quickHelp") : tag) + '<div class="space"></div>') +
       (inHistory
-        ? alertsButton() + button("exit", "Exit", "exit")
+        ? alertsButton() + button("exit", menu ? "Sign off" : "Exit", "exit")
         : "") +
       "</div>";
     app.innerHTML =
       '<main class="' +
       (root
         ? "dashboard"
+        : menu ? "menuPage"
         : page.startsWith("more") ? "sub allChecking"
         : checking
           ? "sub account checking"
@@ -544,7 +562,7 @@ function render(mode = "forward", scroll = 0, view) {
                 : "sub") +
       '">' +
       bar +
-      "<header><h1>" +
+      (menu ? '<h1 class="menuHeading">Menu</h1>'+content : "<header><h1>" +
       title +
       "</h1>" +
       (root
@@ -560,7 +578,7 @@ function render(mode = "forward", scroll = 0, view) {
         : "") +
       '</header><div class="sheet">' +
       content +
-      "</div></main>" +
+      "</div>") + "</main>" +
       (inHistory && !fromChecking
         ? bottomNav(tab)
         : "");
@@ -653,6 +671,7 @@ function slideOut(outgoing, scroll, offset, interactive) {
     .finished.then(finish, finish);
 }
 function go(a, fromTab = false, interactive = false) {
+  if (a==="pickHistory") return pickHistory();
   if(page==="start" && a==="home")return openHistory();
   if(a==="exit"){historyKey=null;tx=[];profile=null;accounts=[];}
   const scroll = app.querySelector("main").scrollTop;
@@ -924,8 +943,7 @@ function intro() {
     "aria-label",
     "Finny Bank. Skip introduction",
   );
-  splash.innerHTML =
-    '<span><b><svg aria-hidden="true" viewBox="0 0 144 144"><rect width="144" height="144" fill="#c30825"/></svg>Finny Bank</b><small>Preview</small></span>';
+  splash.innerHTML = '<div class="launchMark"><div></div><div></div></div>';
   main.inert = true;
   app.append(splash);
   const finish = () => {

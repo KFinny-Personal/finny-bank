@@ -1,3 +1,9 @@
+# Pages r30 · Menu, Deposit and private access file
+
+Based on debdd51. Uses the Finny SVG, locally loaded personal appearance, searchable menu and mock deposit. No credentials or check capture. The personal file is sensitive and excluded from Git along with its fonts and background. The public fallback uses Lato and the bundled landscape. Reload or exit clears access. Prior exposure of historical records remains unresolved.
+
+WebKit and Chromium passed local menu, deposit, motion preference, encrypted exports, wrong-key and access file checks. At 430 × 932 the local appearance gave sampled Menu text bounds within 1 CSS px and welcome logo and field edges within 2 px. No physical phone or exact motion parity claim. Run tests/menu_deposit.py and tests/public_preview.py against a trailing-slash URL. Do not publish personal screenshots or access artifacts. No new paid service.
+
 # Pages r29 · encrypted history
 
 The history link supplies the decryption key via URL fragment. The public path keeps the preview. Never commit access links, QR images, keys, raw exports or decrypted responses. Local WebKit and Chromium checks verified both mappings, field equality, detail navigation, sign-off clearing and wrong-key rejection. Earlier published records remain in Git history. The access link grants access to anyone holding it. No new paid service. Physical iPhone unverified.
