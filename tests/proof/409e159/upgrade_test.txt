@@ -1,0 +1,15 @@
+Source 2a73eeb68d87820fc8390c1d666717ce7512ba5b candidate snapshot SHA256 405690c4dd80560267cc00ca73674d662a7a322aa277c1b896b1031c4e6dccb7
+chromium 145.0.7632.6 normal
+  offline upgrade bytes matched 15 URLs
+PASS
+chromium 145.0.7632.6 recovery
+  failed update retained all previous assets
+  offline upgrade bytes matched 15 URLs
+PASS
+webkit 26.0 normal
+  offline upgrade bytes matched 15 URLs
+PASS
+webkit 26.0 recovery
+  failed update retained all previous assets
+  offline upgrade bytes matched 15 URLs
+PASS

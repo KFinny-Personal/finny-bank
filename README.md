@@ -15,4 +15,4 @@ See [project status and evidence](PROJECT.md). The tests use Python 3, Playwrigh
 - Run `python3 tests/layout.py`, then `python3 tests/baseline_check.py`. The six synthetic snapshots are machine-specific. Review any differences before accepting replacements. Never use real account screenshots as baselines.
 - Private comparison is optional. Set QA_OUTPUT to an empty directory outside the checkout before running layout.py. Set RECORDING to the local original reference, then run `python3 tests/compare.py`. Use only the original 1290 × 2796 VFR input. Keep all diagnostic files outside Git.
 
-The landscape and app symbol are original. Icons use [Lucide](Lucide-LICENSE.txt). Typography uses the system font stack.
+The landscape and app symbol are original. Icons use [Lucide](Lucide-LICENSE.txt). Typography uses locally bundled [Lato](Lato-LICENSE.txt) in weights 400, 600 and 700 with system fallbacks.

@@ -2,7 +2,7 @@
 
 ## State and authority
 
-App candidate 12f6aef89028a9d561b75fb94ef1dfc572a4b627 on main. The following documentation and evidence commit leaves all runtime files unchanged. Synthetic shell digest c4a6a3731c70e673538a9b284482f6178072ebbbc40ffa90123d5f84f0c036af using tests/qa.py. Independent original identity, local data and demo entry. No sign-in, payment, transfer, biometric verification, personal details, deposit processing or bank connections. No hosted deployment or physical device changes. No source recording, recorded pixels, session resources or source HTML included.
+App candidate 409e159acb518418878e677038fbb5830a8a9277 on main. The following documentation and evidence commit leaves all runtime files unchanged. Synthetic shell digest 29df0f63ae6ef427a4bbffaf51da5e2ec09891a26848037dc2ef706dbc180e29 using tests/qa.py. Independent original identity, local data and demo entry. No sign-in, payment, transfer, biometric verification, personal details, deposit processing or bank connections. No hosted deployment or physical device changes. No source recording, recorded pixels, session resources or source HTML included.
 
 Primary target is portrait iPhone 15 Pro Max simulated at 430 × 932 CSS pixels, DPR 3 and 1290 × 2796 PNG output. Insets injected into CSS at 59 top and 34 bottom. The physical display density, Dynamic Island, real onscreen keyboard, landscape, native history gestures, Home Screen installation and on-device performance are unverified. The separate 375 × 667 @2x journey and 320/375/430 stress matrix do not establish device behavior.
 
@@ -21,7 +21,7 @@ Local analysis decoded 2,601 frames from an 84.218 s recording. Container metada
 | 7.97–8.57 | Group opens, rows and illustration settle | group0. First row y367 vs 367, second y456 vs about 458. Demo feature after the second row. |
 | 8.57–9.80 | Scroll and compact header | home expanded. Header compacts at 38 px, threshold inferred. |
 | 9.80–11.00 | Account slides in, placeholder rows resolve | acct0. Skip skeletons when local data are ready. |
-| 11.00–13.35 | Balance, tabs and transaction list, scroll to shortcuts | acct0 panel 0, first five entries. Tab strip ends at y267 vs 268. Row pitch 82 vs about 82. |
+| 11.00–13.35 | Balance, tabs and transaction list, scroll to shortcuts | acct0 panel 0, first five entries. Tab strip spans y268–334. The earlier estimate confused the top and bottom edges. Row pitch 82 vs about 82. |
 | 13.35–14.00 | Deeper list slides in and loads | more0. Long list appearance approximated. |
 | 14.00–18.50 | List scrolling, changes in row density | Activity and more0. Individual transaction detail is an inferred extension. |
 | 18.50–21.57 | Return, scroll to account header | Back stack and restored scroll position. |
@@ -42,7 +42,7 @@ Explore, Menu, Help and Services also use earlier visual observations. Search re
 
 ## Acceptance and measurement
 
-Frozen synthetic morning, Pacific time. Six locally generated WebKit baselines matched a second capture exactly. Reference comparisons are separate. Frame 314 at 6.618333 s was compared at native resolution with the WebKit dashboard. Only fixed perimeter bands were compared. Excluded interiors, copy, personal values, logos, icons and system chrome leave 14.047% of pixels. The diagnostic mean absolute channel difference was 6.465 on a 0–255 scale. This is not a whole-screen similarity score. The harness rejected a 9 px injected offset, missing input, blank frame and empty mask. Edge overlays and heatmaps remain outside Git.
+Frozen synthetic morning, Pacific time. Six locally generated WebKit baselines matched a second capture exactly. Reference comparisons are separate. Frame 314 at 6.618333 s was compared at native resolution with the WebKit dashboard. Only fixed perimeter bands were compared. Excluded interiors, copy, personal values, logos, icons and system chrome leave 14.047% of pixels. The diagnostic mean absolute channel difference was 6.405 on a 0–255 scale. This is not a whole-screen similarity score. The harness rejected a 9 px injected offset, missing input, blank frame and empty mask. Edge overlays and heatmaps remain outside Git.
 
 | Component | Reference x,y,w,h in CSS px | WebKit | Verdict |
 |---|---|---|---|
@@ -54,9 +54,19 @@ Frozen synthetic morning, Pacific time. Six locally generated WebKit baselines m
 | Score card | 16,748,398,84 | 16,747,398,84 | Within target |
 | Bottom surface | 20,849,390,62 | 20,848,390,62 | Within target, tap regions end at y898 |
 
-The 2 px position and 3 px size targets apply to corresponding geometry. Rounded edges and compression introduce about 1–2 px uncertainty. Ink bands are proxies, not exact font baselines. The greeting spans y126–148 vs 125–144. First account heading spans y303–315 vs 303–317. The account amount ends around y174 vs 183. Text, icon shapes, glass opacity and native shadow appearance are not exact. System fonts, teal accents and the original winter landscape remain distinct. The opening sky near x180,y100 measured #c7d1dc vs #c8d1dc. The dashboard background there measured #e5dfda vs #e9e6e1. Sampled account surfaces were white in both. The lower scenery and promotional artwork intentionally differ.
+The 2 px position and 3 px size targets apply to corresponding geometry. Rounded edges and compression introduce about 1–2 px uncertainty. Ink bands are proxies, not exact font baselines. The greeting spans y124–145 vs 125–144. First account heading spans y303–316 vs 303–317. The account amount ends around y185 vs 183. Text, icon shapes, glass opacity and native shadow appearance are not exact. Lato, teal accents and the original winter landscape remain distinct. The opening sky near x180,y100 measured #c7d1dc vs #c8d1dc. The dashboard background there measured #e5dfda vs #e9e6e1. Sampled account surfaces were white in both. The lower scenery and promotional artwork intentionally differ.
 
 In both browsers sampled start/mid/end geometry was 81/475/507 px for expansion over 520 ms, 507/113/81 for collapse over 340 ms and x430/33/0 for forward navigation over 340 ms. These sample animation timelines, not display frame rates. In the recording expansion begins between 7.835 and 7.968 and the late illustration settles near 8.518. Its exact onset is uncertain. The deeper list transition near 13.35–13.70 is consistent with 340 ms to within 10%. Comparable midpoint landmarks for all transitions, exact easing and finger velocity are unavailable. No haptics or artificial loading delay.
+
+## Paired review and scope
+
+24 selected timestamps were paired with staged WebKit screenshots outside Git. The local viewer was checked in both engines. Masks obscure private and ambiguous fields, including account data. Geometry-only views cannot verify original text weight or copy. This is a sample of states, not an exhaustive match. See the map for unseen and inferred routes.
+
+Independent review caught misaligned account tabs, a header overlap, oversized card, short lists and mismatched scroll states. The card is now 155 px wide. The portfolio now scrolls from holdings through performance, income and allocation. At 50.145 s, aligning the income bars at y418 places the allocation strip at y610 vs y769. At 51.578 s its top reaches y337 vs y260. Series count, chart scale, shortcut spacing and disclosure layout remain approximate. The app shows ready content during recorded loading states.
+
+Local inspection covered 38 supplied files. Seven fonts and four stylesheets informed measurements only. Mean relative differences for the selected substitute were about 1.53% regular and 2.03% semibold on synthetic text widths and cap/x heights. No redistribution grant was verified for the supplied fonts. Public checking and savings artwork differed from the recording. The winter photograph, corresponding product tiles and native loading graphics remain unavailable. No authenticated resources were retrieved for this review.
+
+The previous proof files directly under tests/proof predate this candidate. Current upgrade checks cover the prior main revision 2a73eeb through the 15-resource shell, including failed refresh and retry. No new paid services.
 
 ## Workflow and remaining checks
 
@@ -68,4 +78,4 @@ No paid API calls, hosting deployment or paid services were added. Model, agent 
 
 ## Final local evidence
 
-[Proof directory](tests/proof) contains only local synthetic test results. Independent QA passed 33 Chromium and 28 WebKit checkpoints at 430 × 932, then the same counts at 375 × 667 for 122 total. The primary route inventory rendered 52 states in each browser, verifying screenshot dimensions, supplied insets, horizontal fit and end-of-scroll clearance. Direct route rendering is separate from journey testing. No unexpected external HTTP requests, page exceptions or blocked primary journey actions were observed. Additional checks passed for all five chart ranges, scroll threshold, filters, interrupted gestures, Escape, text stress at 150%, and four normal and interrupted cache upgrade scenarios. Contrast sampling covers solid backgrounds only. Cold entry was ready after 2118 ms in Chromium and 2164 ms in WebKit in the final local run. Warm reload took 24 and 38 ms respectively. These single observations are not performance guarantees.
+[Current proof](tests/proof/409e159) contains only local synthetic test results. Independent QA passed 33 Chromium and 28 WebKit checkpoints at 430 × 932, then the same counts at 375 × 667 for 122 total. The primary route inventory rendered 62 states in each browser, verifying screenshot dimensions, supplied insets, horizontal fit and end-of-scroll clearance. Direct route rendering is separate from journey testing. No unexpected external HTTP requests, page exceptions or blocked primary journey actions were observed. Additional checks passed for all five chart ranges, scroll threshold, filters, interrupted gestures, Escape, text stress at 150%, and four normal and interrupted cache upgrade scenarios. Contrast sampling covers solid backgrounds only. Cold entry was ready after 2302 ms in Chromium and 2217 ms in WebKit in the final local run. Warm reload took 34 and 51 ms respectively. These single observations are not performance guarantees.
