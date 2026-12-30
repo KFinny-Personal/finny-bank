@@ -1,15 +1,14 @@
-// Finny Bank What-if scenario. Values and quantities are already scaled 5×. Prices are per share.
 const portfolioSeed = Object.freeze([
-  {"symbol":"AAPL","name":"Apple Inc","kind":"stock","cents":19478850,"shares":567.235,"priceCents":34340,"gainCents":17718195,"dayCents":0},
-  {"symbol":"BAC","name":"Bank of America Corp","kind":"stock","cents":13630975,"shares":2888.53,"priceCents":4719,"gainCents":8006695,"dayCents":0},
-  {"symbol":"TSLA","name":"Tesla Inc","kind":"stock","cents":2881800,"shares":75.0,"priceCents":38424,"gainCents":2087850,"dayCents":0},
-  {"symbol":"AMZN","name":"Amazon Com Inc","kind":"stock","cents":2739900,"shares":100.0,"priceCents":27399,"gainCents":1936720,"dayCents":0},
-  {"symbol":"LUV","name":"Southwest Airlines Co","kind":"stock","cents":2236910,"shares":522.52,"priceCents":4281,"gainCents":841775,"dayCents":0},
-  {"symbol":"HD","name":"Home Depot Inc","kind":"stock","cents":2230425,"shares":67.515,"priceCents":33036,"gainCents":1375480,"dayCents":0},
-  {"symbol":"VZ","name":"Verizon Communications","kind":"stock","cents":931835,"shares":181.115,"priceCents":5145,"gainCents":88275,"dayCents":0},
-  {"symbol":"GAP","name":"Gap Inc","kind":"stock","cents":174245,"shares":92.29,"priceCents":1888,"gainCents":46760,"dayCents":0},
-  {"symbol":"FIG","name":"Figma Inc Cl A","kind":"stock","cents":70550,"shares":50.0,"priceCents":1411,"gainCents":-90820,"dayCents":0},
-  {"symbol":"GME","name":"GameStop Corp Class A","kind":"stock","cents":52775,"shares":25.0,"priceCents":2111,"gainCents":-49050,"dayCents":0},
-  {"symbol":"CASH","name":"Cash/Cash Alternative","kind":"cash","cents":7975,"shares":null,"priceCents":null,"gainCents":null,"dayCents":null},
-  {"symbol":"BNKK","name":"Bonk Inc","kind":"stock","cents":360,"shares":null,"priceCents":null,"gainCents":null,"dayCents":null}
+  {"symbol":"AAPL","name":"Apple Inc","kind":"stock","cents":81704956,"shares":2379.294,"priceCents":34340,"gainCents":74319810,"dayCents":0},
+  {"symbol":"BAC","name":"Bank of America Corp","kind":"stock","cents":57175763,"shares":12116.076,"priceCents":4719,"gainCents":33584462,"dayCents":0},
+  {"symbol":"TSLA","name":"Tesla Inc","kind":"stock","cents":12087845,"shares":314.591,"priceCents":38424,"gainCents":8757586,"dayCents":0},
+  {"symbol":"AMZN","name":"Amazon Com Inc","kind":"stock","cents":11492648,"shares":419.455,"priceCents":27399,"gainCents":8123664,"dayCents":0},
+  {"symbol":"LUV","name":"Southwest Airlines Co","kind":"stock","cents":9382818,"shares":2191.735,"priceCents":4281,"gainCents":3530865,"dayCents":0},
+  {"symbol":"HD","name":"Home Depot Inc","kind":"stock","cents":9355630,"shares":283.195,"priceCents":33036,"gainCents":5769516,"dayCents":0},
+  {"symbol":"VZ","name":"Verizon Communications","kind":"stock","cents":3908631,"shares":759.695,"priceCents":5145,"gainCents":370274,"dayCents":0},
+  {"symbol":"GAP","name":"Gap Inc","kind":"stock","cents":730873,"shares":387.115,"priceCents":1888,"gainCents":196137,"dayCents":0},
+  {"symbol":"FIG","name":"Figma Inc Cl A","kind":"stock","cents":295925,"shares":209.727,"priceCents":1411,"gainCents":-380949,"dayCents":0},
+  {"symbol":"GME","name":"GameStop Corp Class A","kind":"stock","cents":221368,"shares":104.864,"priceCents":2111,"gainCents":-205743,"dayCents":0},
+  {"symbol":"CASH","name":"Cash/Cash Alternative","kind":"cash","cents":33460,"shares":null,"priceCents":null,"gainCents":null,"dayCents":null},
+  {"symbol":"BNKK","name":"Bonk Inc","kind":"stock","cents":1510,"shares":null,"priceCents":null,"gainCents":null,"dayCents":null}
 ].map(Object.freeze));
