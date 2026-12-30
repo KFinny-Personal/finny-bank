@@ -7,14 +7,14 @@
 .launchMark {position:absolute;top:25.64%;left:50%;width:min(33.333%,144px);aspect-ratio:1;transform:translateX(-50%);background:#cc1b2b;display:grid;place-items:center;animation:mark 220ms ease-out 750ms both}
 .launchMark img {width:85%}
 :is(.menuPage,.supportPage,.explorePage,.marketPage) .bar {position:sticky;top:0;z-index:3;background:#f7f5f3e8;padding:var(--top) 10px 0 16px;gap:11px;height:calc(var(--top) + 48px);display:flex;align-items:center}
-:is(.menuPage,.supportPage,.explorePage,.marketPage) .bar .exit {min-width:54px;font:400 12px Localsans,Lato,sans-serif;color:#171516;padding-right:5px}
+:is(.menuPage,.supportPage,.explorePage,.marketPage) .bar .exit {min-width:54px;font:400 12px var(--ui-font);color:#171516;padding-right:5px}
 :is(.menuPage,.supportPage,.explorePage,.marketPage) .bar .icon {position:relative;flex:none}
 :is(.menuPage,.supportPage,.explorePage,.marketPage) .bar .icon svg {width:23px;height:23px;stroke-width:1.1}
-:is(.menuPage,.supportPage,.explorePage,.marketPage) .quickHelp {width:min(186px,46vw);height:36px;background:white;border-radius:24px;border:1px solid #e8e3df;font:400 15px Localsans,Lato,sans-serif;display:flex;align-items:center;justify-content:flex-start;gap:5px;padding:0 6px;color:#3d3634}
+:is(.menuPage,.supportPage,.explorePage,.marketPage) .quickHelp {width:min(186px,46vw);height:36px;background:white;border-radius:24px;border:1px solid #e8e3df;font:400 15px var(--ui-font);display:flex;align-items:center;justify-content:flex-start;gap:5px;padding:0 6px;color:#3d3634}
 .quickHelp>svg {width:16px;height:16px;stroke-width:1.45}
 .quickHelp span {margin-left:auto;position:relative;border-left:1px solid #e8e3df;padding-left:6px}
 .quickHelp span svg {width:22px;height:22px;background:linear-gradient(135deg,#56317f,#84176c);border-radius:49% 49% 49% 10%}
-:is(.menuPage,.supportPage,.explorePage,.marketPage) .noticeCount {position:absolute;top:-6px;right:-10px;width:19px;height:19px;color:white;background:#d71e2b;border:1px solid white;border-radius:50%;text-align:center;font:400 12px/17px Localsans,Lato,sans-serif}
+:is(.menuPage,.supportPage,.explorePage,.marketPage) .noticeCount {position:absolute;top:-6px;right:-10px;width:19px;height:19px;color:white;background:#d71e2b;border:1px solid white;border-radius:50%;text-align:center;font:400 12px/17px var(--ui-font)}
 :is(.menuPage,.supportPage,.explorePage,.marketPage) .icon .noticeCount {right:1px;top:4.5px}
 #app:has(.menuPage)::after {background:white;border-top:1px solid #eee}
 .menuPage+nav.bottom-nav button[aria-current] {background:#f0f0f0;color:#d7192a;box-shadow:4px 0 #f0f0f0,-4px 0 #f0f0f0}
@@ -60,12 +60,9 @@ main.menuPage{background:linear-gradient(176deg,#f8f7f6,#ede7e2 190px)}
 #app .menuPage .menuLegal {gap:7px}
 #app .menuPage .menuItem svg {flex:none}
 .menuPage .menuFeedback {margin-bottom:40px}
-.personalStyle,.personalStyle .tag {font-family:Localsans,Lato,sans-serif}
 #app .localWelcome #welcomeGreeting {transform:translateY(7px);font-size:27px}
 #app .localWelcome .localShortcuts {transform:translateY(1px)}
 
-html:not(.personalStyle) #app .localWelcome #welcomeGreeting{letter-spacing:.08px}
-html:not(.personalStyle) .localWelcome .localShortcut span{letter-spacing:.14px}
 #app .supportPage .bar{background:#d4d4d4;padding-left:12px;gap:2px}
 #app .supportPage .quickHelp{margin-left:0}
 #app .supportPage .bar .icon:first-child{margin-left:-10px}

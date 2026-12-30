@@ -1,4 +1,14 @@
-# Pages r35 · Brokerage, holdings and checking history
+# Pages r36 · Bundled typography and Menu
+
+Based on 68286ba. The supplied Sans light, regular, semibold and bold WOFF2 files are served unchanged under fonts/ with CSS weights 300, 400, 600 and 700. The owner of this project confirmed permission to distribute these four files on public GitHub and Pages. No other supplied artwork, font family, record or screenshot is added. The Finny wordmark remains an SVG. Earlier local appearance settings still restore the landscape. The UI no longer depends on browser-stored font data. Lato is absent from preloads, active styles and the r36 offline manifest. The old asset URLs remain for compatibility.
+
+Accounts no longer has a What-if label. Menu has the indicator and What-if balances editor. The Menu row identifies a 5× starting total or saved edits. Detail indicators remain. Scenario storage, checking history and positions are unchanged.
+
+Run Python Playwright tests/fonts36.py, tests/portfolio34.py, tests/scenario.py, tests/public_preview.py, tests/direct_history.py, tests/gestures31.py, tests/wordmark.py and tests/motion35.py with the local server root as the URL argument. Run tests/upgrade36.py from this directory for the warm r35 to r36 worker replacement and offline saved-edit check. Previous named upgrades document older releases. Test clean and returning clients separately. A family name alone is insufficient evidence. Verify the four file digests and loaded weights, the absence of a dashboard badge after saving and reopening, Menu accessibility and unchanged account totals.
+
+Local results include independent synthetic Menu navigation checks, typography checks at 430 × 932, 375 × 812 and 320 × 568 in WebKit and Chromium and a large-value stress test. The same 57 selected text and icon regions across eight redacted frames remained within 2 CSS px at the primary size. Those checks do not establish pixel parity or physical device performance. Local captures supersede r35 typography evidence. After publication verify Pages bytes, fonts, editing and Menu against the deployed revision. Retain saved inputs if a forward cache fix is needed. No new paid infrastructure. Compute and hosting costs unmeasured.
+
+# Historical Pages r35 · Brokerage, holdings and checking history
 
 Built from 8a5e490 on the existing Pages branch. Use Accounts → Investments → brokerage → See all holdings. The pinned What-if text describes the 5× scenario. Menu → What-if balances edits the scenario and individual positions have a scoped shortcut. No changes to checking.js, positions-data.js, account mapping, or storage keys. Checking shows the first 30 matches and keeps the full lists. Daily summaries use only the selected account's entries. The chart traces the visible shape and supplies no invented historical prices, performance or income. Trading and funding are disabled. Lato Light uses the existing OFL license.
 

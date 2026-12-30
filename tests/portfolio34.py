@@ -20,19 +20,33 @@ with sync_playwright() as pw:
    obj.evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})")
    obj.tap()
   def go(k):tap('[data-go="'+k+'"]')
+  def pinned():
+   badge=p.locator('main .scenarioBadge')
+   assert badge.count()==1 and badge.inner_text()=='What-if'
+   rect=badge.bounding_box()
+   assert rect['y']>=59 and rect['y']+rect['height']<=117
+  def accounts():
+   assert e("page==='home' && !document.querySelector('.dashboard .tag,.dashboard .scenarioBadge')")
+   assert 'What-if' not in p.locator('main.dashboard').inner_text()
   def edit():
-   go('menu');go('scenario')
+   go('menu');pinned()
+   assert p.locator('.menuPage .quickHelp').is_visible()
+   note=p.locator('.menuScenario small').inner_text()
+   assert ('5× portfolio total' in note)==e('balanceCents(3)===scenario.baseline()')
+   assert ('Edits applied' in note)==e('scenario.enabled')
+   go('scenario');pinned()
   def enter():
    e("document.documentElement.style.cssText='--top:59px;--safe:34px'")
    p.locator('.primary').wait_for()
    go("home")
-   assert e("tx.length===1076 && !!document.querySelector('.dashboard .scenarioBadge')")
+   assert e("tx.length===1076")
+   accounts()
   def check(expected):
    assert e("scenario.positions().map(h=>h.cents)")==expected
    assert e("balanceCents(3)")==sum(expected)
    assert e("document.querySelector('main').scrollWidth<=430")
    assert e("document.body.innerText.includes(amountFor([3]))")
-  def apply():tap('[data-scenario=apply]')
+  def apply():tap('[data-scenario=apply]');accounts()
   def mode(m):tap('.scMethods label:has([value="'+m+'"])')
   p.goto(url)
   e("document.documentElement.style.cssText='--top:59px;--safe:34px'")
@@ -54,15 +68,15 @@ with sync_playwright() as pw:
   go('group1')
   tap('.accountCluster summary')
   assert p.locator('.subPosition').count()==12
-  go('acct3')
+  go('acct3');pinned()
   check(base)
-  tap('.ivAll')
+  tap('.ivAll');pinned()
   assert p.locator('.positionRow').count()==11
   for k in range(12):
-   go('position'+str(k))
+   go('position'+str(k));pinned()
    assert p.locator('.positionDetail').is_visible()
    assert e('document.body.innerText.includes(price(scenario.positions()['+str(k)+'].cents/100))')
-   go('back')
+   go('back');pinned()
   go('position11')
   tap('[data-position-index="11"]')
   assert e("document.activeElement===document.querySelectorAll('.scStock [name=value]')[11]")

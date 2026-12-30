@@ -1,6 +1,6 @@
 #app main:is(.depositPage,.paymentPage) {
   color: #181718;
-  font-family: Localsans, Lato, sans-serif;
+  font-family: var(--ui-font);
   background: linear-gradient(#f8f7f5, #efeae6 calc(var(--top) + 143px), white calc(var(--top) + 165px));
   overflow-wrap: anywhere;
 }

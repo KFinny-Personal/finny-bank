@@ -17,29 +17,45 @@ with sync_playwright() as pw:
   p.route('**/positions-data.js*',lambda r:r.fulfill(body='const portfolioSeed=[];',content_type='application/javascript'))
   p.goto(url)
   e=p.evaluate;loc=p.locator
-  e("document.documentElement.style.cssText='--top:59px;--safe:34px';window.beforeSnapshot=JSON.stringify(checkingSnapshot)")
+  def insets():
+   e("document.documentElement.style.cssText='--top:59px;--safe:34px';window.beforeSnapshot=JSON.stringify(checkingSnapshot)")
+  insets()
   def tap(s):
    t=loc(s).first
    t.evaluate("m=>m.scrollIntoView({block:'center',behavior:'instant'})")
    t.tap()
   def go(k): tap('[data-go="'+k+'"]')
+  def accounts():
+   assert e("page==='home' && document.querySelector('main').scrollWidth<=innerWidth")
+   assert not loc(".dashboard .tag,.dashboard .scenarioBadge").count()
+   assert 'What-if' not in loc('main.dashboard').inner_text()
   def show():
    assert loc('.scenarioBadge').count()==1
    assert e("document.querySelector('main').scrollWidth<=innerWidth")
    assert e("document.querySelector('.scenarioBadge').getBoundingClientRect().y>=59 && document.querySelector('.scenarioBadge').getBoundingClientRect().bottom<=117")
   def edit():
-   go('menu');go('scenario')
+   go('menu')
+   assert loc('.menuPage .quickHelp').is_visible()
+   assert loc('.menuPage [data-go=scenario]').is_visible()
+   active=e("scenario.enabled")
+   if active:
+    show()
+    assert loc('.menuScenario small').inner_text()=='Edits applied'
+   else:
+    assert not loc('.menuScenario small,.scenarioBadge').count()
+   go('scenario')
+   if active:show()
   def mode(i):tap('.scMethods label:nth-child('+str(i)+')')
   def apply(value):
    tap('[data-scenario=apply]')
    assert e("page==='home'") and e("balanceCents(3)")==value
    assert e("amountFor([0,1,2])==='$600.00' && JSON.stringify(checkingSnapshot)===beforeSnapshot")
-   show()
+   accounts()
   def fill(name,value):loc('[name='+name+']').last.fill(str(value))
   go('home')
   assert e("amountFor([0,1,2])==='$20,754.00' && amountFor([3])==='$48,120.50' && amountFor([4])==='$215.25'")
   assert not e("/csv|sample balances|View all brokerage accounts/i.test(document.body.innerText)")
-  assert not loc(".dashboard .tag,.scenarioBadge").count()
+  accounts()
   edit()
   for i in range(3):fill('cash'+str(i),100*(i+1))
   mode(3)
@@ -61,7 +77,7 @@ with sync_playwright() as pw:
   go('home');go('group0');go('acct1');go('panel1');show()
   assert e("scenario.series(1).map(x=>x.cents)")==[20000,19650]
   tap('.cashPath summary');e("document.querySelector('main').scrollTop=1000");p.wait_for_timeout(100);show()
-  go('back');show();edit();mode(3);fill('value','12.37');apply(2237)
+  go('back');accounts();edit();mode(3);fill('value','12.37');apply(2237)
   edit();mode(1);fill('target','-2');tap('[data-scenario=apply]')
   assert loc('.scError').is_visible() and e("balanceCents(3)===2237")
   tap('[data-scenario=reset]')
@@ -72,20 +88,22 @@ with sync_playwright() as pw:
   assert e("!scenario.enabled && !profile && !tx.length")
   go('home')
   assert e("scenario.enabled && balanceCents(3)===5000")
-  show()
+  accounts()
   edit()
   assert loc('[name=factor]').input_value()=='5'
   fill('cash0','999')
-  p.reload();go('home')
+  p.reload();insets();go('home');accounts()
   assert e("scenario.enabled && balanceCents(3)===5000 && balanceCents(0)===825000")
   edit();tap('[data-scenario=reset]')
-  p.reload();go('home')
+  p.reload();insets();go('home');accounts()
   assert e("!scenario.enabled && balanceCents(3)===4812050")
   e("window.beforeSnapshot=JSON.stringify(checkingSnapshot)")
   edit();fill('cash0','123.45')
   assert '$12,627.45' in loc('.scPreview').inner_text()
   tap('[data-scenario=apply]')
   assert e("amountFor([0,1,2])==='$12,627.45'")
+  p.reload();insets();go('home');accounts()
+  assert e("balanceCents(0)===12345 && amountFor([0,1,2])==='$12,627.45'")
   edit();assert loc('[name=cash0]').input_value()=='123.45'
   tap('[data-scenario=apply]');go('hide');edit()
   assert loc('#scenarioEditor input').count()==0

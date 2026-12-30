@@ -59,12 +59,23 @@ main.menuPage {
 }
 .menuItem svg { width: 16px; height: 16px; stroke-width: 1.35; }
 .menuSecurity { min-height: 84.667px; padding-top: 18px; font-weight: 700; }
-.menuSecurity small {
+.menuSecurity small, .menuScenario small {
   display: block;
   margin-top: 2px;
   font-size: .8125rem;
   color: #625f5d;
   font-weight: 400;
+}
+.menuScenario { padding-block: 6px; }
+#app .menuPage .bar .scenarioBadge {
+  flex: 1 0 54px;
+  background: transparent;
+  color: #523277;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-align: center;
+  padding: 0;
 }
 .menuFeedback {
   margin: 40px auto 35px;

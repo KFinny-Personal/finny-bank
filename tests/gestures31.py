@@ -15,7 +15,7 @@ FIXTURE = """const checkingSnapshot = {
   rows: [[1,2,'01/02/2026','PURCHASE · SYNTHETIC',-333],[2,2,'01/01/2026','TRANSFER',111]]
 };"""
 ASSETS = set("""/ /index.html /manifest.webmanifest /finny-preview-180.png /finny-preview-192.png /finny-preview-512.png
-/finny-preview-wordmark.svg /positions.js /positions.css /positions-data.js /overview.js /overview.css /breakdown.css /breakdown.js /lato-300.woff2 /subaccounts.css /landscape.svg /lato-400.woff2 /lato-600.woff2 /lato-700.woff2
+/finny-preview-wordmark.svg /positions.js /positions.css /positions-data.js /overview.js /overview.css /breakdown.css /breakdown.js /fonts/wellsfargosans-lt.woff2 /subaccounts.css /landscape.svg /fonts/wellsfargosans-rg.woff2 /fonts/wellsfargosans-sbd.woff2 /fonts/wellsfargosans-bd.woff2
 /app.css /app.js /icons.js /portfolio.css /menu.css /menu.js /deposit.js /deposit.css
 /appearance.js /launch.css /explore.js /explore.css /market.js /market.css /motion.js
 /support.css /support.js /broker.js /broker.css /security.js /security.css /worth.js

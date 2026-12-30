@@ -1,9 +1,9 @@
-.explorePage header h1 {font:400 26px/32px Localsans,Lato,sans-serif;letter-spacing:0}
+.explorePage header h1 {font:400 26px/32px var(--ui-font);letter-spacing:0}
 .explorePage .sheet {
   padding:26px 16px calc(108px + var(--safe));
   background:linear-gradient(#fff,#fafafa 380px,#fff);
   color:#191817;
-  font-family:Localsans,Lato,sans-serif;
+  font-family:var(--ui-font);
 }
 .exploreGroup h2 {
   margin:0 0 14px;

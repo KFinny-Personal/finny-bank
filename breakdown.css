@@ -5,7 +5,7 @@
   color: #191716;
   overflow-wrap: anywhere;
 }
-.ivBreakdown h2 { font-size: 1.25rem; line-height: 1.75rem; font-weight: 300; letter-spacing: .009em; margin: 0; position: relative; top: -1px; }
+.ivBreakdown h2 { font-size: 1.25rem; line-height: 1.75rem; font-weight: 300; letter-spacing: 0; margin: 0; position: relative; top: -1px; }
 .ivBreakdown .ivBreakCard {
   margin: 14px 0 32px;
   background: white;
@@ -72,7 +72,7 @@
 .ivSnapshotLine:first-child { min-height: 87px; }
 .ivSnapshotLine:first-child strong { letter-spacing: .015em; }
 .ivSnapshotLine strong, .ivBreakdown .ivAll { font-weight: 600; }
-.ivSnapshotLine > div:last-child { text-align: right; max-width: 64%; font-size: 1.5rem; line-height: 1.875rem; font-weight: 300; }
+.ivSnapshotLine > div:last-child { text-align: right; max-width: 64%; font-size: clamp(1.125rem,5.85vw,1.5rem); line-height: 1.875rem; font-weight: 300; }
 .ivSnapshotLine > div:last-child small { margin-top: 9px; }
 .ivBreakdown .ivAll { color: var(--ivLink, #553c8b); min-height: 52px; font-size: .9375rem; width: 100%; }
 .ivTopHeading {

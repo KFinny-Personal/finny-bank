@@ -1,19 +1,29 @@
 @font-face {
-  font-family: Lato;
-  src: url("lato-400.woff2") format("woff2");
+  font-family: "Wells Fargo Sans";
+  src: url("fonts/wellsfargosans-lt.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Wells Fargo Sans";
+  src: url("fonts/wellsfargosans-rg.woff2") format("woff2");
   font-weight: 400;
+  font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: Lato;
-  src: url("lato-600.woff2") format("woff2");
+  font-family: "Wells Fargo Sans";
+  src: url("fonts/wellsfargosans-sbd.woff2") format("woff2");
   font-weight: 600;
+  font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: Lato;
-  src: url("lato-700.woff2") format("woff2");
+  font-family: "Wells Fargo Sans";
+  src: url("fonts/wellsfargosans-bd.woff2") format("woff2");
   font-weight: 700;
+  font-style: normal;
   font-display: swap;
 }
 * {
@@ -21,13 +31,8 @@
   -webkit-tap-highlight-color: transparent;
 }
 :root {
-  font:
-    16px Lato,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Helvetica Neue",
-    Arial,
-    sans-serif;
+  --ui-font: "Wells Fargo Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  font: 16px var(--ui-font);
   color: #292523;
   --accent: #c30825;
   --dim: #5e5a58;
@@ -45,7 +50,9 @@ dd {
   margin: 0;
 }
 button,
-input {
+input,
+select,
+textarea {
   font: inherit;
   color: inherit;
   border: 0;
@@ -149,11 +156,7 @@ img:not(.localMark img) {
   border-radius: 12px;
 }
 .tag {
-  font:
-    700 10px -apple-system,
-    BlinkMacSystemFont,
-    Arial,
-    sans-serif;
+  font: 700 10px var(--ui-font);
   letter-spacing: 1.4px;
   text-transform: uppercase;
   background: #fff9edcc;
@@ -2308,7 +2311,7 @@ nav button svg { width: 24px; height: 24px; stroke-width: 1.7; }
 .dashboard .bar .icon svg { width:22px; height:22px; stroke-width:1.1; }
 .dashboard .bar .icon::after,.dashboard .search span::after {
   content:"6"; position:absolute; right:1px; top:3px; color:white;
-  font:400 12px/17px Lato,sans-serif; text-align:center; width:17px;
+  font:400 12px/17px var(--ui-font); text-align:center; width:17px;
   background:#c9322e; border:1px solid white; border-radius:50%;
 }
 .dashboard header h1 { font-size:clamp(22px,6.3vw,27px); letter-spacing:0; color:#171516; line-height:32px; font-weight:400; }
@@ -2339,7 +2342,7 @@ nav button svg { width: 24px; height: 24px; stroke-width: 1.7; }
 .dashboard .group { border:0; }
 .dashboard .summary { min-height:81px; }
 .dashboard .group:not(.stack) {margin-bottom:24.5px}
-.dashboard .summary span:first-child em { font-family:Localsans,"Helvetica Neue",Lato,sans-serif; font-weight:300; }
+.dashboard .summary span:first-child em { font-family:var(--ui-font); font-weight:300; }
 .dashboard .summary span:last-child { padding-right:2px; }
 .dashboard .products { margin-bottom:16px; padding-bottom:8px; }
 .dashboard .products .illustrated { line-height:15px; padding-block:2px; }
@@ -2414,14 +2417,14 @@ nav.bottom-nav button > * { pointer-events: none; }
 main.welcome.localWelcome {
   padding: calc(var(--top) + 5px) 16px 8px;
   color: white;
-  font-family: Localsans, Lato, "Helvetica Neue", sans-serif;
+  font-family: var(--ui-font);
   background: linear-gradient(180deg,#362455b8 0%,#8a385f99 24%,#ff886d44 41%,transparent 57%),
     #73496a url("landscape.svg") center/cover no-repeat;
 }
 .localWelcome > * { flex: none; }
 .localMark {
   display:flex; align-items:center; justify-content:space-between;
-  font:700 23px/32px Localserif,Georgia,serif;
+  font:700 23px/32px var(--ui-font);
   letter-spacing:-.55px;
 }
 /* Reserve the wordmark independently of the 33px icon defaults and launch animation. */
@@ -2438,7 +2441,7 @@ main.welcome.localWelcome {
 .localWelcome #welcomeGreeting {
   white-space: pre-line;
   margin: clamp(24px,calc(25dvh - 154px),79px) 0 26px;
-  font: 400 27px/1.18 Localsans,Lato,"Helvetica Neue",sans-serif;
+  font: 400 27px/1.18 var(--ui-font);
   letter-spacing:0;
   text-shadow:0 1px 5px #381d39a8;
 }
@@ -2626,7 +2629,7 @@ nav.bottom-nav button[aria-current] {color:#ba302d;background:#f2eded;box-shadow
 .dashboard .clusterTitle {border-bottom-color:#d6d6dc}
 .dashboard .balanceRow+.balanceRow {border-top-color:#d6d6dc}
 .dashboard .summary svg,.dashboard .closeGroup svg {stroke-width:1.35;color:#393331}
-.dashboard .bar .exit {font-family:Localsans,Lato,sans-serif}
+.dashboard .bar .exit {font-family:var(--ui-font)}
 .dashboard .scope .icon {transform:translateX(2px)}
 .dashboard .search span {border-radius:54% 54% 54% 12%}
 .dashboard .search span svg path {stroke-width:5px}
@@ -2719,7 +2722,7 @@ nav.bottom-nav {z-index:5}
   border-radius:50%;
   color:white;
   background:#c43432;
-  font:400 12px/17px Localsans,Lato,sans-serif;
+  font:400 12px/17px var(--ui-font);
   letter-spacing:normal;
   text-align:center;
   pointer-events:none;

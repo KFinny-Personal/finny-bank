@@ -27,6 +27,10 @@ function menuBody() {
     return button("info" + (30 + index), '<span>' + title + subtitle + '</span>' + arrow,
       "menuItem" + (index === 0 ? " menuSecurity" : index === 9 ? " menuLegal" : ""));
   });
-  rows.splice(6,0,button("scenario","<span>What-if balances</span>"+arrow,"menuItem"));
+  const status = [];
+  if (scenario.enabled) status.push("Edits applied");
+  if (scenario.isPortfolio && balanceCents(3) === scenario.baseline()) status.push("5× portfolio total");
+  const note = status.length ? "<small>" + status.join(" · ") + "</small>" : "";
+  rows.splice(6, 0, button("scenario", "<span>What-if balances" + note + "</span>" + arrow, "menuItem menuScenario"));
   return profileButton + '<section class="menuSheet" aria-label="Menu">' + rows.join("") + '</section>';
 }

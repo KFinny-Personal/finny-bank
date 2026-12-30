@@ -1,18 +1,13 @@
-// Appearance assets are stored separately from What-if inputs. The history key is never stored.
+// Preserve the scene from older local themes. The same four font weights now
+// ship with the app, independent of local storage and the private history link.
 const themeSlot = 'finny-bank:local-appearance:1';
-let localFaces = [], sceneURL;
+let sceneURL;
 async function applyAppearance(assets) {
-  if (!Array.isArray(assets) || assets.length!==5) return;
-  const bytes = assets.map(text => Uint8Array.from(atob(text), x=>x.charCodeAt(0)));
-  const faces = await Promise.all([300,400,600,700].map((weight,index)=>
-    new FontFace("Localsans",bytes[index],{weight:String(weight)}).load()));
-  for (const face of localFaces) document.fonts.delete(face);
-  for (const face of faces) document.fonts.add(face);
-  localFaces=faces;
-  if(sceneURL) URL.revokeObjectURL(sceneURL);
-  sceneURL=URL.createObjectURL(new Blob([bytes[4]],{type:"image/png"}));
-  document.documentElement.style.setProperty("--scene",'url("'+sceneURL+'")');
-  document.documentElement.classList.add("personalStyle");
+  if (!Array.isArray(assets) || assets.length !== 5 || typeof assets[4] !== 'string') return;
+  const bytes = Uint8Array.from(atob(assets[4]), x => x.charCodeAt(0));
+  if (sceneURL) URL.revokeObjectURL(sceneURL);
+  sceneURL = URL.createObjectURL(new Blob([bytes], {type:"image/png"}));
+  document.documentElement.style.setProperty("--scene", 'url("'+sceneURL+'")');
 }
 try {
   applyAppearance(JSON.parse(localStorage.getItem(themeSlot))).catch(()=>{});

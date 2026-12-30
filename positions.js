@@ -38,7 +38,8 @@ const positionsView = (() => {
   }
 
   function row(item, index) {
-    const value = '<span class="positionAmount">' + currency(item.cents) + '</span>';
+    const formatted = currency(item.cents);
+    const value = '<span class="positionAmount' + (formatted.length > 13 ? ' longAmount' : '') + '">' + formatted + '</span>';
     if (item.kind === "cash") return button("position" + index, '<span><strong>' +
       "Cash/Cash Alt" + '</strong><small>Cash/Cash Alternative</small></span>' + value, "positionCash");
     return button("position" + index,

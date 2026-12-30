@@ -599,7 +599,7 @@ function render(mode = "forward", scroll = 0, view) {
     const [title, content] = screen();
     const checking = page.startsWith("acct") && entriesFor(+page.slice(4)).length>0,
       record = page.startsWith("tx");
-    const tag = root && profile?.preview && !scenario.enabled && !scenario.isPortfolio ? "" : '<span class="tag">Preview</span>';
+    const tag = root && (profile?.preview || scenario.enabled) ? "" : '<span class="tag">Preview</span>';
     const fromChecking = record && /^(acct|more|activity|search)/.test(stack.at(-1)?.page);
     const menu = page==="menu", support = page==="scenario" || /^info3[012357]$/.test(page) || page==="info13" || page==="payments";
     const quick = menu || support || page==="explore";
@@ -662,9 +662,10 @@ function render(mode = "forward", scroll = 0, view) {
         : "");
   }
   const main = app.querySelector("main");
-  if ((scenario.enabled || (scenario.isPortfolio && ["home","scenario","info34","info35"].includes(page))) && /^(home|scenario|acct\d+|tx\d+|more\d+|activity|search|info34|info35)$/.test(page)) {
+  if ((scenario.enabled || (scenario.isPortfolio && ["menu","scenario","info34","info35"].includes(page))) && /^(menu|scenario|acct\d+|tx\d+|more\d+|activity|search|info34|info35)$/.test(page)) {
     const bar=main.querySelector(".bar,.brokerBar");
-    const target=bar?.querySelector(".tag,.quickHelp,.brokerBar small");
+    // Keep Menu's help shortcut and place the label in the space beside it.
+    const target=bar?.querySelector(page==="menu" ? ".space" : ".tag,.quickHelp,.brokerBar small");
     if(target) target.outerHTML='<span class="scenarioBadge">What-if</span>';
   }
   if (main.classList.contains("investmentPage")) investmentUI.init(main,view?.investment);

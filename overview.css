@@ -1,9 +1,3 @@
-@font-face {
-  font-family: Lato;
-  src: url("lato-300.woff2") format("woff2");
-  font-weight: 300;
-  font-display: swap;
-}
 #app :is(.investmentPage,.positionsPage) { color:#151414; background:white; -webkit-font-smoothing:antialiased; }
 #app .investmentPage {
   background:linear-gradient(#f8f6f5,#f1edeb 165px,#f1edeb 320px,white 321px);
@@ -23,11 +17,11 @@
 .investBar .ivBack svg {width:24px;height:24px;stroke-width:2}
 .investBar .quickHelp {
   flex:0 1 186px;min-width:0;min-height:36px;background:white;border-radius:24px;
-  border:1px solid #e8e3df;font:400 15px Lato,sans-serif;justify-content:flex-start;gap:5px;
+  border:1px solid #e8e3df;font:400 15px var(--ui-font);justify-content:flex-start;gap:5px;
   padding:0 6px;white-space:nowrap;
 }
 .investBar .quickHelp span {display:flex;align-items:center;height:24px}
-.investBar .noticeCount {position:absolute;top:-6px;right:-11px;width:19px;height:19px;color:white;background:#d71e2b;border:1px solid white;border-radius:50%;text-align:center;font:400 12px/17px Lato,sans-serif}
+.investBar .noticeCount {position:absolute;top:-6px;right:-11px;width:19px;height:19px;color:white;background:#d71e2b;border:1px solid white;border-radius:50%;text-align:center;font:400 12px/17px var(--ui-font)}
 #app .investBar .scenarioBadge {flex:1 0 56px;text-align:center}
 .investBar .icon {position:relative;width:44px;flex:none;margin-right:18px}
 .investBar .icon svg {stroke-width:1.12}
@@ -43,25 +37,25 @@
 .ivSummary {min-height:164px;padding:17px 16px 10px;font-size:.75rem;line-height:1rem}
 .ivSummary h1 {font-size:.9375rem;line-height:1.25rem;font-weight:600}
 .ivLabel {margin-top:20px}
-.ivValue {font-size:2.125rem;font-weight:300;line-height:2.625rem}
+.ivValue {font-size:clamp(2rem,10vw,2.125rem);font-weight:300;line-height:2.625rem}
 .ivChange {line-height:1.25rem}
 .ivSheet {background:white;border-radius:24px 24px 0 0;box-shadow:0 -3px 15px #20171305;padding-bottom:calc(110px + var(--safe))}
 .ivLinks {display:grid;grid-template-columns:repeat(4,1fr);min-height:89px;padding:0 2px;border-bottom:1px solid #e8e2df}
 .ivLinks button {flex-direction:column;justify-content:flex-end;min-width:0;padding:12px 0 7px;border-bottom:3px solid transparent;font-size:.9375rem;line-height:1.25rem;color:#080808}
-.ivLinks [aria-current] {border-color:#871506;font-weight:700}
+.ivLinks [aria-current] {border-color:#871506;font-weight:600}
 .ivLinks small {font-size:.6875rem;background:#ffdc79;border-radius:12px;min-width:38px;color:#704312;margin-bottom:1px}
 .ivLinks :disabled {opacity:1;cursor:default}
 .ivOverview {padding:0 16px;color:#151414}
 .ivCustomize {min-height:52px;color:#513b8c}
-.ivCustomize summary {min-height:52px;display:flex;justify-content:flex-end;align-items:center;font-weight:700;font-size:1.0625rem}
+.ivCustomize summary {min-height:52px;display:flex;justify-content:flex-end;align-items:center;font-weight:600;font-size:1.0625rem}
 .ivCustomize label {display:flex;align-items:center;gap:8px;min-height:44px}
 .ivCustomize input {appearance:auto;width:20px;height:20px;accent-color:#523277}
-.ivOverview>section>h2 {display:flex;align-items:center;gap:6px;font-size:1.25rem;font-weight:300;line-height:1.75rem;letter-spacing:.009em}
+.ivOverview>section>h2 {display:flex;align-items:center;gap:6px;font-size:1.25rem;font-weight:300;line-height:1.75rem;letter-spacing:0}
 .ivInfo {margin:-8px;padding:8px;color:#49403e}
 .ivInfo svg {width:15px;height:15px;stroke-width:1.2}
 .ivCard {margin:14px 0 32px;background:white;border-radius:10px;box-shadow:inset 0 0 0 1px #f2edeb,0 16px 18px #2518141a}
 .ivChoices {display:flex;gap:7px;flex-wrap:wrap;padding:18px 16px 21px}
-.ivChoices button {min-height:30px;border-radius:22px;padding:3px 15px;font-size:.9375rem;font-weight:700;color:inherit;box-shadow:inset 0 0 0 1px #ada29f}
+.ivChoices button {min-height:30px;border-radius:22px;padding:3px 15px;font-size:.9375rem;font-weight:600;color:inherit;box-shadow:inset 0 0 0 1px #ada29f}
 .ivChoices button[aria-pressed=true] {background:#151414;color:white;box-shadow:none}
 .ivChoices button span {margin:-7px 0;padding:7px 0}
 .ivTerms{padding-bottom:0}
@@ -76,18 +70,18 @@
 .ivTrend::before {content:"";height:8px;width:8px;border-radius:50%;background:#a040b0}
 .ivTrend span {margin-left:auto;text-align:right}
 .ivFunds {display:flex;justify-content:space-between;padding:0 16px 17px}
-.ivFunds button {min-height:54px;color:#543c94;font-size:.9375rem;font-weight:700;gap:8px;opacity:1;cursor:default}
+.ivFunds button {min-height:54px;color:#543c94;font-size:.9375rem;font-weight:600;gap:8px;opacity:1;cursor:default}
 .ivFunds svg {width:32px;height:32px;padding:5px;border-radius:50%;background:#f0ecff;stroke-width:1.2}
 .ivLine {min-height:40px;font-size:.8125rem}
 .ivCard summary,.ivCustomize summary {list-style:none;cursor:pointer}
 .ivCard summary::-webkit-details-marker,.ivCustomize summary::-webkit-details-marker {display:none}
 .ivCard details {margin-top:8px;border-top:1px solid #ebe7e5}
-.ivCard details summary,.ivJump {display:grid;place-items:center;min-height:61px;color:#543c94;font-size:.9375rem;font-weight:700;width:100%}
+.ivCard details summary,.ivJump {display:grid;place-items:center;min-height:61px;color:#543c94;font-size:.9375rem;font-weight:600;width:100%}
 .ivCard p {padding:12px 16px}
 .ivRange button {box-shadow:inset 0 0 0 1px black;min-height:33px;padding-inline:12px}
 .ivFormat {padding:0;gap:0;border-bottom:1px solid #8a8380}
 .ivFormat button,.ivFormat button[aria-pressed=true] {height:48px;flex:1;color:#151414;background:none;border-radius:0;box-shadow:none;border-bottom:3px solid transparent;font-weight:400}
-.ivFormat button[aria-pressed=true] {border-color:#871506;font-weight:700}
+.ivFormat button[aria-pressed=true] {border-color:#871506;font-weight:600}
 .ivIncomePanel {min-height:165px;display:grid;align-content:center}
 .ivIncomePanel p{text-align:center}
 .ivIncome>.ivCard {margin-bottom:16px}
@@ -110,10 +104,6 @@
 .ivPlot {padding-right:57px}
 .ivRange button {padding-inline:16px}
 .ivRange {padding-bottom:20px}
-.ivOverview>section>h2 {letter-spacing:.017em}
 .ivRealized svg {width:22px;height:22px;stroke-width:1.25}
 @media(max-width:375px){.ivRange button{padding-inline:8px}}
-.ivCustomize summary {letter-spacing:.015em}
-.ivTerm {letter-spacing:.022em}
-.ivTerm small {letter-spacing:normal}
 .ivBalances summary {padding-top:7px}

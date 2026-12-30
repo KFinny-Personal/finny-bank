@@ -1,6 +1,7 @@
 from playwright.sync_api import sync_playwright
 import os,json,sys
 from pathlib import Path
+from fonts36 import faces
 from PIL import Image
 import numpy as np
 out=Path(os.getenv('QA_OUTPUT','work'));out.mkdir(exist_ok=True)
@@ -14,7 +15,7 @@ with sync_playwright() as pw:
  for name,action,selectors in [('open','','.brand,.welcome h1,.glass,.pair'),('dash','home','.bar,header h1,.search,.sheet,.group,.products,.score,nav'),('expand','group0','.account-row'),('account','acct0','header h1,.balance h2,.segments,.transaction'),('item','tx0','.detail'),('portfolio','insights','.pf-panel')]:
   if action:p.evaluate('a=>go(a)',action)
   p.evaluate("document.fonts.ready")
-  assert p.evaluate("document.fonts.check('400 16px Lato') && document.fonts.check('600 16px Lato')")
+  faces(p)
   p.wait_for_timeout(120)
   boxes[name]=p.eval_on_selector_all(selectors,"els=>els.map(e=>{let {x,y,width,height}=e.getBoundingClientRect();return [x,y,width,height].map(Math.round)})")
   p.screenshot(path=out/(name+'.png'))
