@@ -1,15 +1,20 @@
-const cacheName = "finny-bank-demo-" + self.registration.scope + "-30";
+const cacheName = "finny-bank-demo-" + self.registration.scope + "-31";
 const files = [
   "./",
   "portfolio.css",
   "index.html",
-  "app.css?r=30",
+  "app.css?r=31",
   "lato-400.woff2",
   "lato-600.woff2",
   "lato-700.woff2",
 
-  "app.js?r=30",
-  "icons.js", "appearance.js", "finny-bank.svg", "deposit.js", "menu.js", "menu.css", "deposit.css", "launch.css",
+  "app.js?r=31",
+  "broker.js", "broker.css",
+  "services.js", "services.css",
+  "security.js", "security.css",
+  "worth.js", "worth.css",
+  "market.js", "market.css", "explore.js", "explore.css", "checking.js", "support.js", "support.css", "motion.js",
+  "icons.js", "appearance.js?r=31", "finny-bank.svg", "deposit.js?r=31", "menu.js?r=31", "menu.css", "deposit.css?r=31", "launch.css?r=31",
   "landscape.svg",
   "manifest.webmanifest",
   "icon-180.png",
@@ -20,7 +25,7 @@ self.addEventListener("install", (e) =>
   e.waitUntil(
     caches
       .open(cacheName)
-      .then((c) => c.addAll(files))
+      .then((c) => c.addAll(files.map(f=>new Request(new URL(f,self.location),{cache:"reload"}))))
       .then(() => self.skipWaiting()),
   ),
 );
@@ -44,6 +49,14 @@ self.addEventListener("activate", (e) =>
   ),
 );
 self.addEventListener("fetch", (e) => {
+  const u=new URL(e.request.url);
+  if(e.request.mode==="navigate" && ["./","index.html"].some(f=>new URL(f,self.location).pathname===u.pathname) && u.origin===self.location.origin){
+    e.respondWith(fetch(e.request,{cache:"no-cache"}).then(r=>{
+      if(!r.ok)throw Error();
+      return r;
+    }).catch(()=>caches.open(cacheName).then(c=>c.match("./"))));
+    return;
+  }
   if (
     e.request.method === "GET" &&
     files.some((f) => new URL(f, self.location).href === e.request.url)

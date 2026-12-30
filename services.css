@@ -1,0 +1,67 @@
+.serviceList {
+  padding-bottom: calc(110px + var(--safe));
+  overflow-wrap: anywhere;
+}
+.serviceList h1 {
+  font-size: 1.6875rem;
+  font-weight: 300;
+  line-height: 1.26;
+  letter-spacing: 0;
+  padding: 9px 16px 16px;
+  min-height: 60px;
+}
+.serviceRow {
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 16px;
+  text-align: left;
+  justify-content: flex-start;
+  font-size: .9375rem;
+  line-height: 1.35;
+  font-weight: 600;
+}
+.serviceList h1, .serviceRow { position: relative; }
+.serviceList h1::after, .serviceRow::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  transform: scaleY(.67);
+  background: #d1cdca;
+}
+.serviceRow:active { transform: none; background-color: #f2f1f0; }
+.serviceOptions button:focus-visible { outline-offset: -3px; }
+.serviceList small, #serviceDialog small {
+  display: block;
+  color: #605c5a;
+  font-size: .8125rem;
+}
+.serviceList small { margin: 16px; }
+#serviceDialog {
+  width: min(346px, 100% - 32px);
+  max-height: calc(100dvh - var(--safe) - var(--top) - 32px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 23px 22px 12px;
+  border: none;
+  border-radius: 22px;
+  background: white;
+  color: #211f1f;
+  overflow-wrap: anywhere;
+}
+#serviceDialog::backdrop { background: rgb(0 0 0 / 28%); }
+#serviceDialog h2 {
+  margin: 9px 0;
+  font-size: 1.375rem;
+  font-weight: 600;
+}
+#serviceDialog p { font-size: 1rem; margin: 12px 0 18px; }
+#serviceDialog button {
+  border-top: 1px solid #d1cdca;
+  width: 100%;
+  min-height: 48px;
+  color: #5c3286;
+  font-weight: 600;
+  transform: none;
+  transition: none;
+}

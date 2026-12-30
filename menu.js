@@ -8,7 +8,7 @@ const menuEntries = [
   ["Market Research", "The dashboard shows a snapshot of investment balances. Live quotes and market reports are unavailable."],
   ["Help & Support", "Tap an account group to expand it. Tap the group again to close it. Choose Profile & Settings to hide amounts or reduce motion."],
   ["Share feedback", "This preview does not collect feedback. If you share a suggestion separately, describe the screen and what you expected. Leave out account information."],
-  ["Legal and privacy information", "Finny Bank is an independent interface preview. It does not provide banking services or move money. Keep any private history links to yourself."],
+  ["Legal and privacy information", "Finny Bank is an independent interface preview. It does not provide banking services or move money. This site displays public checking activity. Hide amounts only changes what you see."],
 ];
 
 function menuInfo(page) {

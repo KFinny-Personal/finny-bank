@@ -17,28 +17,34 @@ with sync_playwright() as pw:
    m=p.locator('main [data-go="'+a+'"],nav [data-go="'+a+'"]').first
    m.evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})")
    m.tap()
-   p.wait_for_timeout(320)
+   p.wait_for_timeout(475)
   tap('home');tap('menu')
   assert p.locator('.menuSheet').bounding_box()['y']==175
-  for key in ['settings']+['info'+str(i) for i in range(30,40)]:
+  for key in ['settings']+['info'+str(i) for i in range(30,39)]:
    tap(key)
    assert e('page')==key,key
-   tap('back')
+   if key=='info34':
+    tap('home')
+    assert e('page')=='home'
+    tap('menu')
+   else: tap('back')
    assert e('page')=='menu'
+  tap('info39')
+  p.locator('#legalSheet .legalGrip button').tap()
+  p.locator('#legalSheet').wait_for(state='detached')
   tap('search')
   p.locator('input').fill('security')
   tap('info30');tap('back');tap('back')
   tap('info13')
   assert not p.locator('input,form').count()
-  for summary in p.locator('.deposit-demo summary').all():
-   summary.evaluate("el=>el.scrollIntoView({block:'center'})")
-   before=summary.evaluate('el=>el.parentElement.open')
-   summary.tap()
-   assert summary.evaluate('el=>el.parentElement.open')!=before
+  assert p.locator(".depositPage h1").is_visible()
+  tap("payments")
+  assert p.locator(".paymentPage h1").is_visible()
+  assert not p.locator(".paymentPage :is(input,form,a,button:not([disabled])):not(.bar *)").count()
   p.emulate_media(reduced_motion='reduce')
   for width in [375,320,430]:
    p.set_viewport_size(dict(width=width,height=932))
-   for tab in ['menu','info13']:
+   for tab in ['menu','info13','payments']:
     tap(tab)
     assert e('page')==tab
     assert e("document.querySelector('main').scrollWidth<=innerWidth")

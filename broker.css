@@ -1,0 +1,137 @@
+.brokerPage {
+  --broker-link:#553e8e;
+  --broker-muted:#635d58;
+  background:white;
+  color:#211f1f;
+  display:flex;
+  flex-direction:column;
+  overflow-wrap:anywhere;
+  -webkit-font-smoothing:antialiased;
+}
+.brokerPage > * { flex:none }
+.brokerPage svg { stroke-width:1.5 }
+.brokerBar {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  position:sticky;
+  z-index:2;
+  top:0;
+  background:#d4d4d4;
+  padding:var(--top) 16px 0;
+  gap:10px;
+}
+.brokerBar button { min-height:48px; gap:6px; font-size:1rem }
+.brokerBar svg { width:23px; height:23px }
+.brokerBar small { font-size:.75rem; color:#49433f; text-align:right }
+.brokerOverview { display:flow-root; padding-bottom:20px }
+.brokerOverview h1 {
+  font-size:1.75rem;
+  line-height:1.25;
+  font-weight:300;
+  letter-spacing:0;
+  margin:18px 16px 14px;
+}
+.brokerPage summary {
+  display:flex;
+  cursor:pointer;
+  min-height:44px;
+  align-items:center;
+  list-style:none;
+  touch-action:manipulation;
+}
+.brokerPage summary::-webkit-details-marker { display:none }
+.brokerSelector {
+  margin:0 6px;
+  border:1px solid #817b76;
+  border-radius:4px;
+}
+.brokerSelector summary { min-height:43px; justify-content:space-between; padding:8px 17px 8px 13px }
+.brokerSelector summary::after,.brokerBalance summary::after {
+  content:"";
+  width:9px;
+  height:9px;
+  border:solid currentColor;
+  border-width:0 1.5px 1.5px 0;
+  transform:translateY(-2px) rotate(45deg);
+}
+.brokerSelector[open] summary::after,.brokerBalance[open] summary::after { transform:translateY(2px) rotate(225deg) }
+.brokerSelector div { padding:12px 13px; border-top:1px solid #dedbd8 }
+.brokerTotals { padding:26px 20px 3px }
+.brokerTotals h2 { font-size:1.125rem; line-height:1.5rem; font-weight:600; letter-spacing:0 }
+.brokerValue { margin-top:11px; font-size:2rem; line-height:1.25; font-variant-numeric:tabular-nums }
+.brokerChange { margin-top:5px; line-height:1.25; font-size:1rem }
+.brokerQuote { margin-top:8px; line-height:1.125rem; font-size:.8125rem; color:var(--broker-muted) }
+.brokerStripe {
+  min-height:38px;
+  padding:9px 20px;
+  background:#f2efed;
+  font-size:.9375rem;
+  line-height:1.25rem;
+}
+.brokerStripe span { margin-left:6px; letter-spacing:1px }
+.brokerBalance summary { padding:8px 20px; color:var(--broker-link); font-size:.9375rem; min-height:53px }
+.brokerBalance summary span::before { content:"Show " }
+.brokerBalance[open] summary span::before { content:"Hide " }
+.brokerBalance summary::after { margin-left:12px }
+.brokerBalance div { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; padding:8px 20px }
+.brokerBalance strong { font-weight:600 }
+.brokerEdit {
+  margin:24px auto 34px;
+  min-height:44px;
+  border:1px solid currentColor;
+  border-radius:24px;
+  width:min(79%,328px);
+  padding:8px 16px;
+  font-weight:600;
+  color:var(--broker-muted);
+}
+.brokerPage button:disabled { cursor:default; opacity:1; -webkit-text-fill-color:currentColor }
+.brokerLegal { padding:16px 20px 0; border-top:1px solid #dedbd8; font-size:.875rem }
+.brokerLegal :is(button,summary) {
+  color:var(--broker-link);
+  text-align:left;
+  min-height:44px;
+  text-decoration:underline;
+}
+.brokerLegal p { margin:12px 0; font-size:.8125rem; color:var(--broker-muted) }
+.brokerLegal > div { font-size:.8125rem; font-weight:600; line-height:1.4; border:1px solid; padding:9px 10px }
+.brokerNav {
+  position:sticky;
+  bottom:0;
+  z-index:2;
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  margin-top:auto;
+  background:white;
+  border-top:1px solid #d4cfca;
+  padding-bottom:var(--safe);
+}
+.brokerNav button {
+  min-height:64px;
+  padding:8px 2px;
+  flex-direction:column;
+  gap:4px;
+  font-size:.75rem;
+  color:#3e3936;
+  line-height:1.2;
+}
+.brokerNav button[aria-current] { color:#875626; font-weight:600 }
+.brokerNav button:disabled { color:#6a6663 }
+.brokerNav svg { width:25px; height:25px }
+.brokerWait { padding:22px 16px }
+.brokerWait i {
+  display:block;
+  background:linear-gradient(100deg,#eeeae7 36%,#f7f5f3 50%,#eeeae7 64%) 100% 0/300% 100%;
+  margin-bottom:18px;
+  height:44px;
+  border-radius:4px;
+}
+.brokerWait i:first-child { width:55%; height:28px }
+.brokerWait i:nth-child(3) { width:40%; height:18px }
+.brokerWait i:nth-child(4) { width:62%; height:36px }
+.brokerWait i:last-child { height:125px }
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.still) .brokerWait i { animation:brokerGleam 1.3s linear infinite }
+}
+@keyframes brokerGleam { to { background-position:0 0 } }

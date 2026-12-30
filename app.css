@@ -2402,7 +2402,7 @@ nav.bottom-nav button > * { pointer-events: none; }
 main.welcome.localWelcome {
   padding: calc(var(--top) + 5px) 16px 8px;
   color: white;
-  font-family: Localsans, "Helvetica Neue", sans-serif;
+  font-family: Localsans, Lato, "Helvetica Neue", sans-serif;
   background: linear-gradient(180deg,#362455b8 0%,#8a385f99 24%,#ff886d44 41%,transparent 57%),
     #73496a url("landscape.svg") center/cover no-repeat;
 }
@@ -2416,7 +2416,7 @@ main.welcome.localWelcome {
 .localWelcome #welcomeGreeting {
   white-space: pre-line;
   margin: clamp(24px,calc(25dvh - 154px),79px) 0 26px;
-  font: 400 27px/1.18 Localsans,"Helvetica Neue",sans-serif;
+  font: 400 27px/1.18 Localsans,Lato,"Helvetica Neue",sans-serif;
   letter-spacing:0;
   text-shadow:0 1px 5px #381d39a8;
 }
@@ -2710,3 +2710,33 @@ nav.bottom-nav {z-index:5}
 }
 .dashboard .bar .icon .noticeCount {right:2.75px;top:4.5px}
 .dashboard .search span .noticeCount {right:-3.5px;top:-2.83px;background:#c53432}
+/* The activity sheet and receipt keep their own scroll origins. */
+#app .record .sheet {padding-top:0}
+#app .record .receipt .who{min-height:38px;line-height:19px}
+#app .record .receipt .total{margin:0 0 6px;line-height:42px}
+#app .record .receipt .meta{min-height:58px}
+#app .record .receipt .merchant{border-top:1px solid #cfcac7;padding-top:25px;min-height:144px}
+#app .record .receipt h2 {margin:0 0 16px}
+#app .record .receipt .facts>div{min-height:61px;margin-bottom:0}
+#app .record .receipt .help{margin-top:29px}
+#app .record .receipt .help summary{min-height:44px}
+#app .checking .balance{min-height:131px}
+#app .checking .segments{min-height:65px}
+#app .checking .ledger.transaction{min-height:82px;padding-block:4px}
+#app .checking .ledger.transaction>span{line-height:19px}
+#app .checking .ledger.transaction em{line-height:18px}
+@media(prefers-reduced-motion:no-preference){
+  body:not(.still) #app .fromChecking.forward .receipt :is(.who,h2,.line,.facts>div,details,.total){animation:none}
+  body:not(.still) #app .fromChecking.forward .receipt .who{animation:merchantReveal var(--reveal-time) ease-in-out}
+  body:not(.still) #app .fromChecking.forward .receipt :is(.merchant,.facts>div:not(:last-child)){animation:merchantReveal var(--reveal-time) ease-in-out}
+  body:not(.still) #app .checking.forward{border-radius:25px;animation:push .34s cubic-bezier(.14,.72,.24,1),squareOff .34s forwards}
+  @keyframes squareOff{to{border-radius:0}}
+  @keyframes merchantReveal{0%,91%{opacity:0;min-height:0;max-height:0;padding-block:0;overflow:hidden}100%{opacity:1;max-height:180px}}
+}
+#app .checking .sheet:has(.entries){padding-top:0}
+#app .checking .sheet>.actions{min-height:54px;margin-top:-4px}
+@media(prefers-reduced-motion:no-preference){
+  body:not(.still) nav.bottom-nav [aria-current=page]{animation:selectTab .32s ease-out}
+  @keyframes selectTab{0%{scale:1.1 1}100%{scale:1}}
+}
+nav.bottom-nav button[data-go="payments"] span {width:min(49px,100%);line-height:1.1}

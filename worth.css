@@ -1,0 +1,106 @@
+#app main.worthPage { background: #f5f2ef; color: #272422; }
+#app main.worthPage .bar { background: #f8f6f4; }
+.worthBody { padding: 12px 12px calc(110px + var(--safe)); overflow-wrap: anywhere; }
+.worthBody h1 {
+  margin: 0 4px;
+  font-size: 1.0625rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.75rem;
+}
+.worthFigure {
+  display: block;
+  margin: 0 4px;
+  font-size: 1.875rem;
+  line-height: 2.3125rem;
+  font-weight: 600;
+}
+.worthDate {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: .8125rem;
+  color: #524e4b;
+  margin: 0 4px 6px;
+  min-height: 20px;
+}
+.worthDate svg { height: 16px; width: 16px; color: #af2834; }
+.worthNotice {
+  margin: 0 -12px 21px;
+}
+.worthNotice summary {
+  min-height: 70px;
+  gap: 12px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  background: white;
+  font-size: .9375rem;
+  line-height: 1.36;
+}
+.worthPanel {
+  background: white;
+  border-radius: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  padding: 16px 16px 0;
+  position: relative;
+}
+.worthPanel input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.worthPanel label {
+  display: grid;
+  place-items: center;
+  font-size: .9375rem;
+  font-weight: 600;
+  min-height: 44px;
+  padding: 5px;
+  color: #73512f;
+  border: 1px solid #86613e;
+  border-radius: 24px 0 0 24px;
+  cursor: pointer;
+}
+.worthPanel label + input + label { border-radius: 0 24px 24px 0; }
+.worthPanel input:checked + label { background: #805d3f; color: white; }
+.worthPanel input:focus-visible + label { outline: 2px solid #49489b; outline-offset: 2px; }
+.worthGroup { display: none; grid-column: 1/-1; }
+#worthAssets:checked ~ .worthGroup:first-of-type,
+#worthDebts:checked ~ .worthGroup:last-of-type { display: block; }
+.worthGroup h2, .worthGroup summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 1rem;
+  letter-spacing: 0;
+  line-height: 1.35;
+  padding: 12px 0;
+}
+.worthGroup h2 { min-height: 62px; font-weight: 600; }
+.worthGroup strong { font-size: 1.125rem; }
+.worthGroup span + span, .worthGroup strong { margin-left: auto; text-align: right; }
+.worthGroup small { display:block; font-size:.75rem; color:#605955; margin-top:2px }
+.worthBody h1 sup { font-size:.625rem; vertical-align:top; }
+.worthBody h1 svg { vertical-align:middle; width:16px; height:16px; }
+.worthNotice summary span {
+  width:37px; height:37px; flex:none; border-radius:50%;
+  position:relative;
+  background:conic-gradient(#8d6545 35%,white 35% 37%,#c89966 37% 74%,white 74% 76%,#dfc9aa 76% 98%,white 98%);
+}
+.worthNotice summary span::before { content:""; position:absolute; inset:7px; background:white; border-radius:50%; }
+.worthNotice[open] summary svg { transform:rotate(180deg); }
+.worthBody .worthNotice p { padding: 0 16px 16px; background:white; }
+.worthExplanation svg { width:16px;height:16px;vertical-align:middle; }
+.worthExplanation[open] svg { transform:rotate(90deg); }
+.worthBody summary { cursor: pointer; list-style: none; }
+.worthBody summary::-webkit-details-marker { display: none; }
+.worthGroup summary { min-height: 66px; border-top: 1px solid #d8d4d1; }
+.worthGroup svg { width: 16px; height: 16px; stroke-width: 1.45; }
+.worthGroup details[open] svg { transform: rotate(90deg); }
+.worthBody p { margin: 0 0 16px; font-size: .9375rem; }
+.worthExplanation { margin: 26px 4px 0; }
+.worthExplanation summary { text-align: center; color: #59439b; font-size: .9375rem; line-height: 1.35; padding: 12px 0; }

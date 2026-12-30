@@ -6,20 +6,20 @@
 #app .splash {animation:reveal 2.28s linear both}
 .launchMark {position:absolute;top:25.64%;left:50%;width:min(33.333%,144px);aspect-ratio:1;transform:translateX(-50%);background:#cc1b2b;display:grid;place-items:center;animation:mark 220ms ease-out 750ms both}
 .launchMark img {width:85%}
-.menuPage .bar {position:sticky;top:0;z-index:3;background:#f7f5f3e8;padding:var(--top) 10px 0 16px;gap:11px;height:calc(var(--top) + 48px);display:flex;align-items:center}
-.menuPage .bar .exit {min-width:54px;font:400 12px Localsans,Lato,sans-serif;color:#171516;padding-right:5px}
-.menuPage .bar .icon {position:relative;flex:none}
-.menuPage .bar .icon svg {width:23px;height:23px;stroke-width:1.1}
-.menuPage .quickHelp {width:min(186px,46vw);height:36px;background:white;border-radius:24px;border:1px solid #e8e3df;font:400 15px Localsans,Lato,sans-serif;display:flex;align-items:center;justify-content:flex-start;gap:5px;padding:0 6px;color:#3d3634}
+:is(.menuPage,.supportPage,.explorePage,.marketPage) .bar {position:sticky;top:0;z-index:3;background:#f7f5f3e8;padding:var(--top) 10px 0 16px;gap:11px;height:calc(var(--top) + 48px);display:flex;align-items:center}
+:is(.menuPage,.supportPage,.explorePage,.marketPage) .bar .exit {min-width:54px;font:400 12px Localsans,Lato,sans-serif;color:#171516;padding-right:5px}
+:is(.menuPage,.supportPage,.explorePage,.marketPage) .bar .icon {position:relative;flex:none}
+:is(.menuPage,.supportPage,.explorePage,.marketPage) .bar .icon svg {width:23px;height:23px;stroke-width:1.1}
+:is(.menuPage,.supportPage,.explorePage,.marketPage) .quickHelp {width:min(186px,46vw);height:36px;background:white;border-radius:24px;border:1px solid #e8e3df;font:400 15px Localsans,Lato,sans-serif;display:flex;align-items:center;justify-content:flex-start;gap:5px;padding:0 6px;color:#3d3634}
 .quickHelp>svg {width:16px;height:16px;stroke-width:1.45}
 .quickHelp span {margin-left:auto;position:relative;border-left:1px solid #e8e3df;padding-left:6px}
 .quickHelp span svg {width:22px;height:22px;background:linear-gradient(135deg,#56317f,#84176c);border-radius:49% 49% 49% 10%}
-.menuPage .noticeCount {position:absolute;top:-6px;right:-10px;width:19px;height:19px;color:white;background:#d71e2b;border:1px solid white;border-radius:50%;text-align:center;font:400 12px/17px Localsans,Lato,sans-serif}
-.menuPage .icon .noticeCount {right:1px;top:4.5px}
+:is(.menuPage,.supportPage,.explorePage,.marketPage) .noticeCount {position:absolute;top:-6px;right:-10px;width:19px;height:19px;color:white;background:#d71e2b;border:1px solid white;border-radius:50%;text-align:center;font:400 12px/17px Localsans,Lato,sans-serif}
+:is(.menuPage,.supportPage,.explorePage,.marketPage) .icon .noticeCount {right:1px;top:4.5px}
 #app:has(.menuPage)::after {background:white;border-top:1px solid #eee}
 .menuPage+nav.bottom-nav button[aria-current] {background:#f0f0f0;color:#d7192a;box-shadow:4px 0 #f0f0f0,-4px 0 #f0f0f0}
 .menuPage+nav.bottom-nav button[aria-current] svg {stroke-width:3.6}
-@media(max-width:370px){.menuPage .quickHelp{font-size:13px;gap:3px}.menuPage .bar{gap:2px}}
+@media(max-width:370px){:is(.menuPage,.supportPage,.explorePage,.marketPage) .quickHelp{font-size:13px;gap:3px}:is(.menuPage,.supportPage,.explorePage,.marketPage) .bar{gap:2px}}
 @media(prefers-reduced-motion:no-preference){
  body:not(.still) main.fade:is(.menuPage,:has(.deposit-demo)){animation:tabAppear .26s cubic-bezier(.2,.75,.3,1)}
  @keyframes tabAppear{from{opacity:.25;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -40,10 +40,10 @@
 .menuPage .menuFeedback {font-size:17px;letter-spacing:0}
 .menuPage .menuLegal {justify-content:flex-start;gap:7px;color:#6048ad}
 .menuPage .menuLegal svg {color:#362f30;width:13px}
-.menuPage .bar .quickHelp {letter-spacing:normal}
-.menuPage .quickHelp span {transform:translateY(1px)}
-.menuPage .quickHelp .noticeCount {top:-7px;right:-11px}
-.menuPage .bar .icon .noticeCount{right:1.5px}
+:is(.menuPage,.supportPage,.explorePage,.marketPage) .bar .quickHelp {letter-spacing:normal}
+:is(.menuPage,.supportPage,.explorePage,.marketPage) .quickHelp span {transform:translateY(1px)}
+:is(.menuPage,.supportPage,.explorePage,.marketPage) .quickHelp .noticeCount {top:-7px;right:-11px}
+:is(.menuPage,.supportPage,.explorePage,.marketPage) .bar .icon .noticeCount{right:1.5px}
 #app:has(main.menuPage):has(nav.bottom-nav)::after {background:white;border-top:1px solid #e9e8e7}
 #app .menuPage+nav {box-shadow:0 4px 16px #00000006}
 .menuPage+nav button[aria-current] svg path {stroke-width:3.6}
@@ -54,7 +54,7 @@ main.menuPage{background:linear-gradient(176deg,#f8f7f6,#ede7e2 190px)}
 .menuPage .menuLegal {margin-top:5px}
 .menuPage .menuProfile b {margin-right:22px}
 .menuPage .menuSecurity {padding-top:27px}
-.menuPage .quickHelp span {transform:translate(0,2px)}
+:is(.menuPage,.supportPage,.explorePage,.marketPage) .quickHelp span {transform:translate(0,2px)}
 .menuPage .menuItem:not(.menuLegal)::after {background:#c6c6cd;transform:scaleY(.5)}
 .menuPage .menuProfile svg {stroke-width:1}
 #app .localMark img {height:auto;transform:translateY(-3px)}
@@ -65,3 +65,16 @@ main.menuPage{background:linear-gradient(176deg,#f8f7f6,#ede7e2 190px)}
 #app .localMark img {transform:translateY(2px);width:min(188px,56vw);margin-left:-2px}
 #app .localWelcome #welcomeGreeting {transform:translateY(7px);font-size:27px}
 #app .localWelcome .localShortcuts {transform:translateY(1px)}
+
+html:not(.personalStyle) #app .localWelcome #welcomeGreeting{letter-spacing:.08px}
+html:not(.personalStyle) .localWelcome .localShortcut span{letter-spacing:.14px}
+#app .supportPage .bar{background:#d4d4d4;padding-left:12px;gap:2px}
+#app .supportPage .quickHelp{margin-left:0}
+#app .supportPage .bar .icon:first-child{margin-left:-10px}
+#app .supportPage .bar .exit{margin-left:9px}
+#app .supportPage .bar .icon:first-child svg{stroke-width:1.7}
+#app .explorePage{background:linear-gradient(115deg,#f6f3f1,#e4d9d3)}
+#app .explorePage header{padding:10px 16px 0;height:82px}
+#app .explorePage header h1{font-size:26px;font-weight:400;line-height:35px;letter-spacing:0;margin:0}
+#app .explorePage .sheet{border-radius:25px 25px 0 0;background:#fff}
+@media(max-width:360px){#app .supportPage .bar{padding-inline:8px 3px} #app .supportPage .bar .exit{margin-left:0}}

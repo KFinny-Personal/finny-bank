@@ -1,3 +1,13 @@
+# Pages r31 · Direct checking and read-only navigation
+
+Base e7f6432. Ordinary link loads the approved public checking activity with no access file. The exports map to Clear Access Banking (965) and Initiate Business Checking (111). A local comparison verified every source row, posted date, signed integer cent and assignment. Descriptions are shortened. Raw exports, account suffixes, snapshot-only balances, score, access keys, recordings and private assets stay out of the new public dataset. Preserve original files and earlier Git history. Exit clears optional private access. Public history is downloadable and cached.
+
+Reference coverage includes all eight main Menu destinations, Explore, Legal, both checking paths, three posted details, one pending detail and first views of Deposit and Pay & Transfer. No actions on the latter. The supplied exports contain posted entries only. Financial controls and authentication are unavailable. Informational copies and market series are illustrative. Exact animation timings outside the recorded receipt reveals are estimates. Deep scrolling in Mirroring and installed Home Screen behavior are unverified.
+
+Acceptance at 430 × 932, DPR 3, injected 59/34 safe areas. Exercise tests/direct_history.py, public_preview.py, menu_deposit.py, routes31.py against the trailing-slash URL. tests/gestures31.py targets localhost with intercepted synthetic activity. Chromium uses touch input and WebKit replays DOM events for swipes. Local WebKit offline check stops the server. Chromium uses network emulation. Measured activity tab edges 276/341, first row end 477, row pitch 82, settled receipt amount center 223 and divider 308 CSS px. Receipt content may grow for long descriptions. Geometry does not establish font or device parity.
+
+Recheck staged files, tests, deployed revision and cache after each release. Keep visual evidence and reference data outside Git. Use a new commit for recovery. An old Git revision cannot undo disclosure. No new paid service was added. Runtime and traffic costs are unknown.
+
 # Pages r30 · Menu, Deposit and private access file
 
 Based on debdd51. Uses the Finny SVG, locally loaded personal appearance, searchable menu and mock deposit. No credentials or check capture. The personal file is sensitive and excluded from Git along with its fonts and background. The public fallback uses Lato and the bundled landscape. Reload or exit clears access. Prior exposure of historical records remains unresolved.

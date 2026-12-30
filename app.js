@@ -49,20 +49,37 @@ async function openExport() {
     panel.querySelector(".previewNotice").textContent="Cannot open history. Check your link or connection.";
   }
 }
-// Public Pages has no local file service. Keep the transaction list empty.
 function openHistory() {
   if(historyKey !== null) return openExport();
-  accounts = ["Business Checking", "Personal Checking", "Savings", "Brokerage", "Credit card"];
-  profile = {
-    groups: ["Business Accounts", "Personal Accounts"],
-    values: [825000, 1215400, 35000, 4812050, 21525],
-    notices: { alerts: 6, help: 4 },
-    credit: { score: 745, change: 3, asOf: "12/01/2026" }
-  };
-  page = tab = "home";
+  if(typeof checkingSnapshot==="undefined" || !checkingSnapshot.rows.length){
+    document.querySelector(".previewNotice").textContent="History unavailable. Reconnect and reload.";
+    return;
+  }
+  const mapping=[1,0];
+  accounts=checkingSnapshot.names.map(escapeText);
+  profile={names:accounts, groups:["Business Accounts","Personal Accounts"],
+    values:checkingSnapshot.values, mapping, notices:{alerts:6,help:4}};
+  tx=checkingSnapshot.rows.map(([acct,row,day,label,cents])=>{
+    const amount=cents/100;
+    const raw=[day,label,amount.toFixed(2),"","Posted"];
+    return [escapeText(label),amount,"receipt-text",mapping[acct-1],day,"Posted",{acct,row,cents,raw}];
+  });
+  page=tab="home";
   render("fade");
 }
-const amountFor=ids=>price(ids.reduce((n,id)=>n+profile.values[id],0)/100);
+function balanceCents(id) { return profile.values[id]; }
+function amountFor(ids) {
+  const values=ids.map(balanceCents);
+  if(hide) return "••••••";
+  return values.every(Number.isSafeInteger) ? price(values.reduce((n,v)=>n+v,0)/100) : "—";
+}
+function worthAmount(ids) {
+  if(ids) return amountFor(ids);
+  if(hide) return "••••••";
+  const values=[0,1,2,3,4].map(balanceCents);
+  return values.every(Number.isSafeInteger) ? price((values[0]+values[1]+values[2]+values[3]-values[4])/100) : "—";
+}
+const brokerAmount = () => amountFor([3]);
 function snapshotRow(id,staticView=false) {
   const label=id===3?"Value as of previous close":id===4?"Outstanding balance":"Available balance";
   const name='<b>'+accounts[id]+'</b>';
@@ -81,14 +98,14 @@ function home() {
     const open=expanded.has(k);
     const summary=button("group"+k,'<span>'+i("chevron-down")+'<em>'+title+'</em><small>'+ids.length+' account'+(ids.length>1?"s":"")+'</small></span><span>'+amountFor(ids)+'<small>'+label+'</small></span>',"summary",'aria-expanded="'+open+'"');
     const rows=!open?"":k===0?cluster(profile.groups[0],[0])+cluster(profile.groups[1],[1,2]):k===1?
-      button("acct3","View all brokerage accounts","brokerList")+cluster(profile.groups[1],[3]):cluster(profile.groups[1],[4]);
+      button("info34","View all brokerage accounts","brokerList")+cluster(profile.groups[1],[3]):cluster(profile.groups[1],[4]);
     return '<section class="card group '+(open?"isOpen":k===0?"stack":"")+'">'+summary+rows+
       (open?button("group"+k,i("chevron-down"),"closeGroup",'aria-label="Collapse '+title+'"'):"")+'</section>';
   }).join("")+products()+creditCard()+historyLinks();
 }
 function creditCard() {
   const credit = profile.credit;
-  if (!credit || !Number.isInteger(credit.score)) return "";
+  if (!credit) return button("infoCredit", '<span class="creditDial concealed"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M11 48 A26.5 26.5 0 1 1 49 48"/></svg><b>•••</b></span><span class="creditCopy"><strong>Credit score</strong><u>Credit Close-Up</u><span>Score hidden</span></span>',"card creditSnapshot");
   const heading = hide ? "Credit score" :
     "Your FICO<sup>®</sup> score is " + (credit.change < 0 ? "down " : "up ") +
     Math.abs(credit.change) + " points";
@@ -97,22 +114,16 @@ function creditCard() {
     <b>${hide ? "•••" : credit.score}</b></span>
     <span class="creditCopy"><strong>${heading}</strong><u>Tap for details in Credit Close-Up</u><span>As of ${escapeText(credit.asOf)}</span></span>`, "card creditSnapshot");
 }
-function accessHelp() {
- return '<section class="card article"><p class="accessMessage" role="status">This preview has no transactions. Open your Finny-Access.json file or use your private history link. After a reload, reopen the file or link.</p>'+button("pickHistory","Open access file","outline")+"</section>";
-}
 function historyLinks() {
- if(tx.length) {
-
  return '<section class="card">'+row("activity","receipt-text","All CSV transactions")+
  [0,1].map(n=>row("acct"+(profile.mapping[n]??(5+n)),"book-open",n?"Checking-2.csv":"Checking.csv")).join("")+'</section>';
  }
-  return accessHelp();
-}
 
 const tabs = [
   ["home", "house", "Accounts"],
   ["activity", "receipt-text", "Activity"],
   ["info13", "banknote", "Deposit"],
+  ["payments","receipt-text","Pay & Transfer"],
   ["explore", "compass", "Explore"],
   ["menu", "menu", "Menu"],
 ];
@@ -143,7 +154,7 @@ const button = (action, html, cls = "", attrs = "") =>
   "</button>";
 const iconBtn = (action, icon, label) =>
   button(action, i(icon), "icon", 'aria-label="' + label + '"');
-const sampleTag = '<span class="tag">Sample data</span>';
+
 const price = (n) => (hide ? "••••••" : money(n));
 
 function welcomeGreeting() {
@@ -152,7 +163,7 @@ function welcomeGreeting() {
 function welcome() {
   const title = welcomeGreeting().replaceAll("&", "&amp;").replaceAll("<", "&lt;");
   const shortcut = (key, icon, heading, description) =>
-    button(key===17 ? "pickHistory" : "info" + key, '<b>' + i(icon) + '</b><span>' + heading +
+    button("info" + key, '<b>' + i(icon) + '</b><span>' + heading +
       i("arrow-up-right") + '</span><small>' + description + '</small>', "localShortcut");
   return `<main class="welcome localWelcome">
     <div class="localMark"><img src="finny-bank.svg" alt="Finny Bank">
@@ -160,7 +171,7 @@ function welcome() {
     </div>
     <h1 id="welcomeGreeting">${title}</h1>
     <section class="localPanel" aria-label="Finny Bank preview. No authentication.">
-      <div class="previewNotice" role="status">${historyKey !== null ? "CSV history" : "Sample data"} · No sign-in</div>
+      <div class="previewNotice" role="status">Public CSV history · No sign-in</div>
       <div class="localField userPreview" inert>
         <div><small>Username</small>${greeting().split(", ")[1].slice(0,3).toLowerCase()}*****</div>
         <svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -169,12 +180,12 @@ function welcome() {
       </div>
       <div class="localField passwordPreview" inert>Password <u>Show</u></div>
       <div class="savePreview" inert><b>${i("check")}</b>Save username</div>
-      ${button("home", historyKey !== null ? "Open history" : "Open preview", "primary")}
+      ${button("home", "Open history", "primary")}
       <div class="localLinks" inert><div>Sign on with a passkey</div><div>Forgot username or password?</div></div>
     </section>
     <div class="localShortcuts">
       ${shortcut(16, "compass", "Explore accounts", "Find your fit")}
-      ${shortcut(17, "credit-card", "Account history", "Open access file")}
+      ${shortcut(17, "credit-card", "Account history", "About the exports")}
     </div>
   </main>`;
 }
@@ -182,7 +193,7 @@ function bottomNav(tab) {
   const items = [
     ["home", "Accounts", tab!=="home"?'<path d="M1 11 12 1l11 10M4 9v13h6v-8h4v8h6V9"/>':'<path fill="currentColor" stroke="none" d="M2 10.6 11 2a1.5 1.5 0 0 1 2 0l9 8.6a1.25 1.25 0 0 1-.9 2.2h-1v8.1a1.6 1.6 0 0 1-1.6 1.6H14v-7H10v7H5.5a1.6 1.6 0 0 1-1.6-1.6v-8.1h-1a1.25 1.25 0 0 1-.9-2.2Z"/>'],
     ["info13", "Deposit", '<path d="M12 13V2m-5 5 5-5 5 5M7 10H1v12h22V10h-5M4 14h4m-4 4h15"/>'],
-    ["unavailable", "Pay &amp; Transfer", '<path d="M5.1 5.5a10.5 10.5 0 1 1 0 13M.9 8.8h5M-.2 12h5.4M.9 15.2h5M17.1 8.7c-1.8-1.8-5.8-1.4-5.8.9 0 3.3 6 1.5 6 4.7 0 2.4-4.1 3-6.2 1m3.1-9.6v1.8m0 9.2v1.6"/>'],
+    ["payments", "Pay &amp; Transfer", '<path d="M5.1 5.5a10.5 10.5 0 1 1 0 13M.9 8.8h5M-.2 12h5.4M.9 15.2h5M17.1 8.7c-1.8-1.8-5.8-1.4-5.8.9 0 3.3 6 1.5 6 4.7 0 2.4-4.1 3-6.2 1m3.1-9.6v1.8m0 9.2v1.6"/>'],
     ["explore", "Explore", '<circle cx="12" cy="12" r="9.8"/><path d="m16.8 7.2-3 6.6-6.6 3 3-6.6Z"/><path fill="currentColor" d="M10.2 10.2 16.8 7.2l-3 6.6Z"/>'],
     ["menu", "Menu", '<path stroke-width="2" d="M.5 2.5h23M.5 12h23M.5 21.5h23"/>'],
   ];
@@ -192,7 +203,6 @@ function bottomNav(tab) {
       '<svg aria-hidden="true" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">' +
         paths + '</svg><span>' + label + '</span>',
       "",
-      action === "unavailable" ? 'disabled aria-disabled="true"' :
         tab === action ? 'aria-current="page"' : "",
     )).join("") + "</nav>";
 }
@@ -201,7 +211,7 @@ function noticeCount(key) {
   return Number.isInteger(count) && count>0 ? '<b class="noticeCount" aria-hidden="true">'+count+'</b>' : "";
 }
 function alertsButton() {
-  return button("info9", '<svg aria-hidden="true" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M11 1.5v1.3M4.8 9a6.2 6.2 0 0 1 12.4 0c0 3.8.7 5.1 2 6.6.45.55.09 1.4-.65 1.4H3.45c-.74 0-1.1-.85-.65-1.4 1.3-1.5 2-2.8 2-6.6ZM8.9 19a2.23 2.23 0 0 0 4.2 0"/></svg>' + (["home","menu"].includes(page) ? noticeCount("alerts") : ""), "icon", 'aria-label="Alerts from sample preview' + (["home","menu"].includes(page) && Number.isInteger(profile?.notices?.alerts) ? ', ' + profile.notices.alerts : '') + '"');
+  return button("info9", '<svg aria-hidden="true" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M11 1.5v1.3M4.8 9a6.2 6.2 0 0 1 12.4 0c0 3.8.7 5.1 2 6.6.45.55.09 1.4-.65 1.4H3.45c-.74 0-1.1-.85-.65-1.4 1.3-1.5 2-2.8 2-6.6ZM8.9 19a2.23 2.23 0 0 0 4.2 0"/></svg>' + (["home","menu","explore","info37","info36"].includes(page) ? noticeCount("alerts") : ""), "icon", 'aria-label="Alerts from sample preview' + (["home","menu","explore","info37","info36"].includes(page) && Number.isInteger(profile?.notices?.alerts) ? ', ' + profile.notices.alerts : '') + '"');
 }
 function helpBubble() {
   return '<svg viewBox="0 0 30 30"><path fill="none" stroke="white" stroke-width="4" stroke-linecap="round" d="M8 10h13M8 18h10M8 18v3l3-3"/></svg>';
@@ -296,7 +306,7 @@ function checkingActivity(entries, id) {
   );
   const options = ["All", "Money in", "Money out"];
   return (
-    '<div class="actions"><strong>Recent activity</strong>' +
+    '<div class="actions"><strong>Transactions</strong>' +
     iconBtn("info10", "info", "App guide") +
     '<div class="space"></div>' +
     button("search", i("search") + " Search") +
@@ -327,11 +337,21 @@ function shortcuts() {
 }
 function receipt(t) {
   const [name, amount, , id, day, status, source] = t;
-  return `<div class="receipt detail ${amount > 0 ? "credit" : "debit"}"><div class="who">${name}</div><div class="total">${price(amount)}</div>
+  const [kind,merchant]=name.split(" · ");
+  const method=merchant ? "Card" : "";
+  return `<div class="receipt detail ${amount > 0 ? "credit" : "debit"}">
+    <div class="who">${merchant||kind}</div>
+    <div class="total">${price(amount)}</div>
     <div class="meta">${day} · ${status}<br>${accounts[id]}</div>
-    <h2>Transaction details</h2><div class="facts"><div><b>Transaction description</b>${name}</div>
-    ${source.raw[3] ? "<div><b>Check number</b>" + escapeText(source.raw[3]) + "</div>" : ""}
-    <div><b>Source</b>${source.acct === 1 ? "Checking.csv" : "Checking-2.csv"} · Row ${source.row}</div></div></div>`;
+    <section class="merchant"><h2>Merchant info</h2><div class="line">${merchant || "Unavailable in this export"}</div></section>
+    <h2>Additional details</h2><div class="facts">
+    ${method?'<div><b>Method</b>'+method+'</div>':''}
+    <div><b>Category</b>${amount>0?"Money in":"Money out"}</div>
+    <div><b>Transaction description</b>${name}</div></div>
+    <details class="help"><summary>${i("info")}More details ${i("chevron-down")}</summary>
+    <p>${source.acct === 1 ? "Checking.csv" : "Checking-2.csv"} · Row ${source.row}</p>
+    ${source.raw[3] ? "<p>Check number "+escapeText(source.raw[3])+"</p>" : ""}</details>
+    <details class="explain"><summary>What is this charge?</summary><p>Review the posted date and description above. Some descriptions are shortened in the public export.</p></details></div>`;
 }
 function summary(id) {
   const items = entriesFor(id);
@@ -343,7 +363,7 @@ function accountView(id) {
   const items = entriesFor(id);
   return [
     accounts[id],
-    `<div class="balance"><h2>${amountFor([id])}</h2><small>Available balance · Snapshot</small></div>
+    `<div class="balance"><h2>${amountFor([id])}</h2><small>Available balance · ${balanceCents(id)==null?"Unavailable":"Snapshot"}</small></div>
     <div class="segments">${["Overview", "Details", "All activity"]
       .map((name, k) =>
         button("panel" + k, name, "", 'aria-pressed="' + (panel === k) + '"'),
@@ -450,12 +470,19 @@ function screen() {
         ),
     ];
 
-  if (page==="explore") return ["Explore",products()+historyLinks()+shortcuts()];
+  if (page==="explore") return ["Explore",exploreView()];
+  if (/^explore\d+$/.test(page)) return exploreInfo(page);
   if (page==="menu") return ["Menu",menuBody()];
+  if(page==="payments") return ["Pay & Transfer",paymentView()];
   if (page==="info13") return ["Deposit",depositView()];
-  if (page==="info32") return ["Account Services",historyLinks()+shortcuts()];
+  if(page==="info30") return ["Security Center",securityView()];
+  if(page==="info35") return ["Estimated Net Worth",worthView()];
+  if (/^info3[123]$/.test(page)) return [menuEntries[Number(page.slice(4))-30][0],servicesView(page)];
+  if (page==="info37") return ["Help & Support",supportView()];
+  if (/^support[0-3]$/.test(page)) return supportInfo(page);
   if (/^info3[0-9]$/.test(page)) return menuInfo(page);
   if (page==="settings") return ["Profile & Settings",settings()];
+  if (page==="infoCredit" && !profile?.credit) return ["Credit Close-Up","<p>Checking exports contain no credit score. This public view keeps the score hidden.</p>"];
   if (page === "infoCredit" && profile?.credit) {
     const credit=profile.credit;
     return ["Credit Close-Up", '<section class="card article"><h2>' +
@@ -464,14 +491,12 @@ function screen() {
       "As of " + escapeText(credit.asOf) + "</p><p>Saved snapshot. No live credit report is connected.</p></section>"];
   }
   if (page.startsWith("info")){
-    if (tx.length && ["info10","info11","info17"].includes(page))
-      return ["CSV history","<p>Open either checking account or choose Menu for both exports. Exit clears the open history. Use your original link to reopen it.</p>"];
     const info={
       info9:["Alerts","Badge counts come from the saved snapshot. Live notifications are unavailable."],
-      info10:["App guide","Open an account group to view example balances. All amounts are fictional."],
-      info11:["Privacy","This preview uses sample data and does not sign you in."],
+      info10:["CSV history","Open Cash Accounts and select a checking account. For the full list, choose See all transactions. The exports contain no account balances. A dash marks missing data."],
+      info11:["Privacy","The checking activity on this site is public. Hide amounts changes the display only."],
       info16:["Explore accounts","The dashboard groups cash accounts, investments and credit. Open a group to see the account snapshot."],
-      info17:["Account history","Private transactions are excluded from this preview."],
+      info17:["Account history","Open history to browse both checking exports. Amounts and dates come from the files. Some descriptions are shortened to omit personal and payment identifiers."],
 
       info0:["Checking","Expand Cash Accounts to view checking balances."],
       info1:["Savings & CDs","No savings history has been imported."],
@@ -519,14 +544,22 @@ function render(mode = "forward", scroll = 0, view) {
     root = page === "home",
     inHistory = page !== "start" && !stack.some((x) => x.page === "start");
   if (start) app.innerHTML = welcome();
+  else if (page==="info34") {
+    app.innerHTML='<main class="brokerPage">'+brokerView()+'</main>';
+  }
+  else if (page==="info36"){
+    app.innerHTML='<main class="marketPage">'+marketView()+'</main>';
+    initMarket(app.querySelector("main"));
+  }
   else {
     if (page.startsWith("acct") && view) ledgerFilter = view.ledgerFilter ?? 0;
     const [title, content] = screen();
     const checking = page.startsWith("acct") && entriesFor(+page.slice(4)).length>0,
       record = page.startsWith("tx");
-    const tag = tx.length ? '<span class="tag">CSV history</span>' : sampleTag;
-    const fromChecking = record && stack.at(-1)?.page.startsWith("acct");
-    const menu = page==="menu";
+    const tag = '<span class="tag">CSV history</span>';
+    const fromChecking = record && /^(acct|more|activity|search)/.test(stack.at(-1)?.page);
+    const menu = page==="menu", support = /^info3[012357]$/.test(page) || page==="info13" || page==="payments";
+    const quick = menu || support || page==="explore";
     const bar =
       '<div class="bar">' +
       (stack.length
@@ -540,16 +573,18 @@ function render(mode = "forward", scroll = 0, view) {
           ) +
           '<div class="space"></div>' +
           tag
-         : (menu ? button("search",i("search")+' Need help?<span>'+helpBubble()+noticeCount("help")+'</span>',"quickHelp") : tag) + '<div class="space"></div>') +
+         : (quick ? button("search",i("search")+' Need help?<span>'+helpBubble()+noticeCount("help")+'</span>',"quickHelp") : tag) + '<div class="space"></div>') +
       (inHistory
-        ? alertsButton() + button("exit", menu ? "Sign off" : "Exit", "exit")
+        ? alertsButton() + button("exit", quick ? "Sign off" : "Exit", "exit")
         : "") +
       "</div>";
     app.innerHTML =
       '<main class="' +
       (root
         ? "dashboard"
-        : menu ? "menuPage"
+        : page==="explore" ? "explorePage"
+        : page==="payments" ? "supportPage paymentPage" : page==="info13" ? "supportPage depositPage"
+        : page==="info30" ? "supportPage securityPage" : page==="info35" ? "supportPage worthPage" : support ? "supportPage" : menu ? "menuPage"
         : page.startsWith("more") ? "sub allChecking"
         : checking
           ? "sub account checking"
@@ -562,7 +597,7 @@ function render(mode = "forward", scroll = 0, view) {
                 : "sub") +
       '">' +
       bar +
-      (menu ? '<h1 class="menuHeading">Menu</h1>'+content : "<header><h1>" +
+      (menu || support ? (menu ? '<h1 class="menuHeading">Menu</h1>' : "")+content : "<header><h1>" +
       title +
       "</h1>" +
       (root
@@ -654,9 +689,9 @@ function slideOut(outgoing, scroll, offset, interactive) {
   const timing = interactive
     ? { duration: 175, easing: "ease-out" }
     : { duration: 433, easing: "cubic-bezier(.271,1,.298,.962)" };
-  if (!interactive)
+  if (!interactive || offset < app.clientWidth)
     incoming.animate(
-      [{ transform: "translateX(-25%)" }, { transform: "none" }],
+      [{ transform: "translateX(" + (interactive ? (offset/app.clientWidth-1)*25 : -25) + "%)" }, { transform: "none" }],
       timing,
     );
   const finish = () => layer.remove();
@@ -671,7 +706,18 @@ function slideOut(outgoing, scroll, offset, interactive) {
     .finished.then(finish, finish);
 }
 function go(a, fromTab = false, interactive = false) {
-  if (a==="pickHistory") return pickHistory();
+  menuMotion.stop();
+  app.querySelector(".swipeUnder")?.remove();
+  const originPage=page, originMain=app.querySelector(":scope > main");
+  if(page==="info34" && (a==="home" || a==="back")) {
+    const previousScroll=originMain.scrollTop;
+    stack=[]; tab=page="home"; query=""; panel=filter=0;
+    delete savedTabs.home;
+    render("update");
+    brokerExit(app.querySelector("main"), originMain, previousScroll);
+    return;
+  }
+  if(a==="info39") return openLegal();
   if(page==="start" && a==="home")return openHistory();
   if(a==="exit"){historyKey=null;tx=[];profile=null;accounts=[];}
   const scroll = app.querySelector("main").scrollTop;
@@ -711,6 +757,7 @@ function go(a, fromTab = false, interactive = false) {
     query = prev.query;
     render("backward", prev.scroll, prev.view);
     if (slide) slideOut(outgoing, scroll, 0, false);
+    else if (!interactive) menuMotion.run(app,originMain,scroll,originPage,page,true,reduced);
     return;
   }
   if (
@@ -743,6 +790,9 @@ function go(a, fromTab = false, interactive = false) {
     group.style.overflow = "clip";
     group.style.overflowClipMargin = "4px";
     const duration = opening ? 520 : 340;
+    for(const row of group.querySelectorAll(".accountCluster,.closeGroup,.brokerList")) {
+      row.animate([{opacity:opening?0:1},{opacity:opening?1:0}],{duration:opening?380:240,fill:"forwards",easing:"ease-out"});
+    }
     const anim = group.animate(
       [{height: before+"px"}, {height: after+"px"}],
       {duration, easing: "cubic-bezier(.2,.73,.26,1)", fill:"both"}
@@ -767,7 +817,12 @@ function go(a, fromTab = false, interactive = false) {
     a.startsWith("group") ||
     a.startsWith("filter")
   ) {
-    if (a === "hide") hide = !hide;
+    if (a === "hide") {
+      hide = !hide;
+      // Never reveal an older unmasked page during an interactive return.
+      for (const frames of [stack, ...Object.values(savedTabs).map(t=>t.stack)])
+        for (const frame of frames) frame.parent = null;
+    }
     else if (a === "motion") reduced = !reduced;
     else if (a.startsWith("filter")) filter = +a.slice(6);
     else {
@@ -788,7 +843,7 @@ function go(a, fromTab = false, interactive = false) {
         query,
         view: saveView(),
       };
-    const old = tab !== a && savedTabs[a];
+    const old = tab !== a && a!=="menu" && savedTabs[a];
     tab = a;
     if (old && fromTab) {
       ({ page, stack, filter, panel, query } = old);
@@ -798,15 +853,33 @@ function go(a, fromTab = false, interactive = false) {
     stack = [];
     page = a;
     query = "";
-    return render("fade");
+    render("fade");
+    if (a==="menu" && originPage!=="menu")
+      menuMotion.run(app,originMain,scroll,originPage,page,true,reduced);
+    return;
   }
   if (page === a) return;
-  stack.push({ page, scroll, query, panel, view: saveView() });
+  // Keep the detached parent only for a finger-tracked return to the row that opened this page.
+  const parent = /^(tx|acct|more)/.test(a) ? originMain : null;
+  stack.push({ page, scroll, query, panel, view: saveView(), parent });
   if (a.startsWith("acct")) ledgerFilter = 0;
   panel = 0;
   page = a;
   query = "";
   render();
+  if(/^acct/.test(page) && originPage==="home" && !reduced && !matchMedia("(prefers-reduced-motion:reduce)").matches) {
+    const under=document.createElement("div");
+    under.className="swipeUnder";
+    under.inert=true;under.setAttribute("aria-hidden","true");
+    under.style.cssText="position:absolute;inset:0;pointer-events:none;overflow:hidden;background:black";
+    under.append(originMain);
+    app.prepend(under);
+    originMain.scrollTop=scroll;
+    originMain.animate([{transform:"translateX(0)",opacity:1},{transform:"translateX(-25%)",opacity:.78}],
+      {duration:340,easing:"cubic-bezier(.14,.72,.24,1)"}).finished.then(()=>under.remove(),()=>under.remove());
+  }
+  if(page==="info34") brokerEnter(app.querySelector("main"),originMain,scroll);
+  else menuMotion.run(app,originMain,scroll,originPage,page,false,reduced);
 }
 app.onclick = (e) => {
   const b = e.target.closest("button[data-go]");
@@ -817,7 +890,15 @@ function release(commit = false) {
   if (!drag) return;
   const el = drag.el;
   const previousY = el.scrollTop;
+  const under=drag.under;
   drag = null;
+  if(under) {
+    if(commit) under.remove();
+    else {
+      const hideLayer=under.animate([{transform:under.style.transform},{transform:"translateX(-25%)"}],{duration:180,easing:"ease-out"});
+      hideLayer.finished.then(()=>under.remove(),()=>under.remove());
+    }
+  }
   if (commit) {
     if (reduced || matchMedia("(prefers-reduced-motion:reduce)").matches) {
       go("back");
@@ -861,9 +942,11 @@ function release(commit = false) {
 app.addEventListener(
   "touchstart",
   (e) => {
+    menuMotion.stop();
     release();
+    app.querySelector(".swipeUnder")?.remove();
     if (
-      !stack.length ||
+      !stack.length || page==="info34" || document.querySelector("dialog[open]") ||
       e.touches.length !== 1 ||
       e.target.closest("input,textarea,nav")
     )
@@ -894,6 +977,21 @@ app.addEventListener(
     }
     if (e.cancelable) e.preventDefault();
     if (!reduced && !matchMedia("(prefers-reduced-motion:reduce)").matches) {
+      const prev=stack.at(-1);
+      if(!drag.under && prev?.parent && !prev.parent.isConnected) {
+        const under=document.createElement("div");
+        under.className="swipeUnder";
+        under.inert=true;
+        under.setAttribute("aria-hidden","true");
+        under.style.cssText="position:absolute;inset:0;overflow:hidden;pointer-events:none";
+        prev.parent.classList.remove("forward","backward","fade");
+        prev.parent.querySelector(".revealRows")?.remove();
+        under.append(prev.parent);
+        drag.el.before(under);
+        prev.parent.scrollTop=prev.scroll;
+        drag.under=under;
+      }
+      if(drag.under)drag.under.style.transform="translateX("+Math.min(0,Math.max(-25,(dx/app.clientWidth-1)*25))+"%)";
       drag.el.style.transition = "none";
       drag.el.style.transform = "translateX(" + Math.max(0, dx) + "px)";
       drag.el.style.boxShadow = "-6px 0 26px #30252627";
@@ -919,7 +1017,7 @@ app.addEventListener(
   { passive: false },
 );
 document.onkeydown = (e) => {
-  if (e.key === "Escape" && stack.length) go("back");
+  if (e.key === "Escape" && !document.querySelector("dialog[open]") && stack.length) go("back");
 };
 function updateGreeting() {
   const title = app.querySelector(".dashboard header h1, .welcome h1");
@@ -959,5 +1057,5 @@ function intro() {
 intro();
 if ("serviceWorker" in navigator && location.protocol !== "file:")
   navigator.serviceWorker
-    .register("./sw.js")
+    .register("./sw.js", {updateViaCache:"none"})
     .catch(() => console.warn("Offline cache unavailable"));
