@@ -183,9 +183,9 @@ function welcome() {
       <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
     </div>
     <h1 id="welcomeGreeting">${title}</h1>
-    <section class="localPanel" aria-label="">
-      <div class="previewNotice" role="status"></div>
-      <div class="localField userPreview" inert>      <div class="localField userPreview" inert>
+       <section class="localPanel" aria-label=" ">
+      <div class="previewNotice" role="status">Welcome Back</div>
+      <div class="localField userPreview" inert>
         <div><small>Username</small>${greeting().split(", ")[1].slice(0,3).toLowerCase()}*****</div>
         <svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round">
           <path d="M2 7V5q0-3 3-3h3m8 0h3q3 0 3 3v2M2 17v2q0 3 3 3h3m8 0h3q3 0 3-3v-2M7 9v2m10-2v2M12 9v4l-1 1m-3 2q4 3 8 0"/>
