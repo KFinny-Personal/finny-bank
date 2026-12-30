@@ -1,4 +1,16 @@
-# Pages r36 · Bundled typography and Menu
+# Pages r37 · Welcome, accounts and brokerage
+
+Built from 514a978. Retains the supplied four Sans weights, Finny branding, preview notice, inactive sign-in fields, Menu editor and existing data. The welcome panel and shortcuts move down to the reference positions on screens with a 34 px bottom inset. Matched sky colors, compact header pattern, account card depth and separators, tab icons, brokerage selectors and list typography. The visual controls retain their sizes with expanded touch targets. The Home indicator area remains clear of text. The offline cache and modified asset URLs advance together.
+
+## Acceptance and evidence
+
+Mobile WebKit and Chromium at 430 × 932 with simulated 59/34 px insets produced 1290 × 2796 screenshots. Largest absolute edge differences in selected corresponding text and icon regions were 1.0 CSS px for the welcome preview (13), 1.7 for the dashboard (26), 0.7 for expanded accounts (8) and 1.0 for the brokerage overview (9). The shared navigation is separate. All five icon outlines measured within 1 px at their outer edges. The two-line caption ends 4–5 px above the reference to keep the text clear of the lower inset. Masked fields, device chrome, different names, wording, values, artwork and full photographic fidelity are excluded from those results. The brokerage reference was a recorded frame. Private reference material stays outside the site and repository.
+
+Run tests/visual37.py with the site URL for the four main layouts. Run tests/upgrade37.py from the repository root to replace the r36 cache locally and verify saved edits offline. Previous upgrade scripts apply to historical releases. With the loopback URL run fonts36.py, portfolio34.py, scenario.py, direct_history.py, public_preview.py, gestures31.py, motion35.py and wordmark.py under tests. All passed locally. Independent touch checks passed in both engines including navigation at shorter heights, edge taps, checking detail and holdings. Closely matched text bounds do not establish identical rendering or timing on physical iPhones.
+
+Verify public main, Pages build, served bytes and the four hosted views after release. Keep saved edits if cache recovery is needed. No new paid infrastructure. Compute and hosting charges remain unmeasured.
+
+# Historical Pages r36 · Bundled typography and Menu
 
 Based on 68286ba. The supplied Sans light, regular, semibold and bold WOFF2 files are served unchanged under fonts/ with CSS weights 300, 400, 600 and 700. The owner of this project confirmed permission to distribute these four files on public GitHub and Pages. No other supplied artwork, font family, record or screenshot is added. The Finny wordmark remains an SVG. Earlier local appearance settings still restore the landscape. The UI no longer depends on browser-stored font data. Lato is absent from preloads, active styles and the r36 offline manifest. The old asset URLs remain for compatibility.
 

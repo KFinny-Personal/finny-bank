@@ -1,5 +1,5 @@
 .positionsPage {
-  --position-rule: #d8d5d2;
+  --position-rule: #dcd9da;
   --position-link: #553e8e;
   background: #fff;
   color: #211f1f;
@@ -19,7 +19,7 @@
   margin-inline: 16px;
   font-size: 1.6875rem;
   font-weight: 300;
-  letter-spacing: .02em;
+  letter-spacing: .017em;
 }
 .positionsList h1 + div { margin: 8px 16px 0; line-height: 1.25rem; }
 .positionsTools {
@@ -48,7 +48,7 @@
 .positionsTools input::placeholder {
   color: #706867;
   opacity: 1;
-  letter-spacing: .005em;
+  letter-spacing: normal;
   font-size: clamp(13px, calc(8vw - 12.6px), 17px);
 }
 .positionsTools input:placeholder-shown::-webkit-search-cancel-button { display: none; }
@@ -113,7 +113,7 @@
   color: #000;
 }
 .positionIdentity { color: #6c6565; line-height: 1rem; }
-.positionIdentity > span { display: block; text-transform: uppercase; color: #000; letter-spacing: -.01em; }
+.positionIdentity > span { display: block; text-transform: uppercase; color: #000; letter-spacing: normal; }
 .positionFigures { display: block; color: #6c6565; }
 .positionFigures > span, .positionAmount { display: block; text-align: right; }
 .positionAmount { color: #141414; font-size: 1.5625rem; font-weight: 300; line-height: 1.875rem; }
@@ -180,20 +180,20 @@
 .positionCash>span:first-child {padding-top:6px}
 .positionStock {padding:0;text-align:left;color:#382f2d;font-variant-numeric:normal}
 .positionStock h1 {text-align:center;font-size:.9375rem;font-weight:700;line-height:39px;padding-right:10px;letter-spacing:.025em}
-.positionStock .positionQuote {padding:0 11px;justify-content:space-between;color:#87591e;font-weight:700;letter-spacing:0}
+.positionStock .positionQuote {padding:0 11px;justify-content:space-between;position:relative;top:-1px;color:#87591e;font-weight:700;letter-spacing:0}
 .positionStock .positionQuote span+span {color:#382f2d}
 .positionStock .positionValueLabel {margin:37px 20px 0;font-size:.9375rem;font-weight:600;text-decoration:underline}
 .positionStock .positionValue {margin:13px 20px 0;font-weight:300;font-size:1.875rem}
 .positionStock .positionStats {border:0;margin:33px 14px 0}
 .positionStock .positionStats div {border:none;padding:3px 6px 0}
 .positionStock .positionStats div:last-child {grid-column:1/-1}
-.positionStock .positionStats dt {text-transform:uppercase;font-size:.875rem;color:#413938;letter-spacing:0}
+.positionStock .positionStats dt {text-transform:uppercase;font-size:.875rem;color:#303030;letter-spacing:0}
 .positionStock .positionStats dd {font-size:clamp(.9375rem,4.65vw,1.125rem)}
 .positionAsOf {font-size:.75rem;margin:10px 16px 13px}
-.positionTrade {width:calc(100% - 8px);margin:0 4px 8px;border-radius:25px;height:45px;background:#821d0d;color:white;font-size:1rem;font-weight:700;cursor:default}
-.positionStock h2 {background:#f2eeeb;padding:18px 16px 8px;letter-spacing:.012em;font-size:1.125rem;margin:0;border-bottom:1px solid #d7c5b4}
+.positionTrade {width:calc(100% - 8px);margin:0 4px 8px;border-radius:25px;height:45px;background:#7c170c;color:white;font-size:1rem;font-weight:600;cursor:default}
+.positionStock h2 {background:#f2eeeb;padding:19px 16px 7px;letter-spacing:0;font-size:1.125rem;margin:0;border-bottom:1px solid #d7c5b4}
 .positionStock .positionFacts div {display:flex;align-items:center;min-height:46px;padding:6px 12px}
-.positionStock .positionFacts dt {color:#212127;font-weight:700}
+.positionStock .positionFacts dt {color:#1d1e23;font-weight:600}
 .positionStock .positionFacts dd {font-size:.875rem}
 @media(max-height:500px) { .positionsHead{position:static} .positionsPage:has(.positionsList){scroll-padding-top:calc(var(--top) + 48px)} }
 

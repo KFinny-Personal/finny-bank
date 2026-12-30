@@ -1,8 +1,4 @@
 .launchMark img {width:min(184px,55vw);display:block;filter:brightness(0) invert(1)}
-#app .splash,#app main.localWelcome{
- background:linear-gradient(160deg,#452e50 0%,#693f5aef 24%,#8b5064ea 43%,#cb676bb0 60%,#ea7a5530 79%,#4c233852 100%),var(--scene,url(landscape.svg)) center/cover no-repeat,#9e656d;
- background-blend-mode:normal,multiply,normal
-}
 #app .splash {animation:reveal 2.28s linear both}
 .launchMark {position:absolute;top:25.64%;left:50%;width:min(33.333%,144px);aspect-ratio:1;transform:translateX(-50%);background:#cc1b2b;display:grid;place-items:center;animation:mark 220ms ease-out 750ms both}
 .launchMark img {width:85%}
@@ -27,9 +23,20 @@
 .launchMark {align-content:center;gap:5%}
 .launchMark>div {height:100%;width:83%;aspect-ratio:78/16;background:url(finny-preview-wordmark.svg?r=34) left center/190% 100% no-repeat;filter:brightness(0) invert(1)}
 .launchMark>div+div {width:72%;aspect-ratio:67/16;background-position:right center;background-size:221% 100%}
-#app .splash,#app main.localWelcome{
- background:linear-gradient(#462f50 0 var(--top),transparent calc(var(--top) + 115px)),radial-gradient(ellipse 24% 12% at 50% 88%,#ffca6275,transparent),linear-gradient(168deg,#462f50 0%,#673f5ae8 23%,#98566dda 43%,#d76868b0 58%,#ff805d38 69%,#4c233830 77%),var(--scene,url(landscape.svg)) center/cover no-repeat,linear-gradient(#aa6772 52%,#e88065 64%,#945260 82%,#ffb256 89%,#a26368);
- background-blend-mode:screen,normal,multiply,normal
+/* Sky colors stay continuous under the status bar. Tint the snowy scene
+   separately so the illustration cannot bleach out the dark header. */
+#app .splash,#app main.localWelcome {
+  background:
+    linear-gradient(#462f50 0, transparent 11%),
+    radial-gradient(ellipse 55% 32% at 93% 4%, #a554628f, transparent),
+    radial-gradient(ellipse 35% 5% at 0 33%, #cb655d91, transparent),
+    radial-gradient(ellipse 26% 6% at 48% 40%, #d46f6799, transparent),
+    radial-gradient(ellipse 40% 10% at 83% 36%, #b865701f, transparent),
+    linear-gradient(180deg,#462f50 0%,#563654 12%,#794760 25%,#864e63 35%,#8b5367 46%,#ab5c67 58%,#ce635bd9 65%,#81354830 73%),
+    radial-gradient(ellipse 24% 12% at 50% 88%,#ffa141b0,transparent),
+    var(--scene,url(landscape.svg)) center/cover no-repeat,
+    linear-gradient(#c96562 58%,#aa4c50 69%,#82444c 78%,#de7752 92%,#94566b);
+  background-blend-mode:normal,normal,normal,normal,normal,normal,normal,multiply,normal;
 }
 .menuHeading {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
 .menuPage .menuProfile svg {background:#9f9393;stroke-width:.9}
@@ -60,7 +67,7 @@ main.menuPage{background:linear-gradient(176deg,#f8f7f6,#ede7e2 190px)}
 #app .menuPage .menuLegal {gap:7px}
 #app .menuPage .menuItem svg {flex:none}
 .menuPage .menuFeedback {margin-bottom:40px}
-#app .localWelcome #welcomeGreeting {transform:translateY(7px);font-size:27px}
+#app .localWelcome #welcomeGreeting {transform:translateY(8px);font-size:27px}
 #app .localWelcome .localShortcuts {transform:translateY(1px)}
 
 #app .supportPage .bar{background:#d4d4d4;padding-left:12px;gap:2px}
@@ -76,7 +83,7 @@ main.menuPage{background:linear-gradient(176deg,#f8f7f6,#ede7e2 190px)}
 
 /* The scene fills the entire window. Only the controls are inset. */
 :root:has(.localWelcome),body:has(.localWelcome),#app:has(.localWelcome) {background-color:#462f50}
-#app main.localWelcome {padding-top:calc(var(--top) + 5px);padding-bottom:max(8px,var(--safe));scroll-padding-top:var(--top)}
+#app main.localWelcome {padding-top:calc(var(--top) + 5px);padding-bottom:8px;scroll-padding-top:var(--top)}
 #app main.localWelcome .localMark img {filter:brightness(0) invert(1)}
 @media (display-mode: standalone) {
   /* The welcome sky and Accounts pattern extend unaltered to the top.
@@ -90,4 +97,40 @@ main.menuPage{background:linear-gradient(176deg,#f8f7f6,#ede7e2 190px)}
     pointer-events:none;
     z-index:100;
   }
+}
+
+/* Inset the actions and text, while card backgrounds continue below them. */
+#app main.localWelcome .localMark svg {width:24px;height:24px;margin-right:0;transform:translateY(3px)}
+#app main.localWelcome .localMark {min-height:25px}
+#app .localWelcome .localPanel {
+  margin-block-start:auto;
+  background:linear-gradient(156deg,#2a171f 0%,#351116 48%,#28191d 78%,#29191d);
+  box-shadow:inset 0 0 0 1px #18080ba6,inset 0 2px 6px #fff2,0 0 0 .5px #280913;
+}
+#app .localWelcome .localPanel .localField {border-radius:18px}
+#app .localWelcome .userPreview svg {transform:translate(-.5px,1.67px);stroke-width:1.25}
+#app .localWelcome .localPanel .primary {background:#e7e2df}
+#app .localWelcome .passwordPreview u {transform:translate(-2.25px,2px)}
+#app .localWelcome .savePreview {line-height:32px}
+#app .localWelcome .localPanel .localLinks {letter-spacing:.115px;transform:translateY(-4.25px)}
+#app .localWelcome .localLinks div::before {margin-right:5.5px}
+#app .localWelcome {-webkit-font-smoothing:antialiased}
+#app .localWelcome .localShortcut {
+  background:linear-gradient(151deg,#291a1b 0%,#32160f 64%,#2f151a);
+  padding-inline:16px 10px;
+  padding-bottom:max(12px,var(--safe) - 7px);
+  border-radius:32px;
+  box-shadow:inset 0 0 0 1px #18080ba6,inset 0 2px 5px #ffffff18,0 0 0 .5px #280913;
+}
+#app .localWelcome .localShortcut b {background:#ffe18c; margin-left:-2px;transform:translateY(-.67px)}
+#app .localWelcome .localShortcut b svg {width:22px;height:22px;stroke-width:1.25}
+#app .localWelcome .localShortcut span {font-size:15px;font-weight:600;line-height:19px}
+#app .localWelcome .localShortcut small {font-size:15px;line-height:19px;font-weight:400;display:flex;align-items:center;gap:8px;margin-top:1px}
+#app .localWelcome .localShortcut small::after {content:"";width:8px;height:8px;transform:rotate(45deg);border:solid currentColor;border-width:1.5px 1.5px 0 0}
+@media (max-width:389px) {
+  #app .localWelcome .localShortcut {padding-inline:13px 8px}
+  #app .localWelcome .localShortcut span,#app .localWelcome .localShortcut small {font-size:14px}
+}
+@media (max-height:740px) {
+  #app main.localWelcome #welcomeGreeting {margin-top:24px;margin-bottom:52px}
 }

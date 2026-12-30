@@ -1,6 +1,6 @@
 #app :is(.investmentPage,.positionsPage) { color:#151414; background:white; -webkit-font-smoothing:antialiased; }
 #app .investmentPage {
-  background:linear-gradient(#f8f6f5,#f1edeb 165px,#f1edeb 320px,white 321px);
+  background:linear-gradient(#f8f5f4,#f2eeeb 165px,#f2eeeb 320px,white 321px);
   scroll-padding-block:calc(var(--top) + 48px) calc(var(--safe) + 97px);
   overflow-wrap:anywhere;
 }
@@ -20,12 +20,13 @@
   border:1px solid #e8e3df;font:400 15px var(--ui-font);justify-content:flex-start;gap:5px;
   padding:0 6px;white-space:nowrap;
 }
+.investBar .quickHelp>svg {width:19px;height:19px;margin-inline:-1px -2px;stroke-width:1}
 .investBar .quickHelp span {display:flex;align-items:center;height:24px}
 .investBar .noticeCount {position:absolute;top:-6px;right:-11px;width:19px;height:19px;color:white;background:#d71e2b;border:1px solid white;border-radius:50%;text-align:center;font:400 12px/17px var(--ui-font)}
 #app .investBar .scenarioBadge {flex:1 0 56px;text-align:center}
-.investBar .icon {position:relative;width:44px;flex:none;margin-right:18px}
+.investBar .icon {position:relative;width:44px;flex:none;margin-right:16px}
 .investBar .icon svg {stroke-width:1.12}
-.investBar .icon .noticeCount {right:1px;top:4.5px}
+.investBar .icon .noticeCount {right:.5px;top:4.5px}
 .investBar .ivExit {font-size:12px;flex:0 0 44px;justify-content:flex-end;color:#151414;white-space:nowrap}
 @media(max-width:405px){.investBar .icon{margin-right:4px}}
 @media(max-width:364px){
@@ -41,19 +42,19 @@
 .ivChange {line-height:1.25rem}
 .ivSheet {background:white;border-radius:24px 24px 0 0;box-shadow:0 -3px 15px #20171305;padding-bottom:calc(110px + var(--safe))}
 .ivLinks {display:grid;grid-template-columns:repeat(4,1fr);min-height:89px;padding:0 2px;border-bottom:1px solid #e8e2df}
-.ivLinks button {flex-direction:column;justify-content:flex-end;min-width:0;padding:12px 0 7px;border-bottom:3px solid transparent;font-size:.9375rem;line-height:1.25rem;color:#080808}
-.ivLinks [aria-current] {border-color:#871506;font-weight:600}
-.ivLinks small {font-size:.6875rem;background:#ffdc79;border-radius:12px;min-width:38px;color:#704312;margin-bottom:1px}
+.ivLinks button {flex-direction:column;justify-content:flex-end;min-width:0;padding:11px 0 6px;border-bottom:3px solid transparent;font-size:.9375rem;line-height:1.25rem;color:#000}
+.ivLinks [aria-current] {border-color:#7c170c;font-weight:600}
+.ivLinks small {font-size:.6875rem;background:#ffd874;border-radius:12px;min-width:38px;color:#754805;margin-bottom:3px}
 .ivLinks :disabled {opacity:1;cursor:default}
 .ivOverview {padding:0 16px;color:#151414}
-.ivCustomize {min-height:52px;color:#513b8c}
+.ivCustomize {min-height:52px;color:#4f3d8e}
 .ivCustomize summary {min-height:52px;display:flex;justify-content:flex-end;align-items:center;font-weight:600;font-size:1.0625rem}
 .ivCustomize label {display:flex;align-items:center;gap:8px;min-height:44px}
 .ivCustomize input {appearance:auto;width:20px;height:20px;accent-color:#523277}
-.ivOverview>section>h2 {display:flex;align-items:center;gap:6px;font-size:1.25rem;font-weight:300;line-height:1.75rem;letter-spacing:0}
+.ivOverview>section>h2 {display:flex;align-items:center;gap:7px;color:#000;font-size:1.25rem;font-weight:300;line-height:1.75rem;letter-spacing:0}
 .ivInfo {margin:-8px;padding:8px;color:#49403e}
-.ivInfo svg {width:15px;height:15px;stroke-width:1.2}
-.ivCard {margin:14px 0 32px;background:white;border-radius:10px;box-shadow:inset 0 0 0 1px #f2edeb,0 16px 18px #2518141a}
+.ivInfo svg {position:relative;top:-1px;width:15px;height:15px;stroke-width:1.2}
+.ivCard {margin:14px 0 32px;background:white;border-radius:10px;box-shadow:inset 0 0 0 1px #f2eeeb,0 16px 18px #0000001a}
 .ivChoices {display:flex;gap:7px;flex-wrap:wrap;padding:18px 16px 21px}
 .ivChoices button {min-height:30px;border-radius:22px;padding:3px 15px;font-size:.9375rem;font-weight:600;color:inherit;box-shadow:inset 0 0 0 1px #ada29f}
 .ivChoices button[aria-pressed=true] {background:#151414;color:white;box-shadow:none}
@@ -61,7 +62,7 @@
 .ivTerms{padding-bottom:0}
 .ivTerm,.ivLine {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 16px}
 .ivTerm {min-height:60px;border-top:1px solid #e7e6ea;font-size:1.0625rem;line-height:1.3125rem}
-.ivTerm:first-child{border-top:none}
+.ivTerm:first-child{border-top:none;padding-top:3px}
 .ivTerm small {display:block;font-size:.75rem;line-height:1rem;color:#706867}
 .ivPlot {padding:38px 52px 0 28px;height:214px}
 .ivPlot svg {width:calc(100% + 8px);height:142px;margin-left:-2px;display:block;overflow:visible}
@@ -80,8 +81,10 @@
 .ivCard p {padding:12px 16px}
 .ivRange button {box-shadow:inset 0 0 0 1px black;min-height:33px;padding-inline:12px}
 .ivFormat {padding:0;gap:0;border-bottom:1px solid #8a8380}
-.ivFormat button,.ivFormat button[aria-pressed=true] {height:48px;flex:1;color:#151414;background:none;border-radius:0;box-shadow:none;border-bottom:3px solid transparent;font-weight:400}
-.ivFormat button[aria-pressed=true] {border-color:#871506;font-weight:600}
+.ivFormat button,.ivFormat button[aria-pressed=true] {height:48px;flex:1;color:black;padding-top:15px;background:none;border-radius:0;box-shadow:none;border-bottom:3px solid transparent;font-weight:400}
+.ivFormat button:first-child {padding-left:31px}
+.ivFormat button:last-child {padding-right:31px}
+.ivFormat button[aria-pressed=true] {border-color:#7c170c;font-weight:600}
 .ivIncomePanel {min-height:165px;display:grid;align-content:center}
 .ivIncomePanel p{text-align:center}
 .ivIncome>.ivCard {margin-bottom:16px}
@@ -95,15 +98,18 @@
   .ivRange{padding-inline:8px}
   .ivFunds{padding-inline:9px}
 }
-.investmentPage:not(.compact) .investBar {background:linear-gradient(#f8f6f5,#f1edeb 165px)}
+.investmentPage:not(.compact) .investBar {background:linear-gradient(#f8f5f4,#f2eeeb 165px)}
 .ivChange span {display:inline-block;width:80px}
-.ivHorizon button {padding-inline:17px}
-.ivHorizon {padding-bottom:20px}
+.ivHorizon button {padding-inline:15.5px}
+.ivHorizon {padding:18px 15.5px 20px}
 .ivTerm>div {padding-top:7px}
-.ivFunds {padding-bottom:9px}
+.ivFunds {padding-bottom:8px;padding-top:1px}
+.ivBalances .ivLine {padding-bottom:4px}
 .ivPlot {padding-right:57px}
-.ivRange button {padding-inline:16px}
-.ivRange {padding-bottom:20px}
-.ivRealized svg {width:22px;height:22px;stroke-width:1.25}
-@media(max-width:375px){.ivRange button{padding-inline:8px}}
+.ivRange button {padding-inline:7px;min-width:min(100%,97px);color:black}
+.ivRange button[aria-pressed=true] {background:black;color:white}
+.ivRange {padding:17px 15.5px 20px}
+.ivRealized svg {width:25px;height:25px;margin-right:-4px;stroke-width:1.2}
+@media(max-width:375px){.ivRange {padding-inline:8px}.ivRange button{min-width:0;padding-inline:8px}}
 .ivBalances summary {padding-top:7px}
+.ivIncome .ivCard details summary {padding-top:10px}

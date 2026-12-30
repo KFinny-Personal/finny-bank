@@ -2125,7 +2125,7 @@ nav .lucide-house path:last-child { fill: #ecebea; stroke: #ecebea; }
 }
 nav {
   background: #ffffffef;
-  box-shadow: 0 3px 14px #30252618, inset 0 0 0 1px #ffffffc9;
+  box-shadow: 0 2px 9px #30252609, inset 0 0 0 1px #ffffffc9;
 }
 nav button {
   min-height: 45px;
@@ -2354,11 +2354,11 @@ nav button svg { width: 24px; height: 24px; stroke-width: 1.7; }
 .dashboard .summary span:first-child small { padding-top:0; }
 .dashboard .scope .icon { min-width:44px; margin:0 -6px 0 -14px; }
 .dashboard .group:has(.summary[aria-expanded=false]) {
-  box-shadow:0 4px 11px #30252610,0 16px 0 -9px #fafafa,0 18px 7px -9px #30252615,0 7px 24px #30252613;
+  box-shadow:0 3px 8px #2222221d,0 16px 0 -9px #fafafa,0 19px 8px -9px #22222216,0 5px 17px #2221;
 }
 .dashboard .stack:has(.summary[aria-expanded=false]) {
-  box-shadow:0 4px 11px #30252610,0 16px 0 -9px #fafafa,0 18px 7px -9px #30252612,
-    0 33px 0 -20px #f8f8f8,0 36px 9px -20px #30252617,0 7px 24px #30252613;
+  box-shadow:0 3px 8px #2222221d,0 16px 0 -9px #fafafa,0 19px 8px -9px #22222216,
+    0 34px 0 -20px #f8f8f8,0 37px 8px -20px #22222217,0 5px 17px #2221;
 }
 .dashboard .summary span:first-child em { letter-spacing:.2px; }
 .dashboard .summary svg {width:23px; height:23px}
@@ -2378,8 +2378,10 @@ nav button svg { width: 24px; height: 24px; stroke-width: 1.7; }
   .dashboard .summary span:last-child small {font-size:10.5px;}
   .dashboard .summary span:first-child em {font-size:15px;}
 }
+/* The tray extends under the system inset. Keep icons and captions above it. */
+#app { --nav-gap:max(10px, calc(var(--safe) - 13px)); }
 nav.bottom-nav {
-  bottom: max(10px, calc(var(--safe) - 6px));
+  bottom: var(--nav-gap);
   left: clamp(7px, 50% - 195px, 20px);
   right: clamp(7px, 50% - 195px, 20px);
   display: grid;
@@ -2586,7 +2588,8 @@ nav.bottom-nav button:disabled span{font-size:10.5px}
 
 nav.bottom-nav { padding: 4px clamp(5px, 50% - 186.25px, 8.75px); }
 nav.bottom-nav button { min-height:54px; padding:1px 0 0; gap:0; line-height:1.1; }
-nav.bottom-nav button svg { width:26px; height:26px; flex:none; overflow:visible; }
+nav.bottom-nav button svg { width:26px; height:26px; flex:none; overflow:visible; stroke-width:1.75; }
+nav.bottom-nav button[data-go="payments"] svg { transform:scale(1.03,.94); }
 nav.bottom-nav button:disabled span { font-size:inherit; width:49px; }
 nav.bottom-nav button[aria-current] { box-shadow: 3.75px 0 #ecebea, -3.75px 0 #ecebea; }
 .dashboard .bar .exit { min-width:54px; }
@@ -2616,13 +2619,13 @@ nav.bottom-nav button[aria-current] { box-shadow: 3.75px 0 #ecebea, -3.75px 0 #e
 .dashboard .closeGroup svg {transform:rotate(180deg) scale(1.26,.72)}
 .dashboard .scope .icon svg {stroke-width:1.5}
 .dashboard .bar .icon {transform:translateX(1px)}
-.dashboard .sheet {background:linear-gradient(white 0 60px,#fafafa 360px,white 570px)}
+.dashboard .sheet {background:linear-gradient(90deg,white,transparent 22px,transparent calc(100% - 22px),white),
+  linear-gradient(white 0 60px,#f4f4f4 145px,#f5f5f5 355px,white 510px)}
 .dashboard:has(.isOpen) .sheet {background:white}
 .dashboard .bar .exit {padding-right:5px}
-.dashboard .accountCluster {box-shadow:0 8px 16px #3025261c}
-#app:has(nav.bottom-nav)::after {content:"";position:absolute;inset:auto 0 0;height:calc(72px + max(10px,var(--safe) - 6px));background:linear-gradient(120deg,#f3efed,#e5dcd6);border-top:1px solid #ddd5cf;z-index:3;pointer-events:none}
-nav.bottom-nav:after {content:"";position:absolute;inset:0;background:#fff;border:1px solid #d1c9c4;border-radius:inherit;z-index:-1;pointer-events:none}
-nav.bottom-nav button[aria-current] {color:#ba302d;background:#f2eded;box-shadow:3.75px 0 #f2eded,-3.75px 0 #f2eded}
+#app:has(nav.bottom-nav)::after {content:"";position:absolute;inset:auto 0 0;height:calc(71px + var(--nav-gap));background:linear-gradient(120deg,#f3efed,#e5dcd6);border-top:1px solid #ddd5cf;z-index:3;pointer-events:none}
+nav.bottom-nav:after {content:"";position:absolute;inset:0;background:#fff;border:.5px solid #b9b1aa;border-radius:inherit;z-index:-1;pointer-events:none}
+nav.bottom-nav button[aria-current] {color:#ca252a;background:#f2eded;box-shadow:3.75px 0 #f2eded,-3.75px 0 #f2eded}
 
 .dashboard .balanceRow:has(.broker) small {top:4.5px}
 .dashboard .balanceRow .broker {top:3px;color:#9a6b30}
@@ -2645,7 +2648,7 @@ nav.bottom-nav button[aria-current] {font-weight:600}
 .dashboard {background-size:224px 224px,224px 224px,100% 100%;background-position:36px 59px,36px 59px,0 0}
 
 .dashboard,nav.bottom-nav {-webkit-font-smoothing:antialiased}
-.dashboard .scope .icon svg {stroke-width:1}
+.dashboard .scope .icon svg {stroke-width:1.12}
 .dashboard .closeGroup svg {stroke-width:1.7}
 .dashboard .balanceRow+.balanceRow {border-top-color:#dedee1}
 .dashboard .clusterTitle {border-bottom-color:#dedee1}
@@ -2659,15 +2662,51 @@ nav.bottom-nav {z-index:5}
 .dashboard .accountCluster details summary {padding-left:2px}
 .dashboard .search span {background:linear-gradient(140deg,#4f367e,#851e62)}
 .dashboard .accountCluster details summary::before {position:relative;left:-3px}
-.dashboard .accountCluster .clusterTitle,.dashboard .accountCluster .balanceRow+.balanceRow {border-color:#e4e4e7}
+/* Account header diamonds, anchored to the safe area as the sheet moves. */
 .dashboard {
+  --facet: 113.33px;
+  --first: calc(50vw - 181.5px);
+  --origin: calc(var(--top) - 2px);
   background-image:
-    repeating-linear-gradient(45deg,#ffffff20 0 79px,transparent 79px 158px),
-    repeating-linear-gradient(135deg,#d5c9bf22 0 79px,transparent 79px 158px),
-    linear-gradient(110deg,#f4f1ee,#ded7d1);
-  background-position:0 0;
-  background-size:100% 100%;
+    conic-gradient(from 45deg,#f3efeb 25%,#f4f0ed 0),
+    conic-gradient(from 45deg,#ede9e3 25%,#f1ebe8 0 50%,#f3efeb 0 75%,#f1ebe8 0),
+    conic-gradient(from 45deg,#e7e1da 25%,#ebe5de 0 50%,#ede9e3 0 75%,#ebe5de 0),
+    conic-gradient(from 45deg,#e3dbd4 25%,#e5ddd7 0 50%,#e7e1da 0 75%,#e5ddd7 0),
+    conic-gradient(from 45deg,#dfd7d1 50%,#e3dbd4 0 75%,#dfd7d1 0),
+    linear-gradient(90deg,#f4f0ed,#dfd7d1);
+  background-size:var(--facet) var(--facet),var(--facet) var(--facet),var(--facet) var(--facet),
+    var(--facet) var(--facet),var(--facet) var(--facet),100% 100%;
+  background-repeat:repeat-y;
+  background-position:calc(var(--first) - var(--facet)) var(--origin),var(--first) var(--origin),
+    calc(var(--first) + var(--facet)) var(--origin),calc(var(--first) + 2 * var(--facet)) var(--origin),
+    calc(var(--first) + 3 * var(--facet)) var(--origin),0 0;
 }
+.dashboard .scope .icon {transform:translateX(-.5px);color:#444}
+.dashboard .summary svg {width:25px;height:25px;margin:-1px;position:relative;top:.5px}
+.dashboard .summary span:first-child :is(em,small),.dashboard .summary span:last-child small {color:#000}
+.dashboard header h1,.dashboard .bar .exit,.dashboard .products .illustrated,
+.dashboard .products .between strong,.dashboard .balanceRow,.dashboard .balanceRow small {color:#141414}
+.dashboard .search > svg {stroke-width:1.2;transform:translate(-.4px,-.5px) scale(.94)}
+.dashboard .products .between .link {color:#6048ad}
+.dashboard .products .between {width:calc(100% + 2px)}
+.dashboard .products .illustrated {line-height:16.5px;gap:6px}
+.dashboard .products .illustrated svg {filter:saturate(1.24)}
+.dashboard .products .illustrated:last-child svg {transform:translate(1px,1px)}
+@media(min-width:390px) {
+  .dashboard .products .grid {margin-inline:-3px}
+}
+.dashboard .accountCluster {box-shadow:0 8px 14px #20202018}
+.dashboard .accountCluster .clusterTitle,.dashboard .accountCluster .balanceRow+.balanceRow {
+  border-color:transparent;position:relative
+}
+.dashboard .accountCluster .clusterTitle::after,.dashboard .accountCluster .balanceRow+.balanceRow::before {
+  content:"";position:absolute;left:0;right:0;height:1px;background:#c6c6ca;transform:scaleY(.33333);pointer-events:none
+}
+.dashboard .accountCluster .clusterTitle::after {bottom:-1.8px}
+.dashboard .accountCluster .balanceRow+.balanceRow::before {top:-.1px}
+.dashboard .closeGroup {min-height:44px}
+.dashboard .closeGroup svg {position:relative;top:-1.33px}
+
 
 .localWelcome .localPanel {position:relative;grid-template-rows:53px 51px 29px 40px 56px;row-gap:16px;padding:16px 16px 7px}
 .localWelcome .localPanel .localField {padding:0 16px;justify-content:space-between;gap:0;line-height:20px;font-size:17px;font-weight:400;min-height:0}
@@ -2727,8 +2766,8 @@ nav.bottom-nav {z-index:5}
   text-align:center;
   pointer-events:none;
 }
-.dashboard .bar .icon .noticeCount {right:2.75px;top:4.5px}
-.dashboard .search span .noticeCount {right:-3.5px;top:-2.83px;background:#c53432}
+.dashboard .bar .icon .noticeCount {right:2.75px;top:4.5px;background:#d51d27}
+.dashboard .search span .noticeCount {right:-3.5px;top:-2.83px;background:#d71d28}
 /* The activity sheet and receipt keep their own scroll origins. */
 #app .record .sheet {padding-top:0}
 #app .record .receipt .who{min-height:38px;line-height:19px}
@@ -2758,4 +2797,20 @@ nav.bottom-nav {z-index:5}
   body:not(.still) nav.bottom-nav [aria-current=page]{animation:selectTab .32s ease-out}
   @keyframes selectTab{0%{scale:1.1 1}100%{scale:1}}
 }
-nav.bottom-nav button[data-go="payments"] span {width:min(49px,100%);line-height:1.1;text-align:center}
+nav.bottom-nav button[data-go="payments"] span {
+  width:min(49px,100%);line-height:.97;text-align:center;
+  transform:translateY(clamp(-2px, 23px - var(--safe), 0px));
+}
+
+/* Keep compact controls visually aligned while giving fingers a 44px target. */
+.localPanel .primary, button.quickHelp, .ivInfo, .ivChoices button {position:relative}
+.localPanel .primary::after, button.quickHelp::after, .ivInfo::after,
+.investBar .icon::after, .ivChoices button::after {
+  content:"";
+  position:absolute;
+  top:50%;
+  left:50%;
+  width:max(100%,44px);
+  height:max(100%,44px);
+  transform:translate(-50%,-50%);
+}

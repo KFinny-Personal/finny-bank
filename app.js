@@ -173,9 +173,11 @@ function welcomeGreeting() {
 }
 function welcome() {
   const title = welcomeGreeting().replaceAll("&", "&amp;").replaceAll("<", "&lt;");
+  const compass = '<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none"><circle cx="12" cy="12" r="9.5"/><path d="M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21"/><path fill="currentColor" stroke="none" d="M12 6.6l3 9.7-3-3.2-3 3.2Z"/></svg>';
+  const card = '<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-linecap="round" fill="none"><rect x="1" y="5" width="22" height="14" rx="2"/><path d="M4.5 10v1.5M4.5 14h6"/></svg>';
   const shortcut = (key, icon, heading, description) =>
-    button("info" + key, '<b>' + i(icon) + '</b><span>' + heading +
-      i("arrow-up-right") + '</span><small>' + description + '</small>', "localShortcut");
+    button("info" + key, '<b>' + icon + '</b><span>' + heading +
+      '</span><small>' + description + '</small>', "localShortcut");
   return `<main class="welcome localWelcome">
     <div class="localMark"><img src="finny-preview-wordmark.svg?r=34" width="200" height="22" alt="Finny Bank">
       <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
@@ -195,18 +197,18 @@ function welcome() {
       <div class="localLinks" inert><div>Sign on with a passkey</div><div>Forgot username or password?</div></div>
     </section>
     <div class="localShortcuts">
-      ${shortcut(16, "compass", "Explore accounts", "Find your fit")}
-      ${shortcut(17, "credit-card", "Account activity", "Learn more")}
+      ${shortcut(16, compass, "Explore accounts", "Find your fit")}
+      ${shortcut(17, card, "Account activity", "Learn more")}
     </div>
   </main>`;
 }
 function bottomNav(tab) {
   const items = [
     ["home", "Accounts", tab!=="home"?'<path d="M1 11 12 1l11 10M4 9v13h6v-8h4v8h6V9"/>':'<path fill="currentColor" stroke="none" d="M2 10.6 11 2a1.5 1.5 0 0 1 2 0l9 8.6a1.25 1.25 0 0 1-.9 2.2h-1v8.1a1.6 1.6 0 0 1-1.6 1.6H14v-7H10v7H5.5a1.6 1.6 0 0 1-1.6-1.6v-8.1h-1a1.25 1.25 0 0 1-.9-2.2Z"/>'],
-    ["info13", "Deposit", '<path d="M12 13V2m-5 5 5-5 5 5M7 10H1v12h22V10h-5M4 14h4m-4 4h15"/>'],
+    ["info13", "Deposit", '<path d="M12 10V2m-3 3 3-3 3 3M8 10H.8v11.4h22.4V10h-7M4 15h16m-6.5 3h6.5"/>'],
     ["payments", "Pay &amp; Transfer", '<path d="M5.1 5.5a10.5 10.5 0 1 1 0 13M.9 8.8h5M-.2 12h5.4M.9 15.2h5M17.1 8.7c-1.8-1.8-5.8-1.4-5.8.9 0 3.3 6 1.5 6 4.7 0 2.4-4.1 3-6.2 1m3.1-9.6v1.8m0 9.2v1.6"/>'],
-    ["explore", "Explore", '<circle cx="12" cy="12" r="9.8"/><path d="m16.8 7.2-3 6.6-6.6 3 3-6.6Z"/><path fill="currentColor" d="M10.2 10.2 16.8 7.2l-3 6.6Z"/>'],
-    ["menu", "Menu", '<path stroke-width="2" d="M.5 2.5h23M.5 12h23M.5 21.5h23"/>'],
+    ["explore", "Explore", '<circle cx="12" cy="12" r="9.8"/><path d="m16.8 7.2-3 6.6-6.6 3 3-6.6Z"/>'],
+    ["menu", "Menu", '<path stroke-width="2" d="M.5 4h23M.5 12h23M.5 20h23"/>'],
   ];
   return '<nav class="bottom-nav" aria-label="Main">' +
     items.map(([action, label, paths]) => button(
@@ -223,7 +225,7 @@ function noticeCount(key) {
 }
 function alertsButton() {
   const withBadge=["home","menu","explore","info37","info36","acct3","holdings"].includes(page)||/^position[0-9]+$/.test(page);
-  return button("info9", '<svg aria-hidden="true" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M11 1.5v1.3M4.8 9a6.2 6.2 0 0 1 12.4 0c0 3.8.7 5.1 2 6.6.45.55.09 1.4-.65 1.4H3.45c-.74 0-1.1-.85-.65-1.4 1.3-1.5 2-2.8 2-6.6ZM8.9 19a2.23 2.23 0 0 0 4.2 0"/></svg>' + (withBadge ? noticeCount("alerts") : ""), "icon", 'aria-label="Alerts from sample preview' + (withBadge && Number.isInteger(profile?.notices?.alerts) ? ', ' + profile.notices.alerts : '') + '"');
+  return button("info9", '<svg aria-hidden="true" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M11 1.5v1.4M5 9a6 6 0 0 1 12 0q.2 4.7 1.8 9H3.2Q4.8 13.7 5 9ZM9.6 20h2.8"/></svg>' + (withBadge ? noticeCount("alerts") : ""), "icon", 'aria-label="Alerts from sample preview' + (withBadge && Number.isInteger(profile?.notices?.alerts) ? ', ' + profile.notices.alerts : '') + '"');
 }
 function helpBubble() {
   return '<svg viewBox="0 0 30 30"><path fill="none" stroke="white" stroke-width="4" stroke-linecap="round" d="M8 10h13M8 18h10M8 18v3l3-3"/></svg>';

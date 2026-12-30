@@ -11,7 +11,7 @@
   background: white;
   border: none;
   border-radius: 10px;
-  box-shadow: inset 0 0 0 1px #f2edeb, 0 16px 18px #2518141a;
+  box-shadow: inset 0 0 0 1px #f2eeeb, 0 16px 18px #0000001a;
 }
 .ivBreakdown summary { list-style: none; cursor: pointer; touch-action: manipulation; }
 .ivBreakdown summary::-webkit-details-marker { display: none; }
@@ -37,7 +37,7 @@
   font-size: .9375rem;
   line-height: 1.1875rem;
 }
-.ivAssetGroup svg { width: 18px; height: 18px; margin-inline: -3px; stroke-width: 1.4; }
+.ivAssetGroup svg { width: 20px; height: 20px; margin-inline: -4px; stroke-width: 1.2; }
 .ivAssetGroup[open] svg { transform: rotate(180deg); }
 .ivAssetLabel { display: flex; align-items: center; gap: 8px; margin-right: auto; }
 .ivAssetLabel::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #005c82; }
@@ -70,7 +70,6 @@
   line-height: 1.25rem;
 }
 .ivSnapshotLine:first-child { min-height: 87px; }
-.ivSnapshotLine:first-child strong { letter-spacing: .015em; }
 .ivSnapshotLine strong, .ivBreakdown .ivAll { font-weight: 600; }
 .ivSnapshotLine > div:last-child { text-align: right; max-width: 64%; font-size: clamp(1.125rem,5.85vw,1.5rem); line-height: 1.875rem; font-weight: 300; }
 .ivSnapshotLine > div:last-child small { margin-top: 9px; }
@@ -85,6 +84,7 @@
 .ivTopHeading h2 { margin-right: auto; }
 .ivTopHeading button { gap: 3px; min-height: 44px; padding-bottom: 2px; font-size: .9375rem; }
 .ivTopHeading svg { height: 15px; width: 15px; stroke-width: 1.6; }
+.ivSearchHoldings svg { position: relative; left: 1px; top: -1px; width: 16px; height: 16px; }
 .ivBreakdown .allocation { padding: 0 16px; margin-bottom: 0; }
 #app .ivBreakdown .allocation > div { padding: 0; display: block; border: none; }
 #app .ivBreakdown .allocation > .ivTotal {
