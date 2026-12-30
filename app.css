@@ -1,17 +1,36 @@
+@font-face {
+  font-family: Lato;
+  src: url("lato-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: Lato;
+  src: url("lato-600.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: Lato;
+  src: url("lato-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
 * {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
 }
 :root {
   font:
-    16px -apple-system,
+    16px Lato,
+    -apple-system,
     BlinkMacSystemFont,
     "Helvetica Neue",
     Arial,
     sans-serif;
-  color: #132e31;
+  color: #292523;
   --green: #075651;
-  --dim: #576c70;
+  --dim: #5e5a58;
   --safe: env(safe-area-inset-bottom, 0px);
   --top: env(safe-area-inset-top, 0px);
   background: #dce6e3;
@@ -56,7 +75,7 @@ svg {
 h1,
 h2,
 h3 {
-  letter-spacing: -0.035em;
+  letter-spacing: -0.012em;
   font-weight: 600;
 }
 h1 {
@@ -335,7 +354,7 @@ header {
   text-align: left;
   border-radius: 18px;
   font-size: clamp(15px, 4.2vw, 18px);
-  letter-spacing: -0.03em;
+  letter-spacing: 0;
 }
 em {
   font-style: normal;
@@ -1388,5 +1407,219 @@ main.welcome {
 @media (prefers-reduced-motion: reduce) {
   .splash {
     display: none;
+  }
+}
+
+/* Optical alignment for the self-hosted Latin faces. */
+.dashboard header h1 {
+  font-size: clamp(22px, 6vw, 25px);
+  letter-spacing: 0;
+  font-weight: 400;
+  position: relative;
+  top: -2px;
+}
+.welcome h1 {
+  font-size: 26px;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+.dashboard .summary {
+  color: #302c29;
+}
+.summary span:first-child em {
+  font-weight: 400;
+  line-height: 21px;
+  font-size: clamp(16px, 4.5vw, 19px);
+  position: relative;
+  top: 1px;
+}
+.summary span:last-child {
+  font-size: clamp(15px, 4vw, 17px);
+  font-weight: 600;
+  line-height: 21px;
+}
+.summary small {
+  line-height: 14px;
+  color: #44413f;
+  margin-top: 10px;
+}
+.summary span:first-child small {
+  font-weight: 600;
+}
+.balance h2,
+.transaction strong,
+.row.account-row strong,
+.detail h1 {
+  font-variant-numeric: tabular-nums;
+}
+.account .balance {
+  padding-block: 8px 12px;
+}
+.account .balance h2 {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.account .balance small {
+  line-height: 15px;
+}
+.account header h1 {
+  font-size: 15px;
+  line-height: 18px;
+}
+.dashboard .scope,
+.dashboard .search,
+.bar .exit {
+  font-size: 14px;
+}
+.dashboard .products {
+  padding-bottom: 13px;
+}
+.products .tile {
+  color: #3b3331;
+}
+.dashboard .card {
+  border-color: #30241a0a;
+}
+nav button {
+  font-size: clamp(10px, 2.7vw, 12px);
+  font-weight: 600;
+}
+nav button[aria-current] {
+  font-weight: 700;
+}
+/* Maintain full touch areas around the visible controls. */
+main.compact .bar {
+  background: #edeae7;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  z-index: 5;
+  transition: none;
+}
+main.compact .bar:before {
+  content: "";
+  background: #edeae7;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+}
+.dashboard .summary small {
+  position: relative;
+  top: 2px;
+}
+.summary {
+  flex-wrap: wrap;
+}
+.summary span:last-child {
+  margin-left: auto;
+}
+.dashboard header h1 {
+  font-size: clamp(22px, 5.6vw, 24px);
+}
+.dashboard .summary span:first-child em {
+  top: 0;
+}
+.account .balance {
+  padding-block: 5px 15px;
+}
+.account .balance small {
+  margin-top: 8px;
+}
+.account .balance .overviewLink {
+  margin: 12px auto 8px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #52419a;
+}
+.overviewLink svg {
+  width: 16px;
+}
+.account .segments {
+  top: calc(var(--top) + var(--bar-height));
+}
+.plastic {
+  width: clamp(142px, 36vw, 158px);
+  border-radius: 9px;
+  padding: 10px;
+  background: linear-gradient(130deg, #42454e, #252834);
+  font-size: 12px;
+  margin: 22px auto 10px !important;
+}
+.plastic span {
+  font-size: 9px;
+}
+.plastic small {
+  font-size: 10px;
+  bottom: 10px;
+}
+.cardCaption {
+  text-align: center;
+  font-size: 13px;
+  margin-bottom: 24px;
+}
+.fullList .transaction,
+.activityPage .transaction {
+  min-height: 82px;
+}
+.account .transaction .tone,
+.fullList .transaction .tone {
+  display: none;
+}
+.account .transaction,
+.fullList .transaction {
+  padding-left: 16px;
+}
+.account .transaction span,
+.fullList .transaction span {
+  font-size: 15px;
+  line-height: 19px;
+}
+.illustrated svg {
+  width: 36px;
+  height: 32px;
+  stroke-width: 1;
+}
+.products .illustrated {
+  padding-block: 5px;
+}
+.dashboard .products {
+  padding-bottom: 12px;
+}
+.products .between {
+  padding-bottom: 2px;
+}
+@media (max-width: 360px) {
+  .detail h1 {
+    font-size: 29px;
+  }
+  .dashboard .summary {
+    padding-inline: 10px;
+  }
+  .summary span:first-child {
+    grid-template-columns: 20px auto;
+  }
+}
+.balance:has(.overviewLink) {
+  padding-bottom: 4px;
+}
+.account .balance .overviewLink {
+  margin: 5px auto 4px;
+}
+.balance:has(.overviewLink) + .segments button {
+  min-height: 66px;
+  padding-top: 24px;
+}
+.account .sheet > .between {
+  min-height: 69px;
+}
+.illustrated {
+  background: transparent;
+}
+@media (max-width: 360px) {
+  .account .balance .overviewLink {
+    font-size: 13px;
   }
 }

@@ -17,13 +17,13 @@ with sync_playwright() as pw:
   tap('panel2');check('card');tap('panel1');check('details');tap('panel0');tap('more0');check('all')
   tap('tx0');check('item')
   page.evaluate("""()=>{for(const [type,x] of [['touchstart',34],['touchmove',160],['touchend',177]]){const ev=new Event(type,{bubbles:true,cancelable:true});ev.touches=ev.changedTouches=[{clientX:x,clientY:390}];document.querySelector('main').dispatchEvent(ev)}}""")
-  assert page.locator('.transaction').count()==5
+  assert page.locator('.transaction').count()==12
   tap('home');tap('group1');tap('acct2');check('portfolio')
   for j in range(5):
    el=page.locator('[data-pf="%d"]'%j);el.tap();assert el.get_attribute('aria-pressed')=='true'
   page.locator('summary').first.tap();check('hold')
   tap('activity');tap('filter2');tap('info9');page.locator('button.primary').tap()
-  assert page.locator('.transaction').count()==14
+  assert page.locator('.transaction').count()==24
   tap('home');tap('home');tap('search');page.locator('input').fill('no-match');assert 'No matches' in page.locator('main').inner_text()
   page.locator('input').fill('coffee');tap('tx0');tap('back');assert page.locator('input').input_value()=='coffee'
   tap('menu');tap('info7');tap('hide');tap('insights');assert '$' not in page.locator('main').inner_text()

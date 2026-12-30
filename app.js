@@ -29,6 +29,16 @@ const tx = [
   ["Fund distribution", 28.3, "chart-no-axes-combined", 2, 36, "Dividend"],
   ["Studio supplies", -82, "shopping-bag", 4, 42, "Office"],
   ["North Studio", 625, "briefcase-business", 4, 46, "Project"],
+  ["Aspen Bakery", -14.5, "coffee", 0, 47, "Dining"],
+  ["Sunrise Train", -20, "train-front", 0, 49, "Travel"],
+  ["Stone Books", -18.45, "book-open", 0, 50, "Shopping"],
+  ["Linden Market", -64.12, "shopping-cart", 0, 51, "Groceries"],
+  ["Studio reimbursement", 115, "briefcase-business", 0, 53, "Reimbursement"],
+  ["Harvest Cafe", -22, "utensils", 0, 55, "Dining"],
+  ["Valley Grocer", -43, "shopping-cart", 0, 57, "Groceries"],
+  ["Summer interest", 9.31, "piggy-bank", 1, 65, "Interest"],
+  ["Spring interest", 8.87, "piggy-bank", 1, 93, "Interest"],
+  ["Winter interest", 8.25, "piggy-bank", 1, 124, "Interest"],
 ];
 const sections = [
   [
@@ -170,7 +180,71 @@ function welcome() {
     "</div></main>"
   );
 }
+const productArt = [
+  `<svg viewBox="0 0 36 32" width="36" height="32" aria-hidden="true" fill="none" stroke="none">
+    <ellipse cx="18" cy="29" rx="13.5" ry="1.6" fill="#ebe7f5"/>
+    <g transform="rotate(-9 14 16)">
+      <rect x="6" y="2" width="16.5" height="27" rx="3.3" fill="#48318a"/>
+      <rect x="7.5" y="1.5" width="15.5" height="26.5" rx="3" fill="#7c58ce"/>
+      <rect x="9" y="3.5" width="12.5" height="21" rx="1.6" fill="#e9e1ff"/>
+      <path d="M9 18L21.5 6v10l-8.5 8.5h-2.4A1.6 1.6 0 0 1 9 23Z" fill="#cdbbff"/>
+      <rect x="12" y="3" width="6.5" height="2" rx="1" fill="#7c58ce"/>
+      <rect x="13" y="25.5" width="4.5" height="1" rx=".5" fill="#efeaff"/>
+    </g>
+    <circle cx="24" cy="21.5" r="8" fill="#d68924"/>
+    <circle cx="25" cy="20.7" r="7.7" fill="#ffd768"/>
+    <circle cx="25" cy="20.7" r="5.6" fill="#f5ad38"/>
+    <path d="M21.4 20.7l2.3 2.4 4.7-5-1.1-1.1-3.6 3.9-1.2-1.3Z" fill="#fff8d6"/>
+  </svg>`,
+  `<svg viewBox="0 0 36 32" width="36" height="32" aria-hidden="true" fill="none" stroke="none">
+    <ellipse cx="18" cy="29" rx="13.5" ry="1.6" fill="#f6e8e2"/>
+    <path d="M7 18C1 19 1 12 5 13c2 1 0 4-2 3" stroke="#d66b54" stroke-linecap="round"/>
+    <path d="M10 22h5v7h-4ZM22 22h5l-1 7h-4Z" fill="#d56e5f"/>
+    <path d="M5 18c0-6 6-10 14-10l5 1 5-2-1 6 3 3v6l-4 1c-3 5-16 6-20 1Z" fill="#ec866b"/>
+    <path d="M5 18C5 8 18 6 24 10l5-3-1 6 3 3v5l-4 1C22 28 5 26 5 18Z" fill="#ffb293"/>
+    <path d="M24 11l4-2-1 4Z" fill="#e07869"/>
+    <rect x="29" y="15.5" width="4" height="6.5" rx="1.4" fill="#f6867a"/>
+    <circle cx="25" cy="15.6" r="1.2" fill="#6b3934"/>
+    <ellipse cx="22.5" cy="19" rx="2.3" ry="1.3" fill="#f6867a"/>
+    <rect x="10" y="11" width="11" height="2" rx="1" fill="#ad534c"/>
+    <circle cx="15.5" cy="6.2" r="5.1" fill="#e49430"/>
+    <circle cx="16" cy="5.6" r="4.8" fill="#ffda67"/>
+    <path d="M16 2.7l1.8 2.9L16 8.5l-1.8-2.9Z" fill="#eda235"/>
+  </svg>`,
+  `<svg viewBox="0 0 36 32" width="36" height="32" aria-hidden="true" fill="none" stroke="none">
+    <ellipse cx="18" cy="29" rx="13.5" ry="1.6" fill="#f6e7e5"/>
+    <g transform="rotate(13 21 13)">
+      <rect x="9" y="4" width="24" height="17" rx="2.5" fill="#b93f54"/>
+      <rect x="9" y="3" width="24" height="17" rx="2.5" fill="#f99887"/>
+      <path d="M9 6h24v3.5H9Z" fill="#883752"/>
+    </g>
+    <g transform="rotate(-13 15 19)">
+      <rect x="3" y="11" width="25" height="17" rx="2.6" fill="#bc3449"/>
+      <rect x="3" y="9.5" width="25" height="17" rx="2.6" fill="#f75d58"/>
+      <path d="M13 26.5l12-17h.4A2.6 2.6 0 0 1 28 12.1V15l-8 11.5Z" fill="#ff8070"/>
+      <rect x="6.2" y="13" width="5.6" height="4.6" rx="1" fill="#ffdd89"/>
+      <path d="M6 22h8v1.5H6Z" fill="#fff1dc"/>
+      <circle cx="22.6" cy="22" r="2.3" fill="#fff1dc"/>
+    </g>
+  </svg>`,
+  `<svg viewBox="0 0 36 32" width="36" height="32" aria-hidden="true" fill="none" stroke="none">
+    <ellipse cx="18" cy="29" rx="14" ry="1.6" fill="#ddecea"/>
+    <rect x="3" y="6" width="30" height="22" rx="3" fill="#208380"/>
+    <rect x="3" y="4.5" width="30" height="22" rx="3" fill="#cbf1e9"/>
+    <circle cx="10" cy="10.5" r="3.3" fill="#f8bd51"/>
+    <path d="M3 20l8-5 5 3 9-9 8 9v5.5a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3Z" fill="#69c9bb"/>
+    <path d="M3 23l11-6 6 4 13-9v11.5a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3Z" fill="#249b91"/>
+    <path d="M6 22l8-7 5 2 10-10M24 7h5v5" stroke="#075753" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`,
+];
+
 function tile(k) {
+  if (k < 4)
+    return button(
+      "info" + k,
+      productArt[k] + sections[k][0],
+      "tile illustrated",
+    );
   return button(
     "info" + k,
     '<b class="tone t' +
@@ -330,7 +404,7 @@ function accountView(k) {
       i("mountain-snow") +
       "<small>" +
       (k === 3 ? "Summit Credit" : "Everyday Debit") +
-      "</small></div>" +
+      '</small></div><div class="cardCaption">Demo card</div>' +
       list([7, 11, 6]);
   return [
     name,
@@ -338,10 +412,23 @@ function accountView(k) {
       price(value) +
       "</h2><small>" +
       label +
-      '</small></div><div class="segments">' +
-      tabs
-        .map((t, k) =>
-          button("panel" + k, t, "", 'aria-pressed="' + (panel === k) + '"'),
+      "</small>" +
+      (k === 2
+        ? ""
+        : button(
+            "panel1",
+            "Account details " + i("chevron-right"),
+            "overviewLink",
+          )) +
+      '</div><div class="segments">' +
+      (k === 2 ? [0, 1, 2] : [0, 2, 1])
+        .map((index) =>
+          button(
+            "panel" + index,
+            k !== 2 && index === 0 ? "Overview" : tabs[index],
+            "",
+            'aria-pressed="' + (panel === index) + '"',
+          ),
         )
         .join("") +
       "</div>" +
@@ -481,7 +568,9 @@ function screen() {
   if (page.startsWith("more"))
     return [
       accounts[k][0],
-      "<h3>All transactions</h3>" + transactions(tx.filter((t) => t[3] === k)),
+      '<div class="fullList"><h3>All transactions</h3>' +
+        transactions(tx.filter((t) => t[3] === k)) +
+        "</div>",
     ];
   if (page.startsWith("tx")) {
     const [name, amount, icon, id, days, cat] = tx[k];
@@ -580,7 +669,13 @@ function render(mode = "forward", scroll = 0, view) {
       "</div>";
     app.innerHTML =
       '<main class="' +
-      (root ? "dashboard" : page.startsWith("acct") ? "sub account" : "sub") +
+      (root
+        ? "dashboard"
+        : page.startsWith("acct")
+          ? "sub account"
+          : page === "activity"
+            ? "sub activityPage"
+            : "sub") +
       '">' +
       bar +
       "<header><h1>" +
@@ -617,6 +712,10 @@ function render(mode = "forward", scroll = 0, view) {
   const main = app.querySelector("main");
   const compact = () => main.classList.toggle("compact", main.scrollTop > 38);
   main.onscroll = compact;
+  if (page === "acct2") {
+    const pf = main.querySelector(".pf-wrap");
+    if (pf) pf.prepend(pf.children[1]);
+  }
   if (view) {
     if (view.range !== undefined)
       app.querySelector('[data-pf="' + view.range + '"]')?.click();

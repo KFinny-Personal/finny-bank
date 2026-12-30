@@ -7,14 +7,15 @@ from playwright.sync_api import sync_playwright
 ROOT=Path(os.getenv('QA_ROOT',Path(__file__).resolve().parents[1])).resolve()
 def git(*args):
     return subprocess.check_output(['git','-C',str(ROOT),*args])
-prior=git('rev-parse','23ca377^{commit}').decode().strip()
-files=git('ls-tree','--name-only',prior).decode().splitlines()
+prior=git('rev-parse','2a73eeb^{commit}').decode().strip()
+files=[k for k in git('ls-tree','--name-only',prior).decode().splitlines() if Path(k).suffix in ('.html','.js','.css','.svg','.webmanifest','.png')]
 old={f:git('show',prior+':'+f) for f in files}
-new={f:(ROOT/f).read_bytes() for f in files}
+fonts=sorted(f.name for f in ROOT.glob('*.woff2'))
+new={f:(ROOT/f).read_bytes() for f in files+fonts}
 shell=['','index.html','app.js','app.css','icons.js','portfolio.js','portfolio.css','landscape.svg','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png']
 digest=lambda data:hashlib.sha256(data).hexdigest()
 fingerprint=lambda data:digest(json.dumps({k:digest(v) for k,v in data.items()},sort_keys=True).encode())
-types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.webmanifest':'application/manifest+json','.png':'image/png'}
+types={'.woff2':'font/woff2','.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.webmanifest':'application/manifest+json','.png':'image/png'}
 class Handler(BaseHTTPRequestHandler):
     def log_message(self,*args): pass
     def do_GET(self):
@@ -58,13 +59,14 @@ def check(p,server,expected):
         assert response.ok and response.from_service_worker, 'offline document response'
         p.locator('main button').first.wait_for()
         assert p.title()==re.search(r'<title>(.*?)</title>',expected['index.html'].decode()).group(1)
+        paths=shell+([*fonts] if expected is new else [])
         hashes=p.evaluate("""files=>Promise.all(files.map(async file=>{
             const response=await fetch('./'+file,{cache:'no-store'})
             if(!response.ok)throw Error(file)
             const bytes=await crypto.subtle.digest('SHA-256',await response.arrayBuffer())
             return Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join('')
-        }))""",shell)
-        bad=[f for f,h in zip(shell,hashes) if h!=digest(expected[f or 'index.html'])]
+        }))""",paths)
+        bad=[f for f,h in zip(paths,hashes) if h!=digest(expected[f or 'index.html'])]
         assert not bad, 'wrong offline files '+str(bad)
     finally:
         server.off=False
@@ -91,7 +93,7 @@ def run(browser,broken):
                 p.evaluate('async key=>{await caches.open(key)}',name)
             server.data=new
             if broken:
-                server.missing='portfolio.css'
+                server.missing='lato-400.woff2'
                 bounded(p,"navigator.serviceWorker.ready.then(async r=>{try{await r.update()}catch{}})")
                 for _ in range(100):
                     if server.missing in server.failures: break
@@ -105,7 +107,7 @@ def run(browser,broken):
                 const r=await navigator.serviceWorker.ready; await r.update()})()""")
             poll(p,"navigator.serviceWorker.controller!==window.previousWorker && navigator.serviceWorker.controller?.state==='activated'")
             check(p,server,new)
-            print('  offline upgrade bytes matched',len(shell),'URLs',flush=True)
+            print('  offline upgrade bytes matched',len(shell)+len(fonts),'URLs',flush=True)
             current=p.evaluate('caches.keys()')
             assert not errors,errors
             assert set(preserve)<=set(current),'unrelated cache deleted'
