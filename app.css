@@ -1343,9 +1343,9 @@ main.welcome {
   border-top: 1px solid #edf1ef;
 }
 .feature img {
-  aspect-ratio: 1;
+  flex: none;
   width: clamp(80px, 27vw, 112px);
-  height: auto;
+  height: clamp(80px, 27vw, 112px);
   border-radius: 18px;
 }
 .feature span {
