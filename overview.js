@@ -1,73 +1,105 @@
-// The overview and its drill-downs share the same scenario and position indexes.
-function investmentBar() {
-  return '<div class="ivBar">' +
-    button("back", i("arrow-left"), "ivBack", 'aria-label="Back"') +
-    button("search", i("search") + "Need help?", "ivHelp") +
-    button("scenario", '<span class="scenarioBadge">What-if</span>', "scenarioEdit", 'aria-label="Edit What-if balances"') +
-    button("exit", "Sign off", "ivExit") +
-    '</div>';
+// Shared brokerage chrome. What-if stays visible while scrolling and editing.
+function brokerageHeader(detail=false) {
+  return '<div class="investBar">' +
+    button('back','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="'+(detail?'M4 4l16 16M20 4 4 20':'m17 2-10 10 10 10')+'"/></svg>', 'ivBack','aria-label="Back"')+
+    button('search',i('search')+'Need help?<span>'+helpBubble()+'<b class="noticeCount" aria-hidden="true">2</b></span>','quickHelp')+
+    '<span class="scenarioBadge">What-if</span>'+
+    alertsButton()+button('exit','Sign off','ivExit')+'</div>';
 }
 
-function investmentOverview() {
-  const data = scenario.positions();
-  const rows = Array.isArray(data) ? data : [];
-  const total = scenario.value(3);
-  const amount = Number.isSafeInteger(total) ? amountFor([3]) : "Unavailable";
-  const valid = rows.length > 0 && rows.every(p => p &&
-    (p.kind === "stock" || p.kind === "cash") && Number.isSafeInteger(p.cents) && p.cents >= 0) &&
-    rows.reduce((n, p) => n + p.cents, 0) === total;
-  const stocks = valid ? rows.map((p, index) => ({...p, index})).filter(p => p.kind === "stock") : [];
-  const equities = stocks.reduce((sum, p) => sum + p.cents, 0);
-  const cash = valid ? total - equities : null;
-  const display = cents => Number.isSafeInteger(cents) ? price(cents / 100) : "Unavailable";
-  const day = valid && rows.every(p => Number.isSafeInteger(p.dayCents))
-    ? rows.reduce((sum, p) => sum + p.dayCents, 0) : null;
-  const change = day === null ? "Unavailable" : (day > 0 && !hide ? "+" : "") + display(day);
-  const split = valid && total > 0 && !hide;
-  const stockBasisPoints = split ? Math.round(10000 * equities / total) : 0;
-  const percent = points => split ? (points / 100).toFixed(2) + "%" : "";
-  const assetRow = (label, cents, points, cls) => `<div class="ivAsset ${cls}">
-    <span>${label}</span><span>${percent(points)}</span><span>${display(cents)}</span></div>`;
-  const allocation = valid ? `
-    ${split ? `<svg class="ivChart" aria-hidden="true" viewBox="0 0 100 32" preserveAspectRatio="none">
-      <rect width="100" height="32" class="ivCash"/>
-      <rect width="${100 * equities / total}" height="32" class="ivEquities"/>
-    </svg>` : ""}
-    <div class="ivColumns"><span>Assets</span><span>Holdings</span></div>
-    ${assetRow("Equities", equities, stockBasisPoints, "ivEquities")}
-    ${assetRow("Cash alternatives", cash, 10000 - stockBasisPoints, "ivCash")}` : "<p>Allocation unavailable.</p>";
-  const seeAll = button("holdings", "See all holdings", "ivAll");
-  const snapshot = (name, cents) => `<div class="ivPair"><strong>${name}</strong><span>${display(cents)}</span></div>`;
-  const top = stocks.slice(0, 5).map(p => {
-    const symbol = escapeText(p.symbol || p.name || "Stock");
-    const name = p.name && p.symbol && p.name !== p.symbol ? "<small>" + escapeText(p.name) + "</small>" : "";
-    return '<div>' + button("position" + p.index,
-      `<strong>${symbol}${name}</strong><span>${display(p.cents)}</span>${i("chevron-right")}`, "ivHolding") + '</div>';
-  }).join("");
-  return investmentBar() + `
-    <div class="ivOverview">
-      <section class="ivSummary">
-        <h1>Finny Bank brokerage</h1>
-        <div class="ivLabel">Total account value</div>
-        <div class="ivValue">${amount}</div>
-        <div class="ivChange">Day’s change <span>${change}</span></div>
-        <div class="ivLinks">
-          ${button("holdings", i("briefcase-business") + "Portfolio")}
-          ${button("info36", i("chart-no-axes-combined") + "Market research")}
-        </div>
-      </section>
-      <section class="ivBalances"><h2>Balances</h2>
-        ${snapshot("Stocks", valid ? equities : null)}
-        ${snapshot("Cash and cash alternatives", cash)}
-      </section>
-      <section><h2>Investment income</h2><p>Income history unavailable.</p></section>
-      <section class="ivAssets"><h2>Portfolio allocation</h2>${allocation}</section>
-      <section class="ivSnapshot"><h2>Holdings snapshot</h2>
-        ${valid ? snapshot("Stocks", equities) + snapshot("Cash/Cash Alt", cash) + seeAll : "<p>Holdings unavailable.</p>"}
-      </section>
-      ${top ? `<section class="ivTop"><h2>Top holdings</h2>
-        <div class="allocation">${top}
-          <div class="ivTotal"><strong>Portfolio total</strong><b>${amount}</b></div>
-        </div>${seeAll}</section>` : ""}
-    </div>`;
-}
+const investmentUI = (() => {
+  const terms=[
+    [['1 month','10/31/2026 – 11/30/2026'],['3 months','08/31/2026 – 11/30/2026'],['Quarter-to-date','09/30/2026 – 12/28/2026'],['Year-to-date','12/31/2025 – 12/28/2026']],
+    [['1 year','Trailing 12 months'],['3 years','Annualized'],['5 years','Annualized'],['10 years','Annualized']]
+  ];
+  function termRows(long){
+    return terms[long].map(([label,period])=>'<div class="ivTerm"><div>'+label+'<small>'+period+'</small></div><span aria-label="Return unavailable">—</span></div>').join('');
+  }
+  function choices(name,labels,selected=0){
+    return '<div class="ivChoices '+name+'">'+labels.map((s,k)=>'<button type="button" data-choice="'+name+'" aria-pressed="'+(k===selected)+'"><span>'+s+'</span></button>').join('')+'</div>';
+  }
+  function heading(label,help){
+    return '<h2>'+label+'<button type="button" class="ivInfo" data-explain="'+help+'" aria-label="About '+label+'">'+i('info')+'</button></h2>';
+  }
+  // A visual trace of the supplied balances chart. No dated prices are inferred.
+  function balances(){
+    const cash = scenario.positions().find(p=>p.kind==='cash');
+    const curve='M0 17 C15 17 26 14 39 17 S70 17 81 20 S105 31 116 23 S132 21 147 14 S171 14 189 8 S211 7 226 4 S246 10 261 8 S289 10 311 5';
+    return '<section class="ivBalances">'+heading('Balances','The line follows the recording. It does not show calculated historical balances.')+
+      '<div class="ivCard"><div class="ivPlot">'+(hide?'':`<svg viewBox="-2 0 320 142" aria-label="Recorded balance trend, normalized" role="img" preserveAspectRatio="none">
+      <defs><linearGradient id="ivArea" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#a744b1" stop-opacity=".34"/><stop offset="1" stop-color="#a744b1" stop-opacity="0"/></linearGradient></defs>
+      <path d="${curve} V142 H0Z" fill="url(#ivArea)"/><path d="${curve}" stroke="#a040b0" stroke-width="2" fill="none"/><circle cx="311" cy="5" r="4" fill="#a040b0"/></svg>
+      <div class="ivMonths"><span>Nov</span><span>Jan<br>2026</span><span>Mar</span><span>May</span><span>Jul</span><span>Sep</span><span>Nov</span></div>`)+
+      '</div><div class="ivTrend">Recorded shape <span>What-if history unavailable</span></div>'+
+      '<div class="ivFunds"><button disabled>'+i('banknote')+' Add funds</button><button disabled>'+i('wallet')+' Withdraw funds</button></div>'+
+      '<div class="ivLine">Brokerage cash<strong>'+(cash?price(cash.cents/100):'—')+'</strong></div>'+
+      '<div class="ivLine">Available for withdrawal<strong>—</strong></div>'+
+      '<details data-iv="balance"><summary>See balance details</summary><div class="ivLine">Total account value<strong>'+amountFor([3])+'</strong></div>'+button('holdings','See all holdings','ivJump')+'</details></div></section>';
+  }
+  function income(){
+    return '<section class="ivIncome">'+heading('Estimated income','No forecast is available for these What-if positions.')+
+      '<div class="ivCard">'+choices('ivRange',['3 months','6 months','12 months'])+
+      choices('ivFormat',['Chart','Table'])+'<div class="ivIncomePanel"></div>'+
+      '<div class="ivForecast">'+['Next month','Next 3 months','Estimated annual income'].map(s=>'<div class="ivLine">'+s+'<strong>—</strong></div>').join('')+'</div>'+
+      '<details data-iv="income"><summary>See estimated income details</summary><p>Future distributions are unavailable for this snapshot.</p></details></div>'+
+      '<details class="ivCard ivRealized" data-iv="realized"><summary>Realized gain &amp; loss'+i('chevron-right')+'</summary><p>Sales and realized gains are unavailable.</p></details></section>';
+  }
+  function render(){
+    const account=profile.preview?'Finny Bank brokerage':accounts[3];
+    const periods=choices('ivHorizon',['Short term','Long term']);
+    return brokerageHeader()+'<div class="ivSummary"><h1>'+account+'</h1><div>Portfolio snapshot</div>'+
+      '<div class="ivLabel">Total account value</div><div class="ivValue">'+amountFor([3])+'</div>'+
+      '<div class="ivChange"><span>—</span> Day change</div></div>'+
+      '<div class="ivSheet"><div class="ivLinks">'+
+      '<button type="button" data-jump aria-current="page">Portfolio</button><button type="button" disabled><small>New</small>Trade &amp;<br>quotes</button>'+
+      button("info36","Market<br>research")+button('scenario','Manage')+'</div>'+
+      '<div class="ivOverview"><details class="ivCustomize" data-iv="custom"><summary>Customize</summary>'+
+      ['Performance','Balances','Estimated income'].map((label,k)=>'<label><input type="checkbox" data-section="'+k+'" checked> '+label+'</label>').join('')+'</details>'+
+      '<section class="ivPerformance">'+heading('Performance','The recording doesn’t provide the historical cash flows needed to calculate What-if returns.')+
+      '<div class="ivCard">'+periods+'<div class="ivTerms">'+termRows(0)+'</div></div></section>'+
+      balances()+income()+investmentBreakdown()+'</div></div>';
+  }
+  const selected=(main,group)=>[...main.querySelectorAll('[data-choice="'+group+'"]')].findIndex(b=>b.getAttribute('aria-pressed')==='true');
+  function update(main){
+    main.querySelector('.ivTerms').innerHTML=termRows(selected(main,'ivHorizon'));
+    const n=[3,6,12][selected(main,'ivRange')];
+    const panel=main.querySelector('.ivIncomePanel');
+    panel.innerHTML=selected(main,'ivFormat') ? Array.from({length:n},(_,k)=>'<div class="ivLine">Month '+(k+1)+'<strong>—</strong></div>').join('') :
+      '<p>No income estimates for the next '+n+' months.</p>';
+    main.querySelectorAll('[data-section]').forEach((box,k)=>{
+      main.querySelector(['.ivPerformance','.ivBalances','.ivIncome'][k]).hidden=!box.checked;
+    });
+  }
+  function save(main){
+    if(!main?.classList.contains('investmentPage'))return;
+    return {
+      open:[...main.querySelectorAll('details[open][data-iv]')].map(el=>el.dataset.iv),
+      selected:[...main.querySelectorAll('[data-choice]')].map(el=>el.getAttribute('aria-pressed')),
+      sections:[...main.querySelectorAll('[data-section]')].map(el=>el.checked)
+    };
+  }
+  function init(main,state){
+    if(state){
+      main.querySelectorAll('[data-iv]').forEach(el=>el.open=state.open.includes(el.dataset.iv));
+      main.querySelectorAll('[data-choice]').forEach((el,k)=>el.setAttribute('aria-pressed',state.selected[k]));
+      main.querySelectorAll('[data-section]').forEach((el,k)=>el.checked=state.sections[k]);
+    }
+    update(main);
+    main.addEventListener('change',event=>{if(event.target.matches('[data-section]'))update(main)});
+    main.addEventListener('click',event=>{
+      const b=event.target.closest('button');
+      if(!b)return;
+      if(b.dataset.choice){
+        for(const x of b.parentElement.children)x.setAttribute('aria-pressed',String(x===b));
+        update(main);
+      }
+      if(b.hasAttribute('data-jump'))main.querySelector('.ivBreakdown')?.scrollIntoView({behavior:reduced||matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
+      if(b.dataset.explain){
+        const h=b.closest('h2');
+        if(h.nextElementSibling?.matches('.ivExplanation'))h.nextElementSibling.remove();
+        else {const p=document.createElement('p');p.className='ivExplanation';p.textContent=b.dataset.explain;h.after(p)}
+      }
+    });
+  }
+  return {render,save,init};
+})();

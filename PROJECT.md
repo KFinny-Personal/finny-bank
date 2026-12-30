@@ -1,4 +1,14 @@
-# Pages r34 · Brokerage positions and launch safe area
+# Pages r35 · Brokerage, holdings and checking history
+
+Built from 8a5e490 on the existing Pages branch. Use Accounts → Investments → brokerage → See all holdings. The pinned What-if text describes the 5× scenario. Menu → What-if balances edits the scenario and individual positions have a scoped shortcut. No changes to checking.js, positions-data.js, account mapping, or storage keys. Checking shows the first 30 matches and keeps the full lists. Daily summaries use only the selected account's entries. The chart traces the visible shape and supplies no invented historical prices, performance or income. Trading and funding are disabled. Lato Light uses the existing OFL license.
+
+Acceptance covers presentation at 430 × 932 with 3× captures and simulated 59/34 insets. The nav sits 7 px above the reference to keep both label lines clear. The list retains its search header while scrolling. The Back and Close controls stay usable with reduced motion. No native authentication, device or display-density qualification is implied.
+
+From this directory run node tests/storage.cjs and node tests/scenario_math.cjs. Start a loopback HTTP server and pass its root URL with a trailing slash to tests/portfolio34.py, tests/scenario.py, tests/motion35.py, tests/gestures31.py, tests/direct_history.py and tests/wordmark.py. Run tests/upgrade35.py to check the local warm-cache transition from r34. The older upgrade tests remain historical. With the app or data changed, rerun these checks and refresh the corresponding screenshots. Keep recording comparisons local. Recheck the deployed worker and assets against the authorized main revision. For recovery ship a reviewed forward fix with a new cache identifier and keep saved inputs intact.
+
+Local evidence includes 57 matching text and icon regions per engine over eight redacted frames, and an independent 1,812 checks across WebKit and Chromium using isolated fixtures. The recording cannot validate each stock detail, system bars or real hardware. Production screenshots, original source media and comparison images remain outside this repository. No new paid services. Runtime and hosting charges unmeasured.
+
+# Historical Pages r34 · Brokerage positions and launch safe area
 
 Base 4e80b70 includes upstream artwork changes. The app uses the independent white Finny preview artwork from fde4caf at separate paths. Welcome requests black-translucent status chrome, colors the launch surface and uses safe-area insets. Native status rendering still needs physical device verification.
 

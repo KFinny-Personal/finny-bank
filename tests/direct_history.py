@@ -58,7 +58,7 @@ def verify(browser, url, stop=None):
         phase = "checking " + str(index)
         go("acct" + str(index))
         show(".entries button.ledger")
-        check(rows.count()==6, "recent count")
+        check(rows.count()==min(count,30), "recent count")
         key = rows.first.get_attribute("data-go")
         check(rows.first.locator("strong").evaluate("e=>e.textContent.includes('••')")==masked,
               "ledger masking")

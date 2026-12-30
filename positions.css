@@ -1,76 +1,66 @@
-main.positionsPage {
+.positionsPage {
   --position-rule: #d8d5d2;
   --position-link: #553e8e;
   background: #fff;
   color: #211f1f;
-  padding-bottom: calc(12px + var(--safe));
+  padding-bottom: calc(96px + var(--safe));
+  scroll-padding-block: calc(48px + var(--top)) calc(96px + var(--safe));
   overflow-wrap: anywhere;
   -webkit-font-smoothing: antialiased;
 }
-.positionsBar {
-  position: sticky;
-  top: 0;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: var(--top) 10px 0 5px;
-  background: #d4d4d4;
-}
-.positionsBar button { min-height: 48px; min-width: 44px; }
-.positionsBar svg { width: 23px; height: 23px; stroke-width: 1.5; }
-.positionsBack { margin-right: -4px; }
-.positionsHelp { gap: 6px; }
-.positionsExit { margin-left: auto; padding-inline: 5px; }
 .positionsPage h1 {
   font-size: 1.625rem;
   font-weight: 400;
   line-height: 2rem;
   letter-spacing: 0;
 }
-.positionsList { padding: 12px 14px 0; }
-.positionsList h1 + div { margin-top: 8px; line-height: 1.25rem; }
+.positionsList { color: #141414; }
+.positionsList h1 {
+  margin-inline: 16px;
+  font-size: 1.6875rem;
+  font-weight: 300;
+  letter-spacing: .02em;
+}
+.positionsList h1 + div { margin: 8px 16px 0; line-height: 1.25rem; }
 .positionsTools {
   display: flex;
   align-items: stretch;
   flex-wrap: wrap;
   gap: 14px;
-  margin-top: 18px;
-  padding-bottom: 18px;
-  border-bottom: 1px solid var(--position-rule);
+  margin: 21px 16px 0;
 }
 .positionsTools label {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 44px;
+  min-height: 48px;
   min-width: 0;
 }
 .positionsTools label:first-child {
-  flex: 1 1 11em;
-  padding: 2px 10px;
-  border: 1px solid #817b76;
-  border-radius: 4px;
+  flex: 1 1 10rem;
+  padding: 2px 12px;
+  background: #f8f5f4;
+  border-radius: 99px;
+  color: #342d2b;
 }
-.positionsTools svg { width: 19px; height: 19px; }
-.positionsTools input { min-width: 0; width: 100%; font-size: max(1rem,16px); appearance: none; }
-.positionsTools input::placeholder { color: #605954; opacity: 1; }
+.positionsTools svg { width: 25px; height: 25px; stroke-width: 1.25; }
+.positionsTools input { min-width: 0; width: 100%; font-size: max(1.0625rem,16px); appearance: none; }
+.positionsTools input::placeholder {
+  color: #706867;
+  opacity: 1;
+  letter-spacing: .005em;
+  font-size: clamp(13px, calc(8vw - 12.6px), 17px);
+}
+.positionsTools input:placeholder-shown::-webkit-search-cancel-button { display: none; }
 .positionsTools .positionSort {
   overflow: clip;
   position: relative;
-  color: var(--position-link);
-  min-width: 52px;
-  justify-content: center;
-  padding: 0 6px;
+  min-width: 51px;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: .9375rem;
 }
-.positionSort::after {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border: solid currentColor;
-  border-width: 0 1.5px 1.5px 0;
-  transform: translateY(-2px) rotate(45deg);
-}
+.positionSort svg { width: 12px; height: 12px; stroke-width: 1; }
 .positionSort select {
   position: absolute;
   inset: 0;
@@ -85,32 +75,49 @@ main.positionsPage {
 }
 .positionsTools label:focus-within { outline: 2px solid var(--position-link); outline-offset: 2px; }
 .positionsTools input:focus { outline: none; }
+.positionRows > p { margin-inline: 16px; }
 .positionRow, .positionCash {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
   gap: 8px;
   width: 100%;
+  padding-inline: 16px;
   text-align: left;
-  border-bottom: 1px solid var(--position-rule);
+  color: #000;
   font-size: .75rem;
-  line-height: 1.1875rem;
+  line-height: 1.21875rem;
   font-variant-numeric: tabular-nums;
+}
+.positionRow::after, .positionCash::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: #c0c0c0;
+  transform: scaleY(.333333);
+  transform-origin: top;
 }
 .positionRow {
   align-items: start;
   min-height: 159px;
-  padding-block: 19px;
+  padding-block: 23px 18px;
 }
 .positionRow:active { transform: none; background: #f5f3f1; }
-.positionCash { min-height: 78px; padding-block: 14px; align-items: center; }
-.positionCash strong, .positionIdentity strong { display: block; font-size: 1rem; line-height: 1.25rem; }
-.positionCash strong, .positionIdentity strong { color: var(--position-link); }
-.positionIdentity > span { display: block; text-transform: uppercase; line-height: 1rem; margin: 4px 0; }
-.positionFigures { display: block; padding-top: 2px; }
+.positionCash { min-height: 81px; padding-block: 14px; align-items: center; }
+.positionCash strong, .positionIdentity strong {
+  display: block;
+  font-size: .9375rem;
+  line-height: 1.25rem;
+  color: #000;
+}
+.positionIdentity { color: #6c6565; line-height: 1rem; }
+.positionIdentity > span { display: block; text-transform: uppercase; color: #000; letter-spacing: -.01em; }
+.positionFigures { display: block; color: #6c6565; }
 .positionFigures > span, .positionAmount { display: block; text-align: right; }
-.positionAmount { font-size: 1.5625rem; font-weight: 300; line-height: 1.875rem; }
+.positionAmount { color: #141414; font-size: 1.5625rem; font-weight: 300; line-height: 1.875rem; }
 .positionFigures .positionAmount { margin-bottom: 9px; }
-.positionFigures b { font-weight: 400; margin-left: 4px; }
+.positionFigures b { color: #141414; font-weight: 400; margin-left: 4px; }
 
 .positionDetail {
   padding: 6px 14px 0;
@@ -158,6 +165,43 @@ main.positionsPage {
 @media (max-width: 365px) {
   .positionRow, .positionCash { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); }
   .positionAmount { font-size: 1.3125rem; }
-  .positionsBar { gap: 6px; }
-  .positionsHelp svg { display: none; }
+
 }
+
+.positionsHead {
+  position:sticky; top:calc(var(--top) + 48px); z-index:2;
+  background:white; padding:14px 0 9px;
+}
+
+.positionsPage:has(.positionsList) {scroll-padding-top:calc(var(--top) + 200px)}
+
+.positionCash small {display:block;color:#6c6565;font-size:.75rem;line-height:1rem}
+.positionCash>span:first-child {padding-top:6px}
+.positionStock {padding:0;text-align:left;color:#382f2d;font-variant-numeric:normal}
+.positionStock h1 {text-align:center;font-size:.9375rem;font-weight:700;line-height:39px;padding-right:10px;letter-spacing:.025em}
+.positionStock .positionQuote {padding:0 11px;justify-content:space-between;color:#87591e;font-weight:700;letter-spacing:-.012em}
+.positionStock .positionQuote span+span {color:#382f2d}
+.positionStock .positionValueLabel {margin:37px 20px 0;font-size:.9375rem;font-weight:700;text-decoration:underline}
+.positionStock .positionValue {margin:13px 20px 0;font-weight:300;font-size:1.875rem}
+.positionStock .positionStats {border:0;margin:33px 14px 0}
+.positionStock .positionStats div {border:none;padding:3px 6px 0}
+.positionStock .positionStats div:last-child {grid-column:1/-1}
+.positionStock .positionStats dt {text-transform:uppercase;font-size:.875rem;color:#413938;letter-spacing:-.016em}
+.positionStock .positionStats dd {font-size:1.125rem}
+.positionAsOf {font-size:.75rem;margin:10px 16px 13px}
+.positionTrade {width:calc(100% - 8px);margin:0 4px 8px;border-radius:25px;height:45px;background:#821d0d;color:white;font-size:1rem;font-weight:700;cursor:default}
+.positionStock h2 {background:#f2eeeb;padding:18px 16px 8px;letter-spacing:.012em;font-size:1.125rem;margin:0;border-bottom:1px solid #d7c5b4}
+.positionStock .positionFacts div {display:flex;align-items:center;min-height:46px;padding:6px 12px}
+.positionStock .positionFacts dt {color:#212127;font-weight:700}
+.positionStock .positionFacts dd {font-size:.875rem}
+@media(max-height:500px) { .positionsHead{position:static} .positionsPage:has(.positionsList){scroll-padding-top:calc(var(--top) + 48px)} }
+
+/* The recording clips the list at the level of the account navigation tray. */
+main.positionsPage:has(.positionsList) {
+  height:calc(100% - 59px - var(--safe));
+  padding-bottom:12px;
+  scroll-padding-bottom:12px;
+}
+#app:has(>main.positionsPage) {background:white}
+.positionsHead {padding-bottom:16px;margin-bottom:-7px}
+@media(max-height:560px){main.positionsPage:has(.positionsList){height:100%;padding-bottom:var(--safe)}}

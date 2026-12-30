@@ -53,7 +53,7 @@ with sync_playwright() as pw:
   go('group1')
   assert not e("/View all brokerage accounts|csv/i.test(document.body.innerText)")
   go('acct3');show()
-  assert loc('.allocation div b:last-child,.allocation div span').all_text_contents()==['$40.00','$80.01','$120.01']
+  assert loc('.allocation .positionAmount,.allocation .ivTotal b:last-child').all_text_contents()==['$40.00','$80.01','$120.01']
   go('back');go('menu');go('info34');show()
   assert loc('.brokerValue').text_content()=='$120.01'
   tap('[data-broker=portfolio]');show()
@@ -73,12 +73,12 @@ with sync_playwright() as pw:
   go('home')
   assert e("scenario.enabled && balanceCents(3)===5000")
   show()
-  tap('.scenarioEdit')
+  edit()
   assert loc('[name=factor]').input_value()=='5'
   fill('cash0','999')
   p.reload();go('home')
   assert e("scenario.enabled && balanceCents(3)===5000 && balanceCents(0)===825000")
-  tap('.scenarioEdit');tap('[data-scenario=reset]')
+  edit();tap('[data-scenario=reset]')
   p.reload();go('home')
   assert e("!scenario.enabled && balanceCents(3)===4812050")
   e("window.beforeSnapshot=JSON.stringify(checkingSnapshot)")
@@ -86,7 +86,7 @@ with sync_playwright() as pw:
   assert '$12,627.45' in loc('.scPreview').inner_text()
   tap('[data-scenario=apply]')
   assert e("amountFor([0,1,2])==='$12,627.45'")
-  tap('.scenarioEdit');assert loc('[name=cash0]').input_value()=='123.45'
+  edit();assert loc('[name=cash0]').input_value()=='123.45'
   tap('[data-scenario=apply]');go('hide');edit()
   assert loc('#scenarioEditor input').count()==0
   go('hide');assert loc('[name=cash0]').input_value()=='123.45'

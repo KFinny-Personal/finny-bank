@@ -28,7 +28,7 @@
 .launchMark>div {height:100%;width:83%;aspect-ratio:78/16;background:url(finny-preview-wordmark.svg?r=34) left center/190% 100% no-repeat;filter:brightness(0) invert(1)}
 .launchMark>div+div {width:72%;aspect-ratio:67/16;background-position:right center;background-size:221% 100%}
 #app .splash,#app main.localWelcome{
- background:radial-gradient(ellipse 24% 12% at 50% 88%,#ffca6275,transparent),linear-gradient(168deg,#462f50 0%,#673f5ae8 23%,#98566dda 43%,#d76868b0 58%,#ff805d38 69%,#4c233830 77%),var(--scene,url(landscape.svg)) center/cover no-repeat,linear-gradient(#aa6772 52%,#e88065 64%,#945260 82%,#ffb256 89%,#a26368);
+ background:linear-gradient(#462f50 0 var(--top),transparent calc(var(--top) + 115px)),radial-gradient(ellipse 24% 12% at 50% 88%,#ffca6275,transparent),linear-gradient(168deg,#462f50 0%,#673f5ae8 23%,#98566dda 43%,#d76868b0 58%,#ff805d38 69%,#4c233830 77%),var(--scene,url(landscape.svg)) center/cover no-repeat,linear-gradient(#aa6772 52%,#e88065 64%,#945260 82%,#ffb256 89%,#a26368);
  background-blend-mode:screen,normal,multiply,normal
 }
 .menuHeading {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
@@ -82,7 +82,15 @@ html:not(.personalStyle) .localWelcome .localShortcut span{letter-spacing:.14px}
 #app main.localWelcome {padding-top:calc(var(--top) + 5px);padding-bottom:max(8px,var(--safe));scroll-padding-top:var(--top)}
 #app main.localWelcome .localMark img {filter:brightness(0) invert(1)}
 @media (display-mode: standalone) {
-  body:not(:has(.localWelcome))::before {
-    content:"";position:fixed;inset:0 0 auto;height:var(--top);background:#39273e;pointer-events:none;z-index:100
+  /* The welcome sky and Accounts pattern extend unaltered to the top.
+     On secondary screens, soften the status area into the page below. */
+  #app:has(>main:not(.localWelcome,.dashboard)):not(:has(>.splash))::before {
+    content:"";
+    position:absolute;
+    inset:0 0 auto;
+    height:var(--top);
+    background:linear-gradient(#0009 0%,#0008 60%,transparent 96%);
+    pointer-events:none;
+    z-index:100;
   }
 }

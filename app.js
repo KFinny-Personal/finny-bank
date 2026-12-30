@@ -66,7 +66,7 @@ function openHistory() {
   tx=checkingSnapshot.rows.map(([acct,row,day,label,cents])=>{
     const amount=cents/100;
     const raw=[day,label,amount.toFixed(2),"","Posted"];
-    return [escapeText(label),amount,"receipt-text",mapping[acct-1],day,"Posted",{acct,row,cents,raw}];
+    return [escapeText(label),amount,"receipt-text",mapping[acct-1],escapeText(day),"Posted",{acct,row,cents,raw}];
   });
   page=tab="home";
   render("fade");
@@ -222,7 +222,8 @@ function noticeCount(key) {
   return Number.isInteger(count) && count>0 ? '<b class="noticeCount" aria-hidden="true">'+count+'</b>' : "";
 }
 function alertsButton() {
-  return button("info9", '<svg aria-hidden="true" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M11 1.5v1.3M4.8 9a6.2 6.2 0 0 1 12.4 0c0 3.8.7 5.1 2 6.6.45.55.09 1.4-.65 1.4H3.45c-.74 0-1.1-.85-.65-1.4 1.3-1.5 2-2.8 2-6.6ZM8.9 19a2.23 2.23 0 0 0 4.2 0"/></svg>' + (["home","menu","explore","info37","info36"].includes(page) ? noticeCount("alerts") : ""), "icon", 'aria-label="Alerts from sample preview' + (["home","menu","explore","info37","info36"].includes(page) && Number.isInteger(profile?.notices?.alerts) ? ', ' + profile.notices.alerts : '') + '"');
+  const withBadge=["home","menu","explore","info37","info36","acct3","holdings"].includes(page)||/^position[0-9]+$/.test(page);
+  return button("info9", '<svg aria-hidden="true" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M11 1.5v1.3M4.8 9a6.2 6.2 0 0 1 12.4 0c0 3.8.7 5.1 2 6.6.45.55.09 1.4-.65 1.4H3.45c-.74 0-1.1-.85-.65-1.4 1.3-1.5 2-2.8 2-6.6ZM8.9 19a2.23 2.23 0 0 0 4.2 0"/></svg>' + (withBadge ? noticeCount("alerts") : ""), "icon", 'aria-label="Alerts from sample preview' + (withBadge && Number.isInteger(profile?.notices?.alerts) ? ', ' + profile.notices.alerts : '') + '"');
 }
 function helpBubble() {
   return '<svg viewBox="0 0 30 30"><path fill="none" stroke="white" stroke-width="4" stroke-linecap="round" d="M8 10h13M8 18h10M8 18v3l3-3"/></svg>';
@@ -316,6 +317,10 @@ function checkingActivity(entries, id) {
     (t) => !ledgerFilter || (ledgerFilter === 1 ? t[1] > 0 : t[1] < 0),
   );
   const options = ["All", "Money in", "Money out"];
+  const recent = visible.slice(0, 30);
+  const count = recent.length
+    ? `Showing ${recent.length} of ${visible.length}${ledgerFilter ? " matching" : ""} transaction${visible.length === 1 ? "" : "s"}`
+    : "No transactions match this filter.";
   return (
     '<div class="actions"><strong>Transactions</strong>' +
     iconBtn("info10", "info", "App guide") +
@@ -328,8 +333,8 @@ function checkingActivity(entries, id) {
       `aria-label="Filter: ${options[ledgerFilter]}. Show ${options[(ledgerFilter + 1) % 3].toLowerCase()}"`,
     ) +
     '</div><div class="entries">' +
-    visible.slice(0, 6).map(ledgerEntry).join("") +
-    "</div>" +
+    recent.map(ledgerEntry).join("") +
+    '<p class="ledgerCount" role="status">' + count + "</p></div>" +
     button(
       "more" + id,
       "See all transactions " + i("chevron-right"),
@@ -348,21 +353,39 @@ function shortcuts() {
 }
 function receipt(t) {
   const [name, amount, , id, day, status, source] = t;
-  const [kind,merchant]=name.split(" · ");
-  const method=merchant ? "Card" : "";
+  // A description prefix is not proof of a payment method or a merchant.
+  const split = name.indexOf(" · ");
+  const kind = split > 0 ? name.slice(0, split) : "";
+  const title = kind ? name.slice(split + 3) || name : name;
+  const direction = amount > 0 ? "Money in" : amount < 0 ? "Money out" : "No change";
+  const check = source.raw[3];
+  const account = entriesFor(id);
+  const sameDay = day ? account.filter(row => row[4] === day) : [];
+  const daily = sameDay.length ? `
+    <p>${accounts[id]} · ${day}</p>
+    <dl class="receiptActivity">
+      <div><dt>Money in</dt><dd>${net(sameDay.filter(row => row[1] > 0))}</dd></div>
+      <div><dt>Money out</dt><dd>${net(sameDay.filter(row => row[1] < 0))}</dd></div>
+      <div><dt>Net activity</dt><dd>${net(sameDay)}</dd></div>
+    </dl>` : "<p>Daily activity unavailable.</p>";
   return `<div class="receipt detail ${amount > 0 ? "credit" : "debit"}">
-    <div class="who">${merchant||kind}</div>
+    <div class="who">${title || "Transaction"}</div>
     <div class="total">${price(amount)}</div>
-    <div class="meta">${day} · ${status}<br>${accounts[id]}</div>
-    <section class="merchant"><h2>Merchant info</h2><div class="line">${merchant || "Merchant unavailable"}</div></section>
+    <div class="meta">${[day, status].filter(Boolean).join(" · ")}<br>${accounts[id]}</div>
+    <section class="merchant"><h2>Transaction info</h2>
+      <div class="line">${direction}</div>
+      ${kind ? '<div class="line category">' + kind + '</div>' : ""}
+    </section>
     <h2>Additional details</h2><div class="facts">
-    ${method?'<div><b>Method</b>'+method+'</div>':''}
-    <div><b>Category</b>${amount>0?"Money in":"Money out"}</div>
-    <div><b>Transaction description</b>${name}</div></div>
+    <div><b>Position in account history</b>Transaction ${account.indexOf(t) + 1} of ${account.length}</div>
+    ${sameDay.length ? `<div><b>Activity on ${day}</b>${sameDay.length} transaction${sameDay.length === 1 ? "" : "s"} on this account</div>` : ""}
+    ${check ? '<div><b>Check number</b>' + (hide ? "••••" : escapeText(check)) + '</div>' : ""}
+    <div><b>Transaction description</b>${name || "Unavailable"}</div></div>
     <details class="help"><summary>${i("info")}More details ${i("chevron-down")}</summary>
-    <p>${accounts[id]}<br>${day} · ${status}</p>
-    ${source.raw[3] ? "<p>Check number "+escapeText(source.raw[3])+"</p>" : ""}</details>
-    <details class="explain"><summary>What is this charge?</summary><p>Review the posted date and description above. Some descriptions are shortened for privacy.</p></details></div>`;
+    ${daily}</details>
+    <details class="explain"><summary>What is this ${amount > 0 ? "credit" : amount < 0 ? "charge" : "entry"}?</summary>
+      <p>Compare the amount, date and description with your records. Open More details for the net change from the transactions listed for this day. What-if balance edits leave that activity unchanged.</p>
+    </details></div>`;
 }
 function summary(id) {
   const items = entriesFor(id);
@@ -544,6 +567,7 @@ function screen() {
 function saveView() {
   return {
     ledgerFilter,
+    investment:investmentUI.save(app.querySelector(":scope > main")),
     datesOpen: Boolean(app.querySelector(".cashPath details[open]")),
     subaccounts: Boolean(app.querySelector(".accountCluster details[open]")),
   };
@@ -559,7 +583,7 @@ function render(mode = "forward", scroll = 0, view) {
   document.querySelector('meta[name="theme-color"]').content = start ? "#462f50" : "#eee9e5";
   if (start) app.innerHTML = welcome();
   else if(page==="acct3" && scenario.positions().length){
-    app.innerHTML='<main class="investmentPage">'+investmentOverview()+'</main>';
+    app.innerHTML='<main class="investmentPage">'+investmentUI.render()+'</main>'+bottomNav(tab);
   } else if(page==="holdings" || /^position[0-9]+$/.test(page)){
     app.innerHTML='<main class="positionsPage">'+positionsView(page==="holdings"?null:Number(page.slice(8)))+'</main>';
   }
@@ -641,10 +665,9 @@ function render(mode = "forward", scroll = 0, view) {
   if ((scenario.enabled || (scenario.isPortfolio && ["home","scenario","info34","info35"].includes(page))) && /^(home|scenario|acct\d+|tx\d+|more\d+|activity|search|info34|info35)$/.test(page)) {
     const bar=main.querySelector(".bar,.brokerBar");
     const target=bar?.querySelector(".tag,.quickHelp,.brokerBar small");
-    if(target) target.outerHTML=root
-      ? button("scenario",'<span class="scenarioBadge">What-if</span>',"scenarioEdit",'aria-label="Edit What-if balances"')
-      : '<span class="scenarioBadge">What-if</span>';
+    if(target) target.outerHTML='<span class="scenarioBadge">What-if</span>';
   }
+  if (main.classList.contains("investmentPage")) investmentUI.init(main,view?.investment);
   if (view?.datesOpen) main.querySelector(".cashPath details")?.setAttribute("open","");
   if (root && keepOpen) main.querySelector(".accountCluster details")?.setAttribute("open","");
   // Follow native scrolling in both directions, including a restored offset.
@@ -779,12 +802,12 @@ function go(a, fromTab = false, interactive = false) {
       !interactive &&
       !reduced &&
       !matchMedia("(prefers-reduced-motion:reduce)").matches &&
-      (outgoing.classList.contains("fromChecking") ||
+      (page==="holdings" || outgoing.classList.contains("fromChecking") ||
         (page.startsWith("acct") && prev.page === "home"));
     page = prev.page;
     panel = prev.panel;
     query = prev.query;
-    render("backward", prev.scroll, prev.view);
+    render(/^position[0-9]+$/.test(originPage) ? "update" : "backward", prev.scroll, prev.view);
     if (slide) slideOut(outgoing, scroll, 0, false);
     else if (!interactive) menuMotion.run(app,originMain,scroll,originPage,page,true,reduced);
     return;
@@ -896,16 +919,36 @@ function go(a, fromTab = false, interactive = false) {
   page = a;
   query = "";
   render();
-  if(/^acct/.test(page) && originPage==="home" && !reduced && !matchMedia("(prefers-reduced-motion:reduce)").matches) {
+  const portfolioSlide = page==="holdings" || /^position[0-9]+$/.test(page);
+  if((portfolioSlide || (/^acct/.test(page) && originPage==="home")) && !reduced && !matchMedia("(prefers-reduced-motion:reduce)").matches) {
     const under=document.createElement("div");
     under.className="swipeUnder";
     under.inert=true;under.setAttribute("aria-hidden","true");
     under.style.cssText="position:absolute;inset:0;pointer-events:none;overflow:hidden;background:black";
+    if(portfolioSlide) {
+      const incoming=app.querySelector(":scope > main");
+      incoming.classList.remove("forward");
+      // Timed offsets from the 430 px portrait recording, expressed as viewport fractions.
+      const offsets=[[0,430],[50,266],[67,212],[83,167],[100,130],[117,101],[133,77],[150,59],[167,45],[183,34],[200,25],[217,19],[233,14],[250,10],[267,8],[283,5],[300,4],[317,3],[333,2],[367,1],[433,0]];
+      if(page==="holdings") {
+        incoming.animate(offsets.map(([t,x])=>({offset:t/433,transform:"translateX("+x/4.3+"%)"})),433);
+      } else {
+        const rise=[[0,932],[17,812],[33,720],[50,610],[67,513],[83,419],[100,348],[117,280],[133,225],[150,181],[183,112],[217,70],[250,42],[300,19],[350,9],[400,4],[450,0]];
+        incoming.animate(rise.map(([t,y])=>({offset:t/450,transform:"translateY("+y/9.32+"%)"})),450);
+      }
+      const rows=incoming.querySelector(".positionRows");
+      if(rows) {
+        rows.inert=true;
+        const reveal=rows.animate([{opacity:0},{opacity:1}],{delay:340,duration:168,fill:"backwards",easing:"ease-out"});
+        reveal.onfinish=reveal.oncancel=()=>{ rows.inert=false; };
+      }
+    }
     under.append(originMain);
     app.prepend(under);
     originMain.scrollTop=scroll;
-    originMain.animate([{transform:"translateX(0)",opacity:1},{transform:"translateX(-25%)",opacity:.78}],
-      {duration:340,easing:"cubic-bezier(.14,.72,.24,1)"}).finished.then(()=>under.remove(),()=>under.remove());
+    const modal=/^position[0-9]+$/.test(page);
+    originMain.animate([{transform:"translateX(0)",opacity:1},{transform:modal?"none":"translateX(-25%)",opacity:.78}],
+      {duration:modal?450:portfolioSlide?433:340,easing:"cubic-bezier(.14,.72,.24,1)"}).finished.then(()=>under.remove(),()=>under.remove());
   }
   if(page==="info34") brokerEnter(app.querySelector("main"),originMain,scroll);
   else menuMotion.run(app,originMain,scroll,originPage,page,false,reduced);
@@ -915,6 +958,11 @@ app.onclick = (e) => {
   if (!b) return;
   const positionIndex = b.dataset.positionIndex;
   go(b.dataset.go, !!b.closest("nav"));
+  if (page==="holdings" && b.matches(".ivSearchHoldings,.ivFilterHoldings")) {
+    const control=app.querySelector(":scope > main .positionsTools "+(b.matches(".ivSearchHoldings")?"input":"select"));
+    control?.focus({preventScroll:true});
+    try { control?.showPicker?.(); } catch { /* Keyboard selection remains available. */ }
+  }
   if (positionIndex !== undefined && page==="scenario" && !hide) {
     const stocks=app.querySelector('#scenarioEditor [name=mode][value=stocks]');
     if(!stocks.checked) stocks.click();

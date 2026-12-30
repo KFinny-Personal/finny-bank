@@ -15,7 +15,7 @@ FIXTURE = """const checkingSnapshot = {
   rows: [[1,2,'01/02/2026','PURCHASE · SYNTHETIC',-333],[2,2,'01/01/2026','TRANSFER',111]]
 };"""
 ASSETS = set("""/ /index.html /manifest.webmanifest /finny-preview-180.png /finny-preview-192.png /finny-preview-512.png
-/finny-preview-wordmark.svg /positions.js /positions.css /positions-data.js /overview.js /overview.css /subaccounts.css /landscape.svg /lato-400.woff2 /lato-600.woff2 /lato-700.woff2
+/finny-preview-wordmark.svg /positions.js /positions.css /positions-data.js /overview.js /overview.css /breakdown.css /breakdown.js /lato-300.woff2 /subaccounts.css /landscape.svg /lato-400.woff2 /lato-600.woff2 /lato-700.woff2
 /app.css /app.js /icons.js /portfolio.css /menu.css /menu.js /deposit.js /deposit.css
 /appearance.js /launch.css /explore.js /explore.css /market.js /market.css /motion.js
 /support.css /support.js /broker.js /broker.css /security.js /security.css /worth.js
@@ -38,6 +38,8 @@ def exercise(name, extended=False):
     def intercept(route):
         u = urlsplit(route.request.url)
         if u[:2] == BASE[:2] and route.request.method == "GET":
+            if u.path == "/positions-data.js":
+                return route.fulfill(status=200, content_type="application/javascript", body="const portfolioSeed=[];")
             if u.path == "/checking.js":
                 replaced.append(True)
                 return route.fulfill(status=200, content_type="application/javascript; charset=utf-8", body=fixture)

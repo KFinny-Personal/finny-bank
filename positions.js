@@ -21,11 +21,6 @@ const positionsView = (() => {
     ["Unrealized", changeText(item, item.gainCents)],
     ["Shares", quantity(item.shares)]
   ];
-  const bar = () => '<div class="positionsBar">' +
-    button("back", i("arrow-left"), "positionsBack", 'aria-label="Back"') +
-    button("search", i("search") + "Need help?", "positionsHelp") +
-    '<span class="scenarioBadge">What-if</span>' +
-    button("exit", "Sign off", "positionsExit") + '</div>';
   const edit = index => button("scenario", "Edit What-if balances", "brokerEdit",
     Number.isInteger(index) ? 'data-position-index="' + index + '"' : "");
 
@@ -39,37 +34,43 @@ const positionsView = (() => {
       matches.sort((a,b) => (panel === 2 ? -1 : 1) * (a.item.cents - b.item.cents));
     if (!matches.length) return '<p role="status">' +
       (items.length ? 'No matching holdings. Try another symbol or name.' : 'Holdings unavailable.') + '</p>';
-    return matches.map(({item, index}) => {
-      const value = '<span class="positionAmount">' + currency(item.cents) + '</span>';
-      if (item.kind === "cash") return button("position" + index, '<strong>' +
-        escapeText(item.name || item.symbol || "Cash") + '</strong>' + value, "positionCash");
-      return button("position" + index,
-        '<span class="positionIdentity"><strong>' + escapeText(item.symbol) + '</strong>' +
-        '<span>' + escapeText(item.name) + '</span>Stock</span>' +
-        '<span class="positionFigures">' + value + metrics(item).map(([label, text]) =>
-          '<span>' + label + ' <b>' + text + '</b></span>').join("") + '</span>', "positionRow");
-    }).join("");
+    return matches.map(({item, index}) => row(item, index)).join("");
+  }
+
+  function row(item, index) {
+    const value = '<span class="positionAmount">' + currency(item.cents) + '</span>';
+    if (item.kind === "cash") return button("position" + index, '<span><strong>' +
+      "Cash/Cash Alt" + '</strong><small>Cash/Cash Alternative</small></span>' + value, "positionCash");
+    return button("position" + index,
+      '<span class="positionIdentity"><strong>' + escapeText(item.symbol) + '</strong>' +
+      '<span>' + escapeText(item.name) + '</span>Stock</span>' +
+      '<span class="positionFigures">' + value + metrics(item).map(([label, text]) =>
+        '<span>' + label + ' <b>' + text + '</b></span>').join("") + '</span>', "positionRow");
   }
 
   function list(items) {
     const options = sortLabels.map((label, index) =>
       '<option' + (index === panel ? " selected" : "") + '>' + label + '</option>').join("");
-    return '<div class="positionsList"><h1>All holdings</h1><div>Finny Bank brokerage account</div>' +
-      '<div class="positionsTools"><label>' + i("search") +
-      '<input type="search" placeholder="Symbol or name" aria-label="Search by symbol or name" ' +
+    return '<div class="positionsList"><div class="positionsHead"><h1>All holdings</h1><div>Finny Bank brokerage account</div>' +
+      '<div class="positionsTools"><label><svg aria-hidden="true" viewBox="0 0 25 25" fill="none" stroke="currentColor">' +
+      '<circle cx="9" cy="9" r="6.75"/><path d="m14 14 9 9" stroke-width="2" stroke-linecap="round"/></svg>' +
+      '<input type="search" placeholder="Search symbol or company" aria-label="Search by symbol or name" ' +
       'autocomplete="off" autocapitalize="off" spellcheck="false" value="' +
       escapeText(query).replaceAll('"', '&quot;') + '"></label>' +
-      '<label class="positionSort"><span>Sort</span><select aria-label="Sort holdings">' +
-      options + '</select></label></div><div class="positionRows">' + rows(items) + '</div>' +
-      edit() + '</div>';
+      '<label class="positionSort"><svg aria-hidden="true" viewBox="0 0 12 12" fill="none" stroke="currentColor">' +
+      '<path d="M0 3h3m3 0h6M0 9h6m3 0h3"/><circle cx="4.5" cy="3" r="1.5"/>' +
+      '<circle cx="7.5" cy="9" r="1.5"/></svg><span>Filter</span><select aria-label="Filter and sort holdings">' +
+      options + '</select></label></div></div><div class="positionRows">' + rows(items) + '</div>' +
+      button('back','Back to portfolio','brokerEdit') + '</div>';
   }
 
   function updateList(event) {
     const tools = event.target.closest(".positionsTools");
     if (!tools || (event.type === "change") !== event.target.matches("select")) return;
+    tools.closest("main").scrollTop=0;
     query = tools.querySelector("input").value;
     panel = tools.querySelector("select").selectedIndex;
-    tools.parentElement.querySelector(".positionRows").innerHTML = rows(scenario.positions());
+    tools.closest(".positionsList").querySelector(".positionRows").innerHTML = rows(scenario.positions());
   }
   document.addEventListener("input", updateList);
   document.addEventListener("change", updateList);
@@ -87,21 +88,27 @@ const positionsView = (() => {
       currency(item.cents) + '</div><dl class="positionFacts">' +
       fields([account, ["Type", "Cash"], ["Balance history", "Unavailable"]]) +
       '</dl>' + edit(index) + '</div>';
-    return '<div class="positionDetail"><h1>' + escapeText(item.symbol) + '</h1>' +
+    const cost=currency(basis(item, item.gainCents));
+    return '<div class="positionDetail positionStock"><h1>' + escapeText(item.symbol) + '</h1>' +
       '<div class="positionQuote"><span>' + escapeText(item.name) + '</span>' +
-      '<span>Last price ' + currency(item.priceCents) + '</span></div>' +
-      '<div class="positionValueLabel">Unrealized Gain/Loss</div><div class="positionValue">' +
+      '<span>' + currency(item.priceCents) + '</span></div>' +
+      '<div class="positionValueLabel">Unrealized Gain/Loss:</div><div class="positionValue">' +
       changeText(item, item.gainCents) + '</div>' +
       '<dl class="positionStats">' + fields([
-        ["Total cost", currency(basis(item, item.gainCents))], ["Market value", currency(item.cents)],
-        ["Today’s change", changeText(item, item.dayCents)], ["Shares", quantity(item.shares)]
-      ]) + '</dl><h2>Holding details</h2><dl class="positionFacts">' + fields([
-        account, ["Type", "Stock"], ["Symbol", escapeText(item.symbol)], ["Price history", "Unavailable"]
+        ["Total cost", cost], ["Market value", currency(item.cents)],
+        ["Today’s change", changeText(item, item.dayCents)]
+      ]) + '</dl><div class="positionAsOf">Snapshot · Live pricing unavailable</div>' +
+      '<button class="positionTrade" disabled>Trade</button><h2>Details</h2>' +
+      '<dl class="positionFacts">' + fields([
+        ["Trade Date","Unavailable"],account,["Shares",quantity(item.shares)],["Trade Price","Unavailable"],
+        ["Original Cost","Unavailable"],["Cost Basis",cost],["Dividend","Unavailable"],["Price history","Unavailable"]
       ]) + '</dl>' + edit(index) + '</div>';
   }
 
-  return function positionsView(index = null) {
+  function positionsView(index = null) {
     const items = scenario.positions();
-    return bar() + (index === null ? list(items) : detail(items[index], index));
-  };
+    return brokerageHeader(index!==null) + (index === null ? list(items) : detail(items[index], index));
+  }
+  positionsView.row = row;
+  return positionsView;
 })();

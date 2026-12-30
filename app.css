@@ -1937,6 +1937,17 @@ nav .lucide-house path:last-child { fill: #ecebea; stroke: #ecebea; }
 .record .receipt .help svg:first-child { color: #633574; margin-right: 16px; }
 .record .receipt .help svg:last-child { margin-left: auto; width: 16px; }
 .record .receipt .help[open] svg:last-child { transform: rotate(180deg); }
+.record .receipt .receiptActivity { padding: 0 0 12px; border: 0; background: none; margin: 0; }
+.record .receipt .receiptActivity > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid #e9e5e1;
+}
+.record .receipt .receiptActivity dd { text-align: right; font-variant-numeric: tabular-nums; }
+.record .receipt .receiptActivity > div:last-child { font-weight: 600; }
 .record .receipt .explain summary { justify-content: center; color: #51418c; margin-top: 14px; }
 
 #app .checking header { min-height: 38px; padding: 13px 16px 0; }
@@ -1961,6 +1972,7 @@ nav .lucide-house path:last-child { fill: #ecebea; stroke: #ecebea; }
 .checking .actions button { font-size: 15px; gap: 4px; padding-inline: 4px; min-height: 44px; min-width: 44px; }
 .checking .actions svg { width: 16px; height: 16px; }
 #app .checking .sheet > .entries { margin: 0; padding: 0 16px 30px; }
+.checking .ledgerCount { margin: 20px 0 0; font-size: .875rem; text-align: center; }
 #app .checking .ledger {
   display: flex;
   justify-content: space-between;
@@ -2364,7 +2376,7 @@ nav button svg { width: 24px; height: 24px; stroke-width: 1.7; }
   .dashboard .summary span:first-child em {font-size:15px;}
 }
 nav.bottom-nav {
-  bottom: max(10px, calc(var(--safe) - 10px));
+  bottom: max(10px, calc(var(--safe) - 6px));
   left: clamp(7px, 50% - 195px, 20px);
   right: clamp(7px, 50% - 195px, 20px);
   display: grid;
@@ -2570,9 +2582,8 @@ nav.bottom-nav button:disabled span{font-size:10.5px}
 @media(max-width:365px){.localWelcome .localField {font-size:13px;gap:4px}.localWelcome .localPanel .localField svg{width:16px}}
 
 nav.bottom-nav { padding: 4px clamp(5px, 50% - 186.25px, 8.75px); }
-nav.bottom-nav button { min-height:54px; padding:0; gap:0; line-height:1.1; }
-nav.bottom-nav button svg { width:26px; height:26px; flex:none; transform:translateY(-4px); overflow:visible; }
-nav.bottom-nav button span { transform:translateY(-2px); }
+nav.bottom-nav button { min-height:54px; padding:1px 0 0; gap:0; line-height:1.1; }
+nav.bottom-nav button svg { width:26px; height:26px; flex:none; overflow:visible; }
 nav.bottom-nav button:disabled span { font-size:inherit; width:49px; }
 nav.bottom-nav button[aria-current] { box-shadow: 3.75px 0 #ecebea, -3.75px 0 #ecebea; }
 .dashboard .bar .exit { min-width:54px; }
@@ -2606,7 +2617,7 @@ nav.bottom-nav button[aria-current] { box-shadow: 3.75px 0 #ecebea, -3.75px 0 #e
 .dashboard:has(.isOpen) .sheet {background:white}
 .dashboard .bar .exit {padding-right:5px}
 .dashboard .accountCluster {box-shadow:0 8px 16px #3025261c}
-#app:has(nav.bottom-nav)::after {content:"";position:absolute;inset:auto 0 0;height:calc(72px + max(10px,var(--safe) - 10px));background:linear-gradient(120deg,#f3efed,#e5dcd6);border-top:1px solid #ddd5cf;z-index:3;pointer-events:none}
+#app:has(nav.bottom-nav)::after {content:"";position:absolute;inset:auto 0 0;height:calc(72px + max(10px,var(--safe) - 6px));background:linear-gradient(120deg,#f3efed,#e5dcd6);border-top:1px solid #ddd5cf;z-index:3;pointer-events:none}
 nav.bottom-nav:after {content:"";position:absolute;inset:0;background:#fff;border:1px solid #d1c9c4;border-radius:inherit;z-index:-1;pointer-events:none}
 nav.bottom-nav button[aria-current] {color:#ba302d;background:#f2eded;box-shadow:3.75px 0 #f2eded,-3.75px 0 #f2eded}
 
@@ -2621,8 +2632,6 @@ nav.bottom-nav button[aria-current] {color:#ba302d;background:#f2eded;box-shadow
 .dashboard .search span svg path {stroke-width:5px}
 .dashboard .search:before {box-shadow: inset 0 0 0 1px #e3dfdc}
 .dashboard .search > svg {color:#9e9492}
-nav.bottom-nav button svg {transform:translateY(1px)}
-nav.bottom-nav button span {transform:translateY(1px)}
 nav.bottom-nav button {font-weight:400}
 nav.bottom-nav button[aria-current] {font-weight:600}
 .dashboard .products .illustrated svg {height:32px}
@@ -2630,7 +2639,6 @@ nav.bottom-nav button[aria-current] {font-weight:600}
 .dashboard .products .between button {font-weight:600}
 .dashboard .products .between strong {font-weight:600}
 .dashboard .group.isOpen .summary {box-shadow:0 3px 9px #34262116}
-.dashboard:not(.compact) .bar::before {content:"";position:absolute;inset:0 0 auto;height:var(--top);background:linear-gradient(110deg,#f1edea,#ddd5ce);border-bottom:1px solid #34262110;pointer-events:none}
 .dashboard {background-size:224px 224px,224px 224px,100% 100%;background-position:36px 59px,36px 59px,0 0}
 
 .dashboard,nav.bottom-nav {-webkit-font-smoothing:antialiased}
@@ -2747,6 +2755,4 @@ nav.bottom-nav {z-index:5}
   body:not(.still) nav.bottom-nav [aria-current=page]{animation:selectTab .32s ease-out}
   @keyframes selectTab{0%{scale:1.1 1}100%{scale:1}}
 }
-nav.bottom-nav button[data-go="payments"] span {width:min(49px,100%);line-height:1.1}
-nav.bottom-nav button[data-go="payments"] span {transform:translateY(-2px);line-height:1.02}
-nav.bottom-nav button[data-go="payments"] svg {transform:translateY(-2px)}
+nav.bottom-nav button[data-go="payments"] span {width:min(49px,100%);line-height:1.1;text-align:center}

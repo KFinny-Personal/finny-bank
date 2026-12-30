@@ -20,6 +20,8 @@ with sync_playwright() as pw:
    obj.evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})")
    obj.tap()
   def go(k):tap('[data-go="'+k+'"]')
+  def edit():
+   go('menu');go('scenario')
   def enter():
    e("document.documentElement.style.cssText='--top:59px;--safe:34px'")
    p.locator('.primary').wait_for()
@@ -54,7 +56,7 @@ with sync_playwright() as pw:
   assert p.locator('.subPosition').count()==12
   go('acct3')
   check(base)
-  go('holdings')
+  tap('.ivAll')
   assert p.locator('.positionRow').count()==11
   for k in range(12):
    go('position'+str(k))
@@ -66,7 +68,7 @@ with sync_playwright() as pw:
   assert e("document.activeElement===document.querySelectorAll('.scStock [name=value]')[11]")
   expected=base.copy()
   for k in range(12):
-   if k:tap('.scenarioEdit')
+   if k:edit()
    field=p.locator('.scStock [name=value]').nth(k)
    expected[k]+=k+1
    field.fill(f'{expected[k]/100:.2f}')
@@ -75,20 +77,20 @@ with sync_playwright() as pw:
   p.reload()
   enter()
   check(expected)
-  tap('.scenarioEdit');tap('[data-scenario=reset]')
+  edit();tap('[data-scenario=reset]')
   check(base)
   for target in ('0','1000.01'):
-   tap('.scenarioEdit');mode('target');p.locator('[name=target]').fill(target);apply()
+   edit();mode('target');p.locator('[name=target]').fill(target);apply()
    assert e("balanceCents(3)") == round(float(target)*100)
-   tap('.scenarioEdit');mode('stocks');mode('factor');tap('[data-factor="5"]');apply()
+   edit();mode('stocks');mode('factor');tap('[data-factor="5"]');apply()
    check(base)
   for f in (7,7,5):
-   tap('.scenarioEdit');mode('factor');tap('[data-factor="'+str(f)+'"]');apply()
+   edit();mode('factor');tap('[data-factor="'+str(f)+'"]');apply()
    check([x//5*f for x in base])
   go('menu');go('info34');tap('[data-broker=portfolio]')
   assert p.locator('.subPosition').count()==12
   check(base)
-  go('home');tap('.scenarioEdit');tap('[data-scenario=reset]')
+  go('home');edit();tap('[data-scenario=reset]')
   assert not errors,errors
   print(engine.name,'passed status inset, 12 detail views, all individual edits, reload, reset, 0 and fractional targets, stable weights, 7/7/5 and Household View',flush=True)
   b.close()
