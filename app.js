@@ -14,7 +14,7 @@ const net = items => price(items.reduce((sum,t)=>sum+t[6].cents,0)/100);
 const period="Checking activity";
 // Same illustrative amounts as the original public preview, in integer cents.
 // Never infer an account balance by summing posted activity.
-const sampleBalances=Object.freeze([139721274,45958421,711732,186391427,64436602]);
+const sampleBalances=Object.freeze([139721274,45958421,711732,186391427,30101]);
 let historyKey = location.hash.startsWith("#history=") ? location.hash.slice(9) : null;
 if (historyKey !== null) history.replaceState(null, "", location.pathname + location.search);
 async function openExport() {
