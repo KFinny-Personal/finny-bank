@@ -1,4 +1,4 @@
-.localMark img,.launchMark img {width:min(184px,55vw);display:block;filter:brightness(0) invert(1)}
+.launchMark img {width:min(184px,55vw);display:block;filter:brightness(0) invert(1)}
 #app .splash,#app main.localWelcome{
  background:linear-gradient(160deg,#452e50 0%,#693f5aef 24%,#8b5064ea 43%,#cb676bb0 60%,#ea7a5530 79%,#4c233852 100%),var(--scene,url(landscape.svg)) center/cover no-repeat,#9e656d;
  background-blend-mode:normal,multiply,normal
@@ -25,7 +25,7 @@
  @keyframes tabAppear{from{opacity:.25;transform:translateY(6px)}to{opacity:1;transform:none}}
 }
 .launchMark {align-content:center;gap:5%}
-.launchMark>div {height:100%;width:83%;aspect-ratio:78/16;background:url(finny-bank.svg) left center/190% 100% no-repeat;filter:brightness(0) invert(1)}
+.launchMark>div {height:100%;width:83%;aspect-ratio:78/16;background:url(finny-wordmark.svg?r=32) left center/190% 100% no-repeat;filter:brightness(0) invert(1)}
 .launchMark>div+div {width:72%;aspect-ratio:67/16;background-position:right center;background-size:221% 100%}
 #app .splash,#app main.localWelcome{
  background:radial-gradient(ellipse 24% 12% at 50% 88%,#ffca6275,transparent),linear-gradient(168deg,#462f50 0%,#673f5ae8 23%,#98566dda 43%,#d76868b0 58%,#ff805d38 69%,#4c233830 77%),var(--scene,url(landscape.svg)) center/cover no-repeat,linear-gradient(#aa6772 52%,#e88065 64%,#945260 82%,#ffb256 89%,#a26368);
@@ -57,12 +57,10 @@ main.menuPage{background:linear-gradient(176deg,#f8f7f6,#ede7e2 190px)}
 :is(.menuPage,.supportPage,.explorePage,.marketPage) .quickHelp span {transform:translate(0,2px)}
 .menuPage .menuItem:not(.menuLegal)::after {background:#c6c6cd;transform:scaleY(.5)}
 .menuPage .menuProfile svg {stroke-width:1}
-#app .localMark img {height:auto;transform:translateY(-3px)}
 #app .menuPage .menuLegal {gap:7px}
 #app .menuPage .menuItem svg {flex:none}
 .menuPage .menuFeedback {margin-bottom:40px}
 .personalStyle,.personalStyle .tag {font-family:Localsans,Lato,sans-serif}
-#app .localMark img {transform:translateY(2px);width:min(188px,56vw);margin-left:-2px}
 #app .localWelcome #welcomeGreeting {transform:translateY(7px);font-size:27px}
 #app .localWelcome .localShortcuts {transform:translateY(1px)}
 

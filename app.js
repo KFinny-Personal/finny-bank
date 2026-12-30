@@ -11,7 +11,10 @@ let profile=null, tx=[], accounts=[];
 const escapeText = value => String(value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
 const entriesFor = id => tx.filter(t=>t[3]===id);
 const net = items => price(items.reduce((sum,t)=>sum+t[6].cents,0)/100);
-const period="Imported checking history";
+const period="Checking activity";
+// Same illustrative amounts as the original public preview, in integer cents.
+// Never infer an account balance by summing posted activity.
+const sampleBalances=Object.freeze([825000,1215400,35000,4812050,21525]);
 let historyKey = location.hash.startsWith("#history=") ? location.hash.slice(9) : null;
 if (historyKey !== null) history.replaceState(null, "", location.pathname + location.search);
 async function openExport() {
@@ -37,7 +40,7 @@ async function openExport() {
       mapped[r.acct-1]??(4+r.acct),escapeText(r.raw[0]),escapeText(r.raw[4]),r]);
     if(!rows.length)throw Error();
     profile={credit:data.creditSnapshot,notices:data.noticeCounts,names:labels,groups:data.groups.map(escapeText),values:data.values,mapping:mapped};
-    accounts=labels.concat(["Checking.csv","Checking-2.csv"]);
+    accounts=labels.concat(["Personal checking","Business checking"]);
     tx=rows;
     page=tab="home";
     render("fade");
@@ -58,7 +61,7 @@ function openHistory() {
   const mapping=[1,0];
   accounts=checkingSnapshot.names.map(escapeText);
   profile={names:accounts, groups:["Business Accounts","Personal Accounts"],
-    values:checkingSnapshot.values, mapping, notices:{alerts:6,help:4}};
+    values:sampleBalances.map((fallback,id)=>checkingSnapshot.values[id]??fallback), preview:true, mapping, notices:{alerts:6,help:4}};
   tx=checkingSnapshot.rows.map(([acct,row,day,label,cents])=>{
     const amount=cents/100;
     const raw=[day,label,amount.toFixed(2),"","Posted"];
@@ -87,25 +90,33 @@ function snapshotRow(id,staticView=false) {
   if(staticView)return name+broker+"<h2>"+amountFor([id])+"</h2>"+label;
   return button("acct"+id,name+broker+'<strong>'+amountFor([id])+'</strong><small>'+label+(id===3?i('info'):'')+'</small>',"balanceRow");
 }
+function cashSubset(ids) {
+  if(!scenario.enabled || !ids.every(id=>id<3)) return ids;
+  const available=ids.filter(id=>Number.isSafeInteger(balanceCents(id)));
+  return available.length ? available : ids;
+}
 function cluster(name,ids){
-  return '<div class="accountCluster"><div class="clusterTitle"><b>'+name+'</b><b>'+amountFor(ids)+'</b></div>'+
-    ids.map(id=>snapshotRow(id)).join("")+(ids[0]===3?'<details><summary>Subaccounts</summary><p>No subaccount export loaded.</p></details>':"")+'</div>';
+  const shown=cashSubset(ids);
+  if(shown.length<ids.length) name+=" · Subtotal";
+  return '<div class="accountCluster"><div class="clusterTitle"><b>'+name+'</b><b>'+amountFor(shown)+'</b></div>'+
+    ids.map(id=>snapshotRow(id)).join("")+(ids[0]===3?'<details><summary>Subaccounts</summary><p>No subaccounts available.</p></details>':"")+'</div>';
 }
 function home() {
   const groups=[["Cash Accounts",[0,1,2],"Total available balance"],["Investments",[3],"Total account value"],["Credit",[4],"Total outstanding balance"]];
   return '<div class="scope">Business and Personal Accounts'+button("hide",hide?i("eye-off"):'<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor"><path d="M2 5h12M2 11h12"/><g fill="white"><circle cx="6" cy="5" r="1.5"/><circle cx="10" cy="11" r="1.5"/></g></svg>',"icon",'aria-label="'+(hide?"Show balances":"Hide balances")+'"')+'</div>'+
   groups.map(([title,ids,label],k)=>{
-    const open=expanded.has(k);
-    const summary=button("group"+k,'<span>'+i("chevron-down")+'<em>'+title+'</em><small>'+ids.length+' account'+(ids.length>1?"s":"")+'</small></span><span>'+amountFor(ids)+'<small>'+label+'</small></span>',"summary",'aria-expanded="'+open+'"');
+    const open=expanded.has(k),shown=cashSubset(ids);
+    if(shown.length<ids.length) label="Subtotal · "+shown.length+" of "+ids.length;
+    const summary=button("group"+k,'<span>'+i("chevron-down")+'<em>'+title+'</em><small>'+ids.length+' account'+(ids.length>1?"s":"")+'</small></span><span>'+amountFor(shown)+'<small>'+label+'</small></span>',"summary",'aria-expanded="'+open+'"');
     const rows=!open?"":k===0?cluster(profile.groups[0],[0])+cluster(profile.groups[1],[1,2]):k===1?
-      button("info34","View all brokerage accounts","brokerList")+cluster(profile.groups[1],[3]):cluster(profile.groups[1],[4]);
+      cluster(profile.groups[1],[3]):cluster(profile.groups[1],[4]);
     return '<section class="card group '+(open?"isOpen":k===0?"stack":"")+'">'+summary+rows+
       (open?button("group"+k,i("chevron-down"),"closeGroup",'aria-label="Collapse '+title+'"'):"")+'</section>';
   }).join("")+products()+creditCard()+historyLinks();
 }
 function creditCard() {
   const credit = profile.credit;
-  if (!credit) return button("infoCredit", '<span class="creditDial concealed"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M11 48 A26.5 26.5 0 1 1 49 48"/></svg><b>•••</b></span><span class="creditCopy"><strong>Credit score</strong><u>Credit Close-Up</u><span>Score hidden</span></span>',"card creditSnapshot");
+  if (!credit) return button("infoCredit", '<span class="creditDial concealed"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M11 48 A26.5 26.5 0 1 1 49 48"/></svg><b>•••</b></span><span class="creditCopy"><strong>Credit score</strong><u>Credit Close-Up</u><span>No report connected</span></span>',"card creditSnapshot");
   const heading = hide ? "Credit score" :
     "Your FICO<sup>®</sup> score is " + (credit.change < 0 ? "down " : "up ") +
     Math.abs(credit.change) + " points";
@@ -115,9 +126,8 @@ function creditCard() {
     <span class="creditCopy"><strong>${heading}</strong><u>Tap for details in Credit Close-Up</u><span>As of ${escapeText(credit.asOf)}</span></span>`, "card creditSnapshot");
 }
 function historyLinks() {
- return '<section class="card">'+row("activity","receipt-text","All CSV transactions")+
- [0,1].map(n=>row("acct"+(profile.mapping[n]??(5+n)),"book-open",n?"Checking-2.csv":"Checking.csv")).join("")+'</section>';
- }
+  return '<section class="card">'+row("activity","receipt-text","All transactions")+'</section>';
+}
 
 const tabs = [
   ["home", "house", "Accounts"],
@@ -166,12 +176,12 @@ function welcome() {
     button("info" + key, '<b>' + i(icon) + '</b><span>' + heading +
       i("arrow-up-right") + '</span><small>' + description + '</small>', "localShortcut");
   return `<main class="welcome localWelcome">
-    <div class="localMark"><img src="finny-bank.svg" alt="Finny Bank">
+    <div class="localMark"><img src="finny-wordmark.svg?r=32" width="200" height="22" alt="Finny Bank">
       <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
     </div>
     <h1 id="welcomeGreeting">${title}</h1>
     <section class="localPanel" aria-label="Finny Bank preview. No authentication.">
-      <div class="previewNotice" role="status">Public CSV history · No sign-in</div>
+      <div class="previewNotice" role="status">Finny Bank preview · No sign-in</div>
       <div class="localField userPreview" inert>
         <div><small>Username</small>${greeting().split(", ")[1].slice(0,3).toLowerCase()}*****</div>
         <svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -180,12 +190,12 @@ function welcome() {
       </div>
       <div class="localField passwordPreview" inert>Password <u>Show</u></div>
       <div class="savePreview" inert><b>${i("check")}</b>Save username</div>
-      ${button("home", "Open history", "primary")}
+      ${button("home", "Open accounts", "primary")}
       <div class="localLinks" inert><div>Sign on with a passkey</div><div>Forgot username or password?</div></div>
     </section>
     <div class="localShortcuts">
       ${shortcut(16, "compass", "Explore accounts", "Find your fit")}
-      ${shortcut(17, "credit-card", "Account history", "About the exports")}
+      ${shortcut(17, "credit-card", "Account activity", "Learn more")}
     </div>
   </main>`;
 }
@@ -331,7 +341,7 @@ function shortcuts() {
   return (
     '<section class="card">' +
     row("settings", "settings", "Settings") +
-    row("info10", "book-open", "About this import") +
+    row("info10", "book-open", "About your activity") +
     "</section>"
   );
 }
@@ -343,15 +353,15 @@ function receipt(t) {
     <div class="who">${merchant||kind}</div>
     <div class="total">${price(amount)}</div>
     <div class="meta">${day} · ${status}<br>${accounts[id]}</div>
-    <section class="merchant"><h2>Merchant info</h2><div class="line">${merchant || "Unavailable in this export"}</div></section>
+    <section class="merchant"><h2>Merchant info</h2><div class="line">${merchant || "Merchant unavailable"}</div></section>
     <h2>Additional details</h2><div class="facts">
     ${method?'<div><b>Method</b>'+method+'</div>':''}
     <div><b>Category</b>${amount>0?"Money in":"Money out"}</div>
     <div><b>Transaction description</b>${name}</div></div>
     <details class="help"><summary>${i("info")}More details ${i("chevron-down")}</summary>
-    <p>${source.acct === 1 ? "Checking.csv" : "Checking-2.csv"} · Row ${source.row}</p>
+    <p>${accounts[id]}<br>${day} · ${status}</p>
     ${source.raw[3] ? "<p>Check number "+escapeText(source.raw[3])+"</p>" : ""}</details>
-    <details class="explain"><summary>What is this charge?</summary><p>Review the posted date and description above. Some descriptions are shortened in the public export.</p></details></div>`;
+    <details class="explain"><summary>What is this charge?</summary><p>Review the posted date and description above. Some descriptions are shortened for privacy.</p></details></div>`;
 }
 function summary(id) {
   const items = entriesFor(id);
@@ -363,7 +373,7 @@ function accountView(id) {
   const items = entriesFor(id);
   return [
     accounts[id],
-    `<div class="balance"><h2>${amountFor([id])}</h2><small>Available balance · ${balanceCents(id)==null?"Unavailable":"Snapshot"}</small></div>
+    `<div class="balance"><h2>${amountFor([id])}</h2><small>Available balance</small></div>
     <div class="segments">${["Overview", "Details", "All activity"]
       .map((name, k) =>
         button("panel" + k, name, "", 'aria-pressed="' + (panel === k) + '"'),
@@ -483,7 +493,7 @@ function screen() {
   if (/^support[0-3]$/.test(page)) return supportInfo(page);
   if (/^info3[0-9]$/.test(page)) return menuInfo(page);
   if (page==="settings") return ["Profile & Settings",settings()];
-  if (page==="infoCredit" && !profile?.credit) return ["Credit Close-Up","<p>Checking exports contain no credit score. This public view keeps the score hidden.</p>"];
+  if (page==="infoCredit" && !profile?.credit) return ["Credit Close-Up","<p>No credit report is connected to this preview.</p>"];
   if (page === "infoCredit" && profile?.credit) {
     const credit=profile.credit;
     return ["Credit Close-Up", '<section class="card article"><h2>' +
@@ -494,15 +504,15 @@ function screen() {
   if (page.startsWith("info")){
     const info={
       info9:["Alerts","Badge counts come from the saved snapshot. Live notifications are unavailable."],
-      info10:["CSV history","Open Cash Accounts and select a checking account. For the full list, choose See all transactions. The exports contain no account balances. A dash marks missing data."],
+      info10:["Account activity","Open Cash Accounts and select a checking account. For the full list, choose See all transactions. Balances in the preview are examples. Use What-if balances in Menu to adjust them."],
       info11:["Privacy","The checking activity on this site is public. Hide amounts changes the display only."],
       info16:["Explore accounts","The dashboard groups cash accounts, investments and credit. Open a group to see the account snapshot."],
-      info17:["Account history","Open history to browse both checking exports. Amounts and dates come from the files. Some descriptions are shortened to omit personal and payment identifiers."],
+      info17:["Account history","Open Accounts to browse posted transactions. This preview uses sample balances and public transaction activity. No live accounts are connected."],
 
       info0:["Checking","Expand Cash Accounts to view checking balances."],
-      info1:["Savings & CDs","No savings history has been imported."],
+      info1:["Savings & CDs","No savings activity available."],
       info2:["Credit cards","Only a balance snapshot is available."],
-      info15:["Mortgages & loans","No loan history has been imported."]
+      info15:["Mortgages & loans","No loan activity available."]
     }[page]||["Help","Search by account name."];
     return [info[0],"<p>"+info[1]+"</p>"];
   }
@@ -517,7 +527,7 @@ function screen() {
     ];
   const k = Number(page.match(/\d+/)[0]);
   if (page.startsWith("acct")) {
-    if (!entriesFor(k).length) return [accounts[k],'<div class="card article">'+snapshotRow(k,true)+(k===3?scenario.holdingsView():"")+(tx.length?'<p>No transaction export is linked to this account.</p>':'')+'</div>'+historyLinks()];
+    if (!entriesFor(k).length) return [accounts[k],'<div class="card article">'+snapshotRow(k,true)+(k===3?scenario.holdingsView():"")+(tx.length?'<p>No activity available for this account.</p>':'')+'</div>'+historyLinks()];
     return accountView(k);
   }
   if (page.startsWith("more"))
@@ -533,6 +543,7 @@ function screen() {
 function saveView() {
   return {
     ledgerFilter,
+    datesOpen: Boolean(app.querySelector(".cashPath details[open]")),
     subaccounts: Boolean(app.querySelector(".accountCluster details[open]")),
   };
 }
@@ -557,7 +568,7 @@ function render(mode = "forward", scroll = 0, view) {
     const [title, content] = screen();
     const checking = page.startsWith("acct") && entriesFor(+page.slice(4)).length>0,
       record = page.startsWith("tx");
-    const tag = '<span class="tag">CSV history</span>';
+    const tag = '<span class="tag">'+(profile?.preview && root ? "Sample balances" : "Preview")+'</span>';
     const fromChecking = record && /^(acct|more|activity|search)/.test(stack.at(-1)?.page);
     const menu = page==="menu", support = page==="scenario" || /^info3[012357]$/.test(page) || page==="info13" || page==="payments";
     const quick = menu || support || page==="explore";
@@ -576,7 +587,7 @@ function render(mode = "forward", scroll = 0, view) {
           tag
          : (quick ? button("search",i("search")+' Need help?<span>'+helpBubble()+noticeCount("help")+'</span>',"quickHelp") : tag) + '<div class="space"></div>') +
       (inHistory
-        ? alertsButton() + button("exit", quick ? "Sign off" : "Exit", "exit")
+        ? alertsButton() + button("exit", quick || root ? "Sign off" : "Exit", "exit")
         : "") +
       "</div>";
     app.innerHTML =
@@ -623,8 +634,11 @@ function render(mode = "forward", scroll = 0, view) {
   if (scenario.enabled && /^(home|scenario|acct\d+|tx\d+|more\d+|activity|search|info34|info35)$/.test(page)) {
     const bar=main.querySelector(".bar,.brokerBar");
     const target=bar.querySelector(".tag,.quickHelp,.brokerBar small");
-    if(target) target.outerHTML='<span class="scenarioBadge">What-if</span>';
+    if(target) target.outerHTML=root
+      ? button("scenario",'<span class="scenarioBadge">What-if</span>',"scenarioEdit",'aria-label="Edit What-if balances"')
+      : '<span class="scenarioBadge">What-if</span>';
   }
+  if (view?.datesOpen) main.querySelector(".cashPath details")?.setAttribute("open","");
   if (root && keepOpen) main.querySelector(".accountCluster details")?.setAttribute("open","");
   // Follow native scrolling in both directions, including a restored offset.
   const compact = () => {
@@ -796,7 +810,7 @@ function go(a, fromTab = false, interactive = false) {
     group.style.overflow = "clip";
     group.style.overflowClipMargin = "4px";
     const duration = opening ? 520 : 340;
-    for(const row of group.querySelectorAll(".accountCluster,.closeGroup,.brokerList")) {
+    for(const row of group.querySelectorAll(".accountCluster,.closeGroup")) {
       row.animate([{opacity:opening?0:1},{opacity:opening?1:0}],{duration:opening?380:240,fill:"forwards",easing:"ease-out"});
     }
     const anim = group.animate(

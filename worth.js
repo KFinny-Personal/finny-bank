@@ -11,18 +11,18 @@ function worthView() {
     ["Loans", null, "Personal and vehicle loans are excluded."],
     ["Other debts", null, "Other outstanding balances are excluded."],
   ];
-  const amount = ids => escapeText(ids ? worthAmount(ids) : "—");
+  const amount = ids => escapeText(ids ? worthAmount(cashSubset(ids)) : "—");
   const group = (name, ids, rows) =>
     '<section class="worthGroup" aria-label="' + name + '">' +
     '<h2>' + name + '<strong>' + amount(ids) + '</strong></h2>' +
     rows.map(([label, members, explanation]) =>
-      '<details><summary><span>' + label + '<small>' + (members ? 'Finny Bank preview' : 'Unavailable') +
-      '</small></span><span>' + amount(members) + (members ? '<small>Saved snapshot</small>' : '') + '</span>' +
+      '<details><summary><span>' + label + '<small>' + (members ? cashSubset(members).length<members.length ? 'Subtotal' : 'Finny Bank preview' : 'Unavailable') +
+      '</small></span><span>' + amount(members) + (members && !scenario.enabled ? '<small>Saved snapshot</small>' : '') + '</span>' +
       i("chevron-right") + '</summary><p>' + explanation + '</p></details>').join("") + '</section>';
   return '<div class="worthBody"><h1>Estimated net worth<sup>1</sup> ' + i("info") + '</h1><strong class="worthFigure">' +
     escapeText(worthAmount()) + '</strong><div class="worthDate">' +
     '<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round">' +
-    '<path d="M17 8a7 7 0 1 0-.4 5M17 3v5h-5"/></svg>Saved snapshot · Finny Bank preview</div>' +
+    '<path d="M17 8a7 7 0 1 0-.4 5M17 3v5h-5"/></svg>'+(scenario.enabled?'Scenario estimate':'Saved snapshot')+' · Finny Bank preview</div>' +
     '<details class="worthNotice"><summary><span aria-hidden="true"></span>External accounts are unavailable in this preview.' + i("chevron-down") +
     '</summary><p>Only the balances shown below are included. This preview cannot link another account.</p></details>' +
     '<div class="worthPanel" role="group" aria-label="Balance type">' +

@@ -127,3 +127,6 @@
 .cashPath summary{padding:14px 0;color:#573681}
 #app .allocation p,.cashPath p{font-size:14px;line-height:1.4}
 @media(max-width:385px){#app main .bar:has(.scenarioBadge) .ask{display:none}}
+.scPreview{display:block;white-space:pre-line;margin:16px 4px 0;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.6}
+#app .scenarioEdit{min-height:44px;padding:0}
+#scenarioEditor .scReveal{margin:14px 4px;border:1px solid var(--plum)}

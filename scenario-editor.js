@@ -2,6 +2,8 @@
 const scenarioEditor = (() => {
   const attr = value => String(value ?? "").replaceAll("&","&amp;").replaceAll('"',"&quot;")
     .replaceAll("<","&lt;").replaceAll(">","&gt;");
+  const placeholderFor = i => profile.preview && Number.isSafeInteger(profile.values[i])
+    ? (profile.values[i]/100).toFixed(2) : "Unchanged";
   const amount = (name,value,placeholder="Unchanged") =>
     '<span class="scAmount"><span aria-hidden="true">$</span><input type="text" inputmode="decimal" autocomplete="off" ' +
     'name="' + name + '" value="' + attr(value) + '" placeholder="' + placeholder + '"></span>';
@@ -17,6 +19,11 @@ const scenarioEditor = (() => {
     const mode = editor.querySelector('[name="mode"]:checked').value;
     const rows = editor.querySelectorAll(".scStock");
     const hasStocks = [...rows].some(row => [...row.querySelectorAll("input")].some(input => input.value.trim()));
+    if(mode==="factor" && !hasStocks && !editor.querySelector('[name="base"]').value && profile.values[3]==null){
+      const target=editor.querySelector('[name="target"]').value;
+      if(target && editor.dataset.mode==="target") editor.querySelector('[name="base"]').value=target;
+    }
+    editor.dataset.mode=mode;
     const factor = editor.querySelector('[name="factor"]').value;
     editor.querySelector(".scTarget").hidden = mode !== "target";
     editor.querySelector(".scFactor").hidden = mode !== "factor";
@@ -27,6 +34,17 @@ const scenarioEditor = (() => {
       : "Optional. A target or multiplier scales each position in proportion to its value.";
     for (const button of editor.querySelectorAll("[data-factor]"))
       button.setAttribute("aria-pressed", Number(factor) === Number(button.dataset.factor));
+    const output=editor.querySelector(".scPreview");
+    try {
+      const result=scenario.calculate(readDraft(editor));
+      const entered=result.values.slice(0,3).map((v,i)=>v??profile.values[i]).filter(Number.isSafeInteger);
+      const total=entered.reduce((a,b)=>a+b,0);
+      const lines=[];
+      if(entered.length) lines.push((entered.length===3?"Cash total":"Cash subtotal")+" · "+price(total/100));
+      if(result.values[3]!=null) lines.push("Portfolio · "+price(result.values[3]/100));
+      output.textContent=lines.join("\n");
+    } catch { output.textContent=""; }
+    output.hidden=!output.textContent;
     rows.forEach((row,index) => {
       row.querySelector("button").setAttribute("aria-label","Remove stock " + (index+1));
     });
@@ -53,9 +71,13 @@ const scenarioEditor = (() => {
     sync(editor);
   });
   document.addEventListener("click", event => {
-    const button = event.target.closest("main #scenarioEditor button");
+    const button = event.target.closest("main #scenarioEditor button:is([data-scenario],[data-factor])");
     if (!button) return;
     const editor = button.closest("#scenarioEditor");
+    if (hide) {
+      if(button.dataset.scenario==="reset"){scenario.reset();go("home")}
+      return;
+    }
     const error = editor.querySelector(".scError");
     const action = button.dataset.scenario;
     error.hidden = true;
@@ -76,6 +98,8 @@ const scenarioEditor = (() => {
     if (action === "add") {
       const list = editor.querySelector(".scStocks");
       list.insertAdjacentHTML("beforeend",stockRow());
+      if(editor.querySelector('[name="mode"]:checked').value==="target" && !editor.querySelector('[name="target"]').value.trim())
+        editor.querySelector('[name="mode"][value="stocks"]').checked=true;
       list.lastElementChild.querySelector("input").focus();
     } else if (action === "remove") {
       const row = button.closest(".scStock");
@@ -89,23 +113,24 @@ const scenarioEditor = (() => {
   });
 
   return function scenarioEditor() {
+    if(hide) return '<div id="scenarioEditor"><h1>What-if balances</h1><p>Amounts are hidden. Show them to edit your balances.</p>'+button("hide","Show amounts","scReveal")+'<button type="button" data-scenario="reset">Reset</button></div>';
     const draft = scenario.draft();
     const root = document.createElement("div");
     root.id = "scenarioEditor";
     const options = [["target","Target"],["factor","Multiplier"],["stocks","Stocks"]];
     root.innerHTML =
-      '<h1>What-if balances</h1><p>Finny Bank preview · Changes last until you reset or exit. Your records stay unchanged.</p>' +
+      '<h1>What-if balances</h1><p>Finny Bank preview · Changes last until reset, exit or reload. Your records stay unchanged.</p>' +
       '<section><h2>Cash balances</h2><p>Enter amounts in USD. Leave a field blank to keep its original balance.</p>' +
       [0,1,2].map(index => '<label class="scLine"><span>' +
         String(accounts[index] || "Cash account " + (index+1)).replaceAll("<","&lt;").replaceAll(">","&gt;") +
-        '</span>' + amount("cash"+index,draft.cash[index]) + '</label>').join("") +
+        '</span>' + amount("cash"+index,draft.cash[index],placeholderFor(index)) + '</label>').join("") +
       '</section><section><h2>Portfolio</h2>' +
       '<div class="scMethods" role="radiogroup" aria-label="Portfolio method">' +
       options.map(([mode,title]) => '<label><input type="radio" name="mode" value="' + mode + '"' +
         (draft.mode === mode ? ' checked' : '') + '><span>' + title + '</span></label>').join("") +
-      '</div><label class="scLine scTarget"><span>Target value</span>' + amount("target",draft.target) + '</label>' +
+      '</div><label class="scLine scTarget"><span>Target value</span>' + amount("target",draft.target,placeholderFor(3)) + '</label>' +
       '<div class="scFactor"><div class="scBase"><label class="scLine"><span>Starting value</span>' +
-        amount("base",draft.base,"Enter amount") + '</label><p>Without a portfolio balance, enter a starting value or add stocks below.</p></div>' +
+        amount("base",draft.base,placeholderFor(3)) + '</label><p>Leave blank to use the original portfolio value.</p></div>' +
       '<p class="scStockBase">The multiplier uses the sum of your stock values as its starting point.</p>' +
       '<div class="scChoices"><button type="button" data-factor="5">5×</button>' +
       '<button type="button" data-factor="7">7×</button>' +
@@ -114,6 +139,7 @@ const scenarioEditor = (() => {
       '<h3>Stock positions</h3><p class="scStockHelp"></p><div class="scStocks">' +
       draft.stocks.map(stockRow).join("") + '</div><button type="button" data-scenario="add">+ Add stock</button>' +
       '<p>Price history is unavailable. These values show a snapshot only.</p></section>' +
+      '<output class="scPreview" aria-live="polite"></output>' +
       '<p role="alert" tabindex="-1" class="scError" hidden></p><div class="scActions">' +
       '<button type="button" data-scenario="reset">Reset</button>' +
       '<button type="button" data-scenario="apply">Apply</button></div>';

@@ -9,17 +9,17 @@ const files = [
   "lato-700.woff2",
 
   "app.js?r=32",
-  "broker.js", "broker.css",
+  "broker.js?r=32", "broker.css",
   "services.js", "services.css",
   "security.js", "security.css",
-  "worth.js", "worth.css",
+  "worth.js?r=32", "worth.css",
   "market.js", "market.css", "explore.js", "explore.css", "checking.js", "support.js", "support.css", "motion.js",
-  "icons.js", "appearance.js?r=32", "finny-bank.svg", "deposit.js?r=32", "menu.js?r=32", "menu.css", "deposit.css?r=32", "launch.css?r=32",
+  "icons.js", "appearance.js?r=32", "finny-wordmark.svg?r=32", "deposit.js?r=32", "menu.js?r=32", "menu.css", "deposit.css?r=32", "launch.css?r=32",
   "landscape.svg",
-  "manifest.webmanifest",
-  "icon-180.png",
+  "manifest.webmanifest?r=32",
+  "finny-180.png",
   "icon-192.png",
-  "icon-512.png",
+  "finny-512.png",
 ];
 self.addEventListener("install", (e) =>
   e.waitUntil(

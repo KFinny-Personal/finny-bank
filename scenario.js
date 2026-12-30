@@ -5,7 +5,7 @@ const scenario = (() => {
   const draft=()=>active ? structuredClone(active.input) : blank();
   const limit=999999999999;
   function cents(v) {
-    const text=String(v??"").trim();
+    const text=String(v??"").trim().replace(/^\$\s*(?=[\d.])/,"").replace(/^\.(?=\d)/,"0.");
     if(!text) return null;
     if(!/^(?:\d{1,10}|\d{1,3}(?:,\d{3}){1,3})(?:\.\d{1,2})?$/.test(text))
       throw Error("Use a positive dollar amount or zero, with up to two decimal places.");
@@ -33,8 +33,10 @@ const scenario = (() => {
     for(const frames of [stack,...Object.values(savedTabs).map(t=>t.stack)])
       for(const frame of frames) frame.parent=null;
   }
-  function apply(data){
+  function calculate(data){
     const input={...blank(),...structuredClone(data)};
+    if(!Array.isArray(input.cash)||input.cash.length!==3||!["stocks","factor","target"].includes(input.mode))
+      throw Error("Check the three cash fields and choose a portfolio method.");
     const cash=input.cash.map(cents);
     const symbols=new Set();
     const stocks=input.stocks.map(row=>{
@@ -52,10 +54,11 @@ const scenario = (() => {
     } else if(input.mode==="factor"){
       const base=stocks.length?original:cents(input.base)??profile.values[3];
       if(base==null) throw Error("Enter a starting investment value or add stocks.");
-      const factor=String(input.factor).trim();
+      const factor=String(input.factor).trim().replace(/^\.(?=\d)/,"0.");
       if(!/^\d{1,5}(\.\d{1,4})?$/.test(factor)||Number(factor)<=0)
         throw Error("Use a positive multiplier with up to four decimal places.");
-      const units=BigInt(Math.round(Number(factor)*10000));
+      const [whole,fraction=""]=factor.split(".");
+      const units=BigInt(whole+fraction.padEnd(4,"0"));
       target=check(Number((BigInt(base)*units+5000n)/10000n));
     } else {
       target=cents(input.target);
@@ -63,7 +66,10 @@ const scenario = (() => {
     }
     if(target===null&&cash.every(v=>v===null)) throw Error("Enter a value or choose Reset.");
     const holdings=allocate(stocks,target,original);
-    active={input,values:[...cash,target],holdings};
+    return {input,values:[...cash,target],holdings};
+  }
+  function apply(data){
+    active=calculate(data);
     clearOldViews();
   }
   function reset(){active=null;clearOldViews()}
@@ -94,6 +100,6 @@ const scenario = (() => {
       '<svg viewBox="0 0 334 70" aria-hidden="true"><polyline fill="none" stroke="#644795" stroke-width="2" points="'+line+'"/></svg>'+
       '<details><summary>View all dates</summary>'+points.map(p=>'<div><span>'+p.day+'</span><b>'+price(p.cents/100)+'</b></div>').join("")+'</details></section>';
   }
-  return {draft,apply,reset,holdingsView,chart,series,
+  return {draft,calculate,apply,reset,holdingsView,chart,series,
     get enabled(){return !!active},value(id){return active?.values[id]??profile.values[id]}};
 })();

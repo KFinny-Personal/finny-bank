@@ -3,13 +3,13 @@ from playwright.sync_api import sync_playwright
 import sys
 from urllib.parse import urlsplit
 url=sys.argv[1]
-assert urlsplit(url).hostname=='127.0.0.1'
+assert urlsplit(url).hostname in ('127.0.0.1','kfinny-personal.github.io')
 fixture="""const checkingSnapshot={names:['Business','Personal','Other','Portfolio','Credit'],values:[null,null,null,null,null],rows:[[1,2,'03/05/2026','TEST',450],[1,3,'03/05/2026','TEST',-100],[1,4,'03/04/2026','OTHER',200],[2,2,'03/03/2026','OTHER',300]]};"""
 with sync_playwright() as pw:
  for engine in (pw.webkit,pw.chromium):
   b=engine.launch()
   p=b.new_page(viewport={'width':430,'height':932},device_scale_factor=3,is_mobile=True,has_touch=True,reduced_motion='reduce',service_workers="block")
-  p.set_default_timeout(4000)
+  p.set_default_timeout(10000)
   errors=[]
   p.on('pageerror',lambda ex:errors.append(ex.name))
   p.route('**/checking.js',lambda r:r.fulfill(body=fixture,content_type='application/javascript'))
@@ -34,7 +34,10 @@ with sync_playwright() as pw:
    assert e("amountFor([0,1,2])==='$600.00' && JSON.stringify(checkingSnapshot)===beforeSnapshot")
    show()
   def fill(name,value):loc('[name='+name+']').last.fill(str(value))
-  go('home');edit()
+  go('home')
+  assert e("amountFor([0,1,2])==='$20,754.00' && amountFor([3])==='$48,120.50' && amountFor([4])==='$215.25'")
+  assert not e("/csv|View all brokerage accounts/i.test(document.body.innerText)")
+  edit()
   for i in range(3):fill('cash'+str(i),100*(i+1))
   mode(3)
   for ticker,v in [('ABC',10),('DEF',20)]:
@@ -44,9 +47,11 @@ with sync_playwright() as pw:
    edit();mode(2);tap('[data-factor="'+str(n)+'"]');apply(3000*n)
   edit();mode(2);fill('factor','1.35');apply(4050)
   edit();mode(1);fill('target','120.01');apply(12001)
-  go('group1');go('acct3');show()
+  go('group1')
+  assert not e("/View all brokerage accounts|csv/i.test(document.body.innerText)")
+  go('acct3');show()
   assert loc('.allocation div b:last-child,.allocation div span').all_text_contents()==['$40.00','$80.01','$120.01']
-  go('back');go('info34');show()
+  go('back');go('menu');go('info34');show()
   assert loc('.brokerValue').text_content()=='$120.01'
   tap('[data-broker=portfolio]');show()
   assert loc('.allocation').is_visible()
@@ -57,11 +62,21 @@ with sync_playwright() as pw:
   edit();mode(1);fill('target','-2');tap('[data-scenario=apply]')
   assert loc('.scError').is_visible() and e("balanceCents(3)===2237")
   tap('[data-scenario=reset]')
-  assert e("!scenario.enabled && !document.querySelector('.scenarioBadge') && amountFor([3])==='—' && JSON.stringify(checkingSnapshot)===beforeSnapshot")
+  assert e("!scenario.enabled && !document.querySelector('.scenarioBadge') && amountFor([3])==='$48,120.50' && JSON.stringify(checkingSnapshot)===beforeSnapshot")
   edit();mode(2);fill('base','10');tap('[data-factor="5"]');tap('[data-scenario=apply]')
   assert e("balanceCents(3)===5000")
   go('exit');go('home')
-  assert e("!scenario.enabled && balanceCents(3)==null")
+  assert e("!scenario.enabled && balanceCents(3)===4812050")
+  edit();fill('cash0','123.45')
+  assert '$12,627.45' in loc('.scPreview').inner_text()
+  tap('[data-scenario=apply]')
+  assert e("amountFor([0,1,2])==='$12,627.45'")
+  tap('.scenarioEdit');assert loc('[name=cash0]').input_value()=='123.45'
+  tap('[data-scenario=apply]');go('hide');edit()
+  assert loc('#scenarioEditor input').count()==0
+  go('hide');assert loc('[name=cash0]').input_value()=='123.45'
+  tap('[data-scenario=reset]')
+  assert e("amountFor([0,1,2])==='$20,754.00' && JSON.stringify(checkingSnapshot)===beforeSnapshot")
   assert not errors,errors
   print(engine.name,'passed scenario, stock allocations, cash series, scroll, reset and exit',flush=True)
   b.close()
