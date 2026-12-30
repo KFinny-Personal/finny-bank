@@ -1,0 +1,9 @@
+chromium 145.0.7632.6
+cold splash frames 246 ready ms 2240
+warm splash frames 0 ready ms 202
+reduced splash frames 0 ready ms 119
+webkit 26.0
+cold splash frames 75 ready ms 2302
+warm splash frames 0 ready ms 48
+reduced splash frames 0 ready ms 66
+{"failures": [], "passed": true}
