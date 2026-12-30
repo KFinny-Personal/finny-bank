@@ -21,56 +21,21 @@ const escapeText = (value) =>
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;");
 const period = "Dec 30, 2025 – Dec 29, 2026";
-let tx = [];
+const historyData = document.getElementById("history-data");
+const tx = JSON.parse(historyData.textContent).map((r) => [
+  escapeText(r.raw[1]),
+  r.cents / 100,
+  "receipt-text",
+  r.acct - 1,
+  r.raw[0],
+  escapeText(r.raw[4]),
+  r,
+]);
+historyData.remove();
 const entriesFor = (id) => tx.filter((t) => t[3] === id);
 const net = (items) =>
   price(items.reduce((sum, t) => sum + t[6].cents, 0) / 100);
 
-async function unlock(input) {
-  const file = input.files[0];
-  if (!file) return;
-  input.disabled = true;
-  try {
-    if (file.size > 128) throw Error();
-    const decode = (value) =>
-      Uint8Array.from(atob(value), (c) => c.charCodeAt(0));
-    const key = await crypto.subtle.importKey(
-      "raw",
-      decode((await file.text()).trim()),
-      "AES-GCM",
-      false,
-      ["decrypt"],
-    );
-    const data = decode(encryptedChecking);
-    const plain = await crypto.subtle.decrypt(
-      { name: "AES-GCM", iv: data.slice(0, 12) },
-      key,
-      data.slice(12),
-    );
-    if (!input.isConnected) return;
-    tx = JSON.parse(new TextDecoder().decode(plain)).map((r) => [
-      escapeText(r.raw[1]),
-      r.cents / 100,
-      "receipt-text",
-      r.acct - 1,
-      r.raw[0],
-      escapeText(r.raw[4]),
-      r,
-    ]);
-    expanded.add(0);
-    go("home");
-  } catch {
-    input.value = "";
-    input.disabled = false;
-    if (input.isConnected)
-      document.querySelector("#error").textContent = window.isSecureContext
-        ? "Couldn’t unlock. Choose Finny-Checking-Key.txt and try again."
-        : "Open with localhost or HTTPS.";
-  }
-}
-app.addEventListener("change", (event) => {
-  if (event.target.id === "key") unlock(event.target);
-});
 const tabs = [
   ["home", "house", "Accounts"],
   ["activity", "receipt-text", "Activity"],
@@ -81,13 +46,13 @@ const tabs = [
 let savedTabs = {},
   panel = 0,
   stack = [],
-  expanded = new Set(),
+  expanded = new Set([0]),
   hide = false,
   reduced = false,
   filter = 0,
   ledgerFilter = 0,
   tab = "home",
-  page = "start",
+  page = "home",
   query = "";
 const greeting = () => {
   const h = new Date().getHours();
@@ -111,10 +76,8 @@ const price = (n) => (hide ? "••••••" : money(n));
 function welcome() {
   return `<main class="welcome"><div class="brand"><strong>Finny Bank</strong></div>
     <h1>${greeting()}.</h1><div class="glass"><h2>Private checking</h2>
-    <p>${period}<br>Choose Finny-Checking-Key.txt to view both accounts on this device.</p>
-    <label class="primary unlock">Open history ${i("arrow-right")}
-    <input type="file" id="key" aria-label="Choose checking key"></label>
-    <p id="error" role="alert"></p></div></main>`;
+    <p>${period}</p>
+    ${button("home", "Open history " + i("arrow-right"), "primary")}</div></main>`;
 }
 const groups = [["Checking", [0, 1]]];
 let returnedCash = false;
@@ -155,9 +118,7 @@ function home() {
             "summary",
             'aria-expanded="' + open + '"',
           ) +
-          (open
-            ? ids.map((id) => accountRow(id)).join("")
-            : "") +
+          (open ? ids.map((id) => accountRow(id)).join("") : "") +
           (returned
             ? button(
                 "group0",
@@ -366,7 +327,7 @@ function screen() {
         shortcuts(),
     ];
   if (page === "menu")
-    return ["Menu", shortcuts() + button("exit", "Lock history", "outline")];
+    return ["Menu", shortcuts() + button("exit", "Exit history", "outline")];
   if (page === "settings") return ["Settings", settings()];
   if (page === "info9")
     return [
@@ -376,7 +337,7 @@ function screen() {
   if (page.startsWith("info"))
     return [
       "About this import",
-      `<p>${period}</p><p>Checking 1 comes from Checking.csv and Checking 2 from Checking-2.csv. Net activity adds the signed amounts in each file. No bank is connected.</p><p>Exit or reload to lock the history.</p>`,
+      `<p>${period}</p><p>Checking 1 comes from Checking.csv and Checking 2 from Checking-2.csv. Net activity adds the signed amounts in each file. No bank is connected.</p><p>History opens automatically on reload. Exit returns to the welcome screen.</p>`,
     ];
   if (page === "search")
     return [
@@ -405,12 +366,11 @@ function saveView() {
   };
 }
 function render(mode = "forward", scroll = 0, view) {
-  if (!tx.length) page = "start";
   const focus = document.activeElement?.dataset.go;
   document.body.classList.toggle("still", reduced);
   const start = page === "start",
     root = page === "home",
-    unlocked = page !== "start" && !stack.some((x) => x.page === "start");
+    inHistory = page !== "start" && !stack.some((x) => x.page === "start");
   if (start) app.innerHTML = welcome();
   else {
     if (page.startsWith("acct") && view) ledgerFilter = view.ledgerFilter ?? 0;
@@ -432,7 +392,7 @@ function render(mode = "forward", scroll = 0, view) {
           '<div class="space"></div>' +
           tag
         : tag + '<div class="space"></div>') +
-      (unlocked
+      (inHistory
         ? iconBtn("info9", "bell", "Alerts") + button("exit", "Exit", "exit")
         : "") +
       "</div>";
@@ -467,7 +427,7 @@ function render(mode = "forward", scroll = 0, view) {
       '</header><div class="sheet">' +
       content +
       "</div></main>" +
-      (unlocked && !fromChecking
+      (inHistory && !fromChecking
         ? '<nav aria-label="Main">' +
           tabs
             .map(([key, icon, t]) =>
@@ -573,12 +533,11 @@ function go(a, fromTab = false, interactive = false) {
     return render("update");
   }
   if (a === "exit") {
-    tx = [];
     drag = null;
     savedTabs = {};
     panel = 0;
     hide = reduced = false;
-    expanded.clear();
+    expanded = new Set([0]);
     filter = ledgerFilter = 0;
     query = "";
     stack = [];

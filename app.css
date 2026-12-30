@@ -2072,10 +2072,6 @@ nav .lucide-house path:last-child { fill: #ecebea; stroke: #ecebea; }
 
 .record .receipt:focus-within * { animation: none !important; }
 
-.welcome .unlock { position:relative; display:flex; align-items:center; justify-content:center; overflow:hidden; }
-.unlock input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
-.unlock:focus-within { outline:3px solid currentColor; }
-#error:empty { display:none; }
 #app .transaction span, #app .detail, #app .detail .who, #app .detail .facts div {
   min-width:0; overflow-wrap:anywhere; white-space:normal;
 }

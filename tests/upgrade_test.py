@@ -7,12 +7,12 @@ from playwright.sync_api import sync_playwright
 ROOT=Path(os.getenv('QA_ROOT',Path(__file__).resolve().parents[1])).resolve()
 def git(*args):
     return subprocess.check_output(['git','-C',str(ROOT),*args])
-prior=git('rev-parse','c2142ac^{commit}').decode().strip()
+prior=git('rev-parse','1963013^{commit}').decode().strip()
 files=[k for k in git('ls-tree','--name-only',prior).decode().splitlines() if Path(k).suffix in ('.html','.js','.css','.svg','.webmanifest','.png','.woff2')]
 old={f:git('show',prior+':'+f) for f in files}
 fonts=sorted(f.name for f in ROOT.glob('lato-*.woff2'))
-new={f:(ROOT/f).read_bytes() for f in files+fonts+['checking.js']}
-shell=['','index.html','app.js','app.css','icons.js','portfolio.js','portfolio.css','landscape.svg','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png']
+new={f:(ROOT/f).read_bytes() for f in files+fonts if f!='checking.js'}
+shell=['','index.html','app.js','app.css','icons.js','portfolio.css','landscape.svg','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png']
 digest=lambda data:hashlib.sha256(data).hexdigest()
 fingerprint=lambda data:digest(json.dumps({k:digest(v) for k,v in data.items()},sort_keys=True).encode())
 types={'.woff2':'font/woff2','.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.webmanifest':'application/manifest+json','.png':'image/png'}
@@ -57,9 +57,9 @@ def check(p,server,expected):
     try:
         response=p.reload(wait_until='load')
         assert response.ok and response.from_service_worker, 'offline document response'
-        p.locator('main button' if expected is old else 'main .unlock').first.wait_for()
+        p.locator('main .unlock' if expected is old else '[data-go=acct0]').first.wait_for()
         assert p.title()==re.search(r'<title>(.*?)</title>',expected['index.html'].decode()).group(1)
-        paths=[('checking.js' if f=='portfolio.js' and expected is new else f) for f in shell]+fonts
+        paths=shell+fonts+(['checking.js'] if expected is old else [])
         hashes=p.evaluate("""files=>Promise.all(files.map(async file=>{
             const response=await fetch('./'+file,{cache:'no-store'})
             if(!response.ok)throw Error(file)

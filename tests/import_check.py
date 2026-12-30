@@ -5,7 +5,7 @@ import csv,sys,threading
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 class Preview(SimpleHTTPRequestHandler):
  def log_message(self,*args):pass
-key,folder=map(Path,sys.argv[1:])
+folder=Path(sys.argv[1])
 source={}
 for a,name in enumerate(['Checking.csv','Checking-2.csv'],1):
  with (folder/name).open(encoding='utf-8-sig',newline='') as f:
@@ -24,13 +24,11 @@ with sync_playwright() as pw:
     if p.evaluate('!!navigator.serviceWorker.controller'):break
     p.wait_for_timeout(50)
    else:raise RuntimeError('Cache install failed')
+   p.wait_for_selector('[data-go=acct0]')
+   assert p.locator('input[type=file]').count()==0
    server.shutdown()
   p.reload()
   p.on('request',lambda req: errors.append(req.resource_type) if req.resource_type not in ['image','font'] or req.method!='GET' else None)
-  p.set_input_files('#key',dict(name='wrong.txt',mimeType='text/plain',buffer=b'A'*43+b'='))
-  p.wait_for_selector('#error:not(:empty)')
-  assert p.evaluate('tx.length')==0
-  p.set_input_files('#key',str(key))
   p.wait_for_selector('[data-go=acct0]')
   rows=p.evaluate('tx.map(t=>t[6])')
   assert len(rows)==len(source)==1076
@@ -55,6 +53,7 @@ with sync_playwright() as pw:
   p.fill('input','Checking 2')
   assert p.locator('.transaction').count()==111
   click('exit')
-  assert p.evaluate('tx.length')==0 and not errors,errors
+  click('home')
+  assert p.locator('[data-go=acct1]').count()==1 and not errors,errors
   print(engine,'PASS')
   b.close()

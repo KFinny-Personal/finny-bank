@@ -2,6 +2,12 @@ const fs = require("fs"),
   http = require("http");
 http
   .createServer((req, res) => {
+    if (!["127.0.0.1:48322", "localhost:48322"].includes(req.headers.host)) {
+      res.writeHead(403);
+      return res.end();
+    }
+    res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
+    res.setHeader("X-Frame-Options", "SAMEORIGIN");
     let f = req.url.split("?")[0].slice(1) || "index.html";
     if (f === "local-look.css" && !fs.existsSync(f)) {
       res.writeHead(200, { "Content-Type": "text/css" });

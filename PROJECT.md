@@ -1,3 +1,9 @@
+# Automatic checking history
+
+The dashboard opens directly with 1,076 transactions in an inert JSON block in index.html. The Git repository, clones, Git history and offline cache hold the unencrypted snapshot at the owner's request. Keep private. Exit is navigation only. No public deployment or paid services.
+
+The tested upgrade snapshot SHA256 is d232cac9481f3326050d79649ba25ad3f7288e5fe15f76e41e40d9aa1782d445. Chromium and WebKit passed normal and interrupted cache upgrades from 1963013 and startup without a key, including reload with the server stopped. Tests at 430 × 932 CSS pixels and DPR 3 compared all rows to the CSVs, checked amounts, both accounts, details, search, filters, menu and exit/reentry. Physical iPhone behavior remains unverified. Previous locked build evidence below is historical.
+
 # Private checking history
 
 The current runtime replaces the synthetic dashboard data with a locked, encrypted snapshot. The original portfolio module is inactive. Historical records below predate this change and their visual acceptance is stale.
