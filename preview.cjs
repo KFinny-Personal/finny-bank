@@ -1,0 +1,7 @@
+const fs=require('fs'),http=require('http')
+http.createServer((req,res)=>{
+let f=req.url.split('?')[0].slice(1)||'index.html'
+if(!/^[\w-]+\.(css|html|js|webmanifest|png|svg)$/.test(f)||!fs.existsSync('./'+f)){res.writeHead(404);res.end();return}
+res.setHeader('Content-Type',({css:'text/css',html:'text/html',js:'application/javascript',webmanifest:'application/manifest+json',png:'image/png',svg:'image/svg+xml'})[f.split('.').pop()])
+res.end(fs.readFileSync('./'+f))
+}).listen(48322,'127.0.0.1')

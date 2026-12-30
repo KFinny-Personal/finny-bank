@@ -1343,6 +1343,7 @@ main.welcome {
   border-top: 1px solid #edf1ef;
 }
 .feature img {
+  aspect-ratio: 1;
   width: clamp(80px, 27vw, 112px);
   height: auto;
   border-radius: 18px;
