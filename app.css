@@ -148,3 +148,86 @@ main:not(.welcome){scroll-padding:calc(70px + var(--top)) 0 calc(105px + var(--s
 .group .account-row{min-height:79px}
 .account-row em{font-size:15px}
 @media(min-width:400px){.dashboard header{padding-bottom:21px}.dashboard .summary{font-size:18px}.dashboard .score{margin-bottom:22px}}
+.welcome .brand{font-size:25px;letter-spacing:-1px}
+.sample{display:flex;align-items:center;gap:9px;background:#fffc;border-radius:15px;padding:14px;margin:10px 0 15px;font-weight:500}
+.sample small{margin:0 0 0 auto}
+.pair small{margin-top:-7px}
+.welcome h1{margin-top:clamp(35px,6.2vh,65px)}
+@media(min-height:840px){
+.glass{padding:28px 21px}
+.pair button{padding:19px;gap:19px}
+}
+.account .sheet>.row,.account .sheet>.between{width:calc(100% - 30px)}
+.dashboard .bar{height:calc(48px + var(--top))}
+.dashboard header{padding-top:clamp(14px,2.3vh,24px)}
+.dashboard header h1{font-weight:450;letter-spacing:-.023em}
+.summary span:last-child{font-size:.94em;font-weight:500}
+.dashboard .sheet{background:#fdfdfd}
+.dashboard .group{border-radius:16px}
+main{touch-action:pan-y pinch-zoom}
+@media(min-width:400px){
+.dashboard header{padding-bottom:21px}
+.dashboard .search{margin-top:27px}
+.dashboard .summary{padding-block:17px}
+.dashboard .scope{min-height:50px}
+.dashboard .products{padding-bottom:15px}
+}
+:root{--gutter:16px;--bar-height:48px;--card-radius:16px;--ink:#132e31;--ease:cubic-bezier(.2,.73,.26,1);--sheet:#fff}
+.row>span,.sample{min-width:0;overflow-wrap:anywhere}
+.search,.filters button{min-height:44px}
+@media(max-width:360px){.pf-bars{margin-inline:-10px}.pf-bars small{letter-spacing:-.4px}}
+.bar{height:calc(var(--top) + var(--bar-height));padding-top:var(--top)}
+.segments{top:calc(var(--top) + var(--bar-height))}
+.dashboard header{padding:12px var(--gutter) 18px}
+.dashboard header h1{line-height:32px}
+.dashboard .search{margin-top:27px;height:34px;min-height:34px;width:calc(100% - 42px);position:relative}
+.dashboard .search:before{content:"";position:absolute;inset:-6px -42px -6px 0}
+.dashboard .search span{position:absolute;right:-42px;background:var(--green);color:white;border-radius:50%;padding:5px}
+.dashboard .search span svg{width:19px;height:19px}
+.dashboard .sheet{background:var(--sheet);padding:0 var(--gutter) calc(110px + var(--safe))}
+.dashboard .scope{height:51px}
+.dashboard .group{border-radius:var(--card-radius);margin-bottom:24px}
+.dashboard .stack{margin-bottom:31px}
+.dashboard .summary{min-height:81px;padding:14px 14px 14px 17px;font-weight:400}
+.summary span:first-child{grid-template-columns:25px auto}
+.summary small{margin-top:10px}
+.dashboard .score{min-height:84px}
+.dashboard .products{margin-bottom:14px;min-height:130px}
+.dashboard .account-row{min-height:84px;margin-top:4px}
+.account .transaction{min-height:82px}
+.account header{padding:14px 10px 4px}
+.account header h1{font-size:15px}
+.account .balance{padding:0 0 22px}
+.account .balance h2{font-size:34px;line-height:40px}
+.account .segments{margin-bottom:4px}
+.segments button{padding:12px 0;min-height:44px}
+nav{bottom:max(10px,calc(var(--safe) - 12px))}
+.welcome{color:var(--ink)}
+main.welcome{padding:calc(var(--top) + 4px) var(--gutter) max(15px,calc(var(--safe) - 14px))}
+.welcome h1{margin-top:68px;font-size:28px;font-weight:450}
+.pair{gap:14px;margin-top:15px}
+@media(min-height:840px){.pair button{min-height:153px}.glass{min-height:301px;display:flex;flex-direction:column;justify-content:center}}
+@media(max-height:720px){.welcome h1{margin:28px 0 48px}.glass{padding:15px}.sample{padding:8px}.pair button{gap:11px}.pair small{margin:0}}
+@media(prefers-reduced-motion:no-preference){
+body:not(.still) .forward{animation:push .34s var(--ease)}
+body:not(.still) .backward{animation:pop .28s var(--ease)}
+body:not(.still) .group .row{animation:slide .36s var(--ease)}
+}
+@keyframes push{from{transform:translateX(100%)}}
+@keyframes pop{from{transform:translateX(-24%);opacity:.65}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.dashboard .search{min-height:44px;width:100%;background:transparent;border:0;box-shadow:none;isolation:isolate;margin:22px 0 -5px}
+.dashboard .search:before{background:white;border-radius:28px;inset:5px 42px 5px 0;z-index:-1;box-shadow:0 1px 3px #243a3610}
+.dashboard .search span{right:3px}
+.dashboard .summary{min-height:79px}
+.dashboard .group:not(.stack){margin-bottom:24px}
+.dashboard .stack{margin-bottom:31px}
+.dashboard .score{min-height:84px}
+.account .balance h2{font-size:clamp(27px,7.7vw,34px)}
+.account .balance{padding-bottom:20px}
+.account .sheet>.between{margin-bottom:36px}
+.account .sheet>.between:after{content:"Latest entries";font-weight:400;color:var(--dim);font-size:12px}
+.account .sheet>.between button{order:3}
+.account .sheet>.between strong{flex:1}
+.welcome .glass{padding-block:31px}
+@media(min-height:840px){.welcome .glass{min-height:308px}}

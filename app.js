@@ -3,16 +3,18 @@ const accounts=[
  ['Everyday Checking',4260.42,'landmark','Available balance'],
  ['Reserve Savings',8650,'piggy-bank','Available balance'],
  ['Index Portfolio',26148.93,'trending-up','Portfolio value'],
- ['Summit Card',346.11,'credit-card','Outstanding balance']
+ ['Summit Card',346.11,'credit-card','Outstanding balance'],
+ ['Studio Checking',2164.05,'briefcase-business','Available balance']
 ]
-const groups=[['Cash accounts',[0,1]],['Investments',[2]],['Credit',[3]]]
+const groups=[['Cash accounts',[0,1,4]],['Investments',[2]],['Credit',[3]]]
 const tx=[
  ['Juniper Coffee',-6.25,'coffee',0,0,'Dining'],['Westline Market',-82.35,'shopping-cart',0,0,'Groceries'],
  ['Harbor Studio',2450,'briefcase-business',0,1,'Payroll'],['Metro Rail',-14,'train-front',3,1,'Travel'],
  ['Birch Books',-29.99,'book-open',0,2,'Shopping'],['Monthly interest',12.1,'piggy-bank',1,2,'Interest'],
  ['Alpine Outfitters',-128,'shopping-bag',3,3,'Shopping'],['Index dividend',32.59,'trending-up',2,4,'Dividend'],
  ['Spruce Kitchen',-47.82,'utensils',0,4,'Dining'],['Trail Supply',-204.11,'tree-pine',3,6,'Shopping'],
- ['Interest credit',11.86,'piggy-bank',1,32,'Interest'],['Fund distribution',28.3,'chart-no-axes-combined',2,36,'Dividend']
+ ['Interest credit',11.86,'piggy-bank',1,32,'Interest'],['Fund distribution',28.3,'chart-no-axes-combined',2,36,'Dividend'],
+ ['Studio supplies',-82,'shopping-bag',4,42,'Office'],['North Studio',625,'briefcase-business',4,46,'Project']
 ]
 const sections=[
  ['Checking','landmark','Everyday spending','Track purchases and deposits in the checking activity list.','acct0'],
@@ -21,21 +23,21 @@ const sections=[
  ['Investing','trending-up','Your portfolio','Check the sample portfolio value and distributions.','acct2'],
  ['Credit insights','activity','Credit snapshot','The sample score is 752, up 8 points this month. This illustration uses no credit report.'],
  ['Account services','layers'],['Help & support','headset'],['Settings','settings'],
- ['About Tarn','info','Tarn Demo','A fictional dashboard for exploring account layouts. All names, amounts and activity are invented. No banking connection or payments.'],
+ ['About Finny Bank','info','Finny Bank Demo','A fictional dashboard for exploring account layouts. All names, amounts and activity are invented. No banking connection or payments.'],
  ['Alerts','bell','Two updates','A demo deposit posted to Everyday Checking. Your monthly credit snapshot is ready.','activity'],
  ['Demo guide','book-open','A quick tour','Open a group on Accounts, select an account, then tap a transaction. Swipe right from inside the left edge to return. Use Settings to hide amounts or reduce motion.'],
  ['Privacy','shield-check','Private by design','There is no sign-in. Search runs on this device. Exiting the demo clears temporary preferences and selections.'],
  ['Find help','circle-help','Using the demo','Search by page, account or merchant. If a list is empty, clear your search or select All.','search']
 ]
 const tabs=[['home','house','Accounts'],['activity','receipt-text','Activity'],['insights','chart-no-axes-combined','Insights'],['explore','compass','Explore'],['menu','menu','Menu']]
-let panel=0,stack=[],expanded=new Set(),hide=false,reduced=false,filter=0,tab='home',page='start',query=''
+let savedTabs={},panel=0,stack=[],expanded=new Set(),hide=false,reduced=false,filter=0,tab='home',page='start',query=''
 const greeting=()=>{const h=new Date().getHours();return 'Good '+(h<12?'morning':h<18?'afternoon':'evening')}
 const button=(action,html,cls='',attrs='')=>'<button type="button" data-go="'+action+'" class="'+cls+'" '+attrs+'>'+html+'</button>'
 const iconBtn=(action,icon,label)=>button(action,i(icon),'icon','aria-label="'+label+'"')
 const tag='<span class="tag">Demo</span>'
 const price=n=>hide?'••••••':money(n)
 function welcome(){
- return '<main class="welcome"><div class="brand"><img src="icon-180.png" alt="">Tarn '+tag+'</div><h1>'+greeting()+'.</h1><div class="glass"><h2>Welcome to Tarn</h2><p>Explore a dashboard with fictional accounts and activity.</p>'+button('home','Enter demo '+i('arrow-right'),'primary')+'</div><div class="pair">'+[['book-open','Demo guide',10],['shield-check','Privacy',11]].map(([icon,t,k])=>button('info'+k,'<b>'+i(icon)+'</b><span>'+t+i('arrow-up-right')+'</span>')).join('')+'</div></main>'
+ return '<main class="welcome"><div class="brand"><img src="icon-180.png" alt="">Finny Bank '+tag+'</div><h1>'+greeting()+'.</h1><div class="glass"><h2>Welcome to Finny Bank</h2><p>Explore fictional accounts, transactions and investments.</p><div class="sample">'+i('circle-user-round')+' Alex Reed <small>Demo profile</small></div>'+button('home','Enter demo '+i('arrow-right'),'primary')+'</div><div class="pair">'+[['book-open','Demo guide',10],['shield-check','Privacy',11]].map(([icon,t,k])=>button('info'+k,'<b>'+i(icon)+'</b><span>'+t+i('arrow-up-right')+'</span><small>'+(k===10?'Take a tour':'How it works')+'</small>')).join('')+'</div></main>'
 }
 function tile(k){return button('info'+k,'<b class="tone t'+k%4+'">'+i(sections[k][1])+'</b>'+sections[k][0],'tile')}
 function grid(ids){return '<div class="grid">'+ids.map(tile).join('')+'</div>'}
@@ -62,7 +64,7 @@ function accountView(k){
  }else if(tabs[panel]==='Portfolio')content=portfolio()
  else if(tabs[panel]==='Details')content='<h3>Account overview</h3><dl class="card">'+[['Type',name],[label,price(value)],['Currency','USD'],['Status','Fictional account']].map(([a,b])=>'<div><dt>'+a+'</dt><dd>'+b+'</dd></div>').join('')+'</dl>'+list([5,6])
  else if(tabs[panel]==='Savings')content='<div class="article card"><h2>Reserve goal</h2><p>'+price(value)+' of '+price(10000)+'</p><progress value="8650" max="10000"></progress></div>'
- else content='<div class="plastic"><strong>Tarn</strong><span>DEMO</span>'+i('mountain-snow')+'<small>'+ (k===3?'Summit Credit':'Everyday Debit')+'</small></div>'+list([7,11,6])
+ else content='<div class="plastic"><strong>Finny Bank</strong><span>DEMO</span>'+i('mountain-snow')+'<small>'+ (k===3?'Summit Credit':'Everyday Debit')+'</small></div>'+list([7,11,6])
  return [name,'<div class="balance"><h2>'+price(value)+'</h2><small>'+label+'</small></div><div class="segments">'+tabs.map((t,k)=>button('panel'+k,t,'','aria-pressed="'+(panel===k)+'"')).join('')+'</div>'+content]
 }
 const list=ids=>'<section class="card">'+ids.map(k=>row('info'+k,sections[k][1],sections[k][0])).join('')+'</section>'
@@ -84,7 +86,7 @@ function screen(){
  if(page==='home')return [greeting()+', Alex',home()]
  if(page==='activity')return ['Activity','<div class="filters">'+['All','Money in','Money out'].map((v,k)=>button('filter'+k,v,'','aria-pressed="'+(filter===k)+'"')).join('')+'</div>'+transactions(tx.filter(t=>!filter||(filter===1?t[1]>0:t[1]<0)))]
  if(page==='insights')return ['Insights',portfolio()+list([4,3])]
- if(page==='explore')return ['Explore Tarn','<h3>Accounts & investing</h3>'+grid([0,1,2,3])+'<h3>Services</h3>'+grid([4,5,6,7])+'<h3>Learn more</h3>'+list([10,8])]
+ if(page==='explore')return ['Explore Finny Bank','<h3>Accounts & investing</h3>'+grid([0,1,2,3])+'<h3>Services</h3>'+grid([4,5,6,7])+'<h3>Learn more</h3>'+list([10,8])]
  if(page==='menu')return ['Menu','<div class="persona">'+i('circle-user-round')+'<span>Alex Reed<small>Fictional profile</small></span></div>'+list([7,5,4,6,8])+button('exit',i('log-out')+' Exit demo','outline')]
  if(page==='search')return ['Search','<label class="search">'+i('search')+'<input type="search" maxlength="60" aria-label="Search demo" placeholder="Account, merchant or page" autocomplete="off"></label><div id="results">'+searchResults()+'</div>']
  const k=Number(page.match(/\d+/)[0])
@@ -107,8 +109,8 @@ function render(mode='forward',scroll=0){
  if(start)app.innerHTML=welcome()
  else{
  const [title,content]=screen()
- const bar='<div class="bar">'+(stack.length?iconBtn('back','arrow-left','Back'):'<img alt="Tarn" src="icon-180.png">')+tag+'<div class="space"></div>'+(inDemo?iconBtn('info9','bell','Alerts')+button('exit','Exit demo','exit'):'')+'</div>'
- app.innerHTML='<main class="'+(root?'dashboard':page.startsWith('acct')?'sub account':'sub')+'">'+bar+'<header><h1>'+title+'</h1>'+(root?button('search',i('search')+' Search Tarn <span>'+i('sparkles')+'</span>','search'):'')+'</header><div class="sheet">'+content+'</div></main>'+(inDemo?'<nav aria-label="Main">'+tabs.map(([key,icon,t])=>button(key,i(icon)+t,'',tab===key?'aria-current="page"':'')).join('')+'</nav>':'')
+ const bar='<div class="bar">'+(stack.length?iconBtn('back','arrow-left','Back'):'<img alt="Finny Bank" src="icon-180.png">')+tag+'<div class="space"></div>'+(inDemo?iconBtn('info9','bell','Alerts')+button('exit','Exit demo','exit'):'')+'</div>'
+ app.innerHTML='<main class="'+(root?'dashboard':page.startsWith('acct')?'sub account':'sub')+'">'+bar+'<header><h1>'+title+'</h1>'+(root?button('search',i('search')+' Search Finny Bank <span>'+i('sparkles')+'</span>','search'):'')+'</header><div class="sheet">'+content+'</div></main>'+(inDemo?'<nav aria-label="Main">'+tabs.map(([key,icon,t])=>button(key,i(icon)+t,'',tab===key?'aria-current="page"':'')).join('')+'</nav>':'')
  }
  const main=app.querySelector('main')
  const compact=()=>main.classList.toggle('compact',main.scrollTop>38)
@@ -123,13 +125,23 @@ function render(mode='forward',scroll=0){
  }else if(mode==='update'&&focus)app.querySelector('[data-go="'+focus+'"]')?.focus({preventScroll:true})
  else {const h=app.querySelector('h1');h.tabIndex=-1;h.focus({preventScroll:true})}
 }
-function go(a){
+function go(a,fromTab=false){
  const scroll=app.querySelector('main').scrollTop
  if(a.startsWith('panel')){panel=+a.slice(5);return render('update')}
- if(a==='exit'){panel=0;hide=reduced=false;expanded.clear();filter=0;query='';stack=[];page='start';tab='home';return render('backward')}
+ if(a==='exit'){savedTabs={};panel=0;hide=reduced=false;expanded.clear();filter=0;query='';stack=[];page='start';tab='home';return render('backward')}
  if(a==='back'){
  if(!stack.length)return
  const prev=stack.pop();page=prev.page;panel=prev.panel;query=prev.query;return render('backward',prev.scroll)
+ }
+ if(a.startsWith('group')&&!reduced&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+  const k=+a.slice(5),before=app.querySelectorAll('.group')[k].getBoundingClientRect().height
+  if(expanded.has(k))expanded.delete(k);else expanded.add(k)
+  render('update',scroll)
+  const group=app.querySelectorAll('.group')[k]
+  group.style.overflow='hidden'
+  const anim=group.animate([{height:before+'px'},{height:group.offsetHeight+'px'}],{duration:expanded.has(k)?520:340,easing:'cubic-bezier(.2,.73,.26,1)'})
+  anim.onfinish=()=>group.style.overflow=''
+  return
  }
  if(a==='hide'||a==='motion'||a.startsWith('group')||a.startsWith('filter')){
  if(a==='hide')hide=!hide
@@ -138,18 +150,59 @@ function go(a){
  else {const k=+a.slice(5);if(expanded.has(k))expanded.delete(k);else expanded.add(k)}
  return render('update',scroll)
  }
- if(tabs.some(t=>t[0]===a)){filter=panel=0;stack=[];page=tab=a;query='';return render('fade')}
+ if(tabs.some(t=>t[0]===a)){
+  if(page!=='start'&&tab!==a)savedTabs[tab]={page,stack,scroll,filter,panel,query}
+  const old=tab!==a&&savedTabs[a]
+  tab=a
+  if(old&&fromTab){
+   ;({page,stack,filter,panel,query}=old)
+   return render('fade',old.scroll)
+  }
+  filter=panel=0;stack=[];page=a;query='';return render('fade')
+ }
  if(page===a)return
  stack.push({page,scroll,query,panel});panel=0;page=a;query='';render()
 }
-app.onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.go)}
-let touch
-app.addEventListener('touchstart',e=>{touch=!e.target.closest('input,textarea')&&e.touches.length===1?e.touches[0]:null},{passive:true})
-app.addEventListener('touchcancel',()=>touch=null)
+app.onclick=e=>{const b=e.target.closest('button[data-go]');if(b)go(b.dataset.go,!!b.closest('nav'))}
+let drag=null
+function release(commit=false){
+ if(!drag)return
+ const el=drag.el
+ drag=null
+ if(commit){go('back');return}
+ el.style.transition=reduced?'none':'transform .18s ease-out'
+ el.style.transform=''
+ el.style.boxShadow=''
+}
+app.addEventListener('touchstart',e=>{
+ release()
+ if(!stack.length||e.touches.length!==1||e.target.closest('input,textarea,nav'))return
+ const t=e.touches[0]
+ if(t.clientX-app.getBoundingClientRect().left>80)return
+ drag={start:performance.now(),x:t.clientX,y:t.clientY,el:app.querySelector('main'),active:false}
+},{passive:true})
+app.addEventListener('touchmove',e=>{
+ if(!drag)return
+ const t=e.touches[0],dx=t.clientX-drag.x,dy=Math.abs(t.clientY-drag.y)
+ if(!drag.active){
+  if(dy>8&&dy>dx*.72||dx< -8)return release()
+  if(dx<9)return
+  drag.active=true
+ }
+ if(e.cancelable)e.preventDefault()
+ if(!reduced&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+  drag.el.style.transition='none'
+  drag.el.style.transform='translateX('+Math.max(0,dx)+'px)'
+  drag.el.style.boxShadow='-6px 0 26px #0a242527'
+ }
+},{passive:false})
+app.addEventListener('touchcancel',()=>release())
 app.addEventListener('touchend',e=>{
- const end=e.changedTouches[0]
- if(touch&&stack.length&&touch.clientX-app.getBoundingClientRect().left<85&&end.clientX-touch.clientX>75&&Math.abs(end.clientY-touch.clientY)<45){if(e.cancelable)e.preventDefault();go('back')}
- touch=null
+ if(!drag)return
+ const end=e.changedTouches[0],dx=end.clientX-drag.x
+ if(drag.active&&e.cancelable)e.preventDefault()
+ const velocity=dx/Math.max(1,performance.now()-drag.start)
+ release(drag.active&&(dx>app.clientWidth*.26||dx>75&&velocity>.58)&&Math.abs(end.clientY-drag.y)<Math.min(95,dx*.7))
 },{passive:false})
 document.onkeydown=e=>{if(e.key==='Escape'&&stack.length)go('back')}
 render('fade')
