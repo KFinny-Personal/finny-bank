@@ -231,3 +231,21 @@ body:not(.still) .group .row{animation:slide .36s var(--ease)}
 .account .sheet>.between strong{flex:1}
 .welcome .glass{padding-block:31px}
 @media(min-height:840px){.welcome .glass{min-height:308px}}
+.dashboard .search{justify-content:flex-start;padding-left:10px}
+.account .sheet>.between{margin-bottom:0}
+.account .sheet>.between:after{content:none}
+.account .sheet>.between small{margin-top:4px}
+.account .sheet>.between{min-height:75px}
+.account .sheet>.between span{flex:1}
+.account .sheet>.between strong{font-size:15px}
+.account .sheet>.between+.card{margin-top:3px}
+.account .sheet>.between+.card .transaction>span{font-size:15px}
+.account .sheet>.between+.card .transaction strong{font-size:14px}
+.account .sheet>.between+.card .transaction small{font-size:12px}
+.dashboard .scope{padding-left:0}
+.dashboard .summary span:first-child{grid-template-columns:26px auto}
+.dashboard .account-row{min-height:84px;margin-top:6px}
+.dashboard .account-row+.account-row{margin-top:5px}
+@media(prefers-reduced-motion:no-preference){
+body:not(.still) button:active{transition-duration:75ms}
+}

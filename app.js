@@ -58,7 +58,7 @@ function accountView(k){
  const tabs=k===2?['Portfolio','Activity','Details']:['Activity','Details',k===1?'Savings':'Card']
  let content=''
  if(tabs[panel]==='Activity'){
-  content='<div class="between"><strong>Recent activity</strong>'+iconBtn('search','search','Search demo')+'</div>'+transactions(entries.slice(0,3))+
+  content='<div class="between"><span><strong>Recent activity</strong><small>Posted transactions · USD</small></span>'+iconBtn('search','search','Search demo')+'</div>'+transactions(entries.slice(0,3))+
    (entries.length>3?button('more'+k,'See all transactions '+i('chevron-right'),'outline'):'')+
    '<h3>Account shortcuts</h3>'+list([5,6])
  }else if(tabs[panel]==='Portfolio')content=portfolio()
@@ -102,7 +102,10 @@ function screen(){
  if(k===6)return [name,list([10,12,11,8])]
  return [name,'<section class="card article"><b class="tone">'+i(icon)+'</b><h2>'+title+'</h2><p>'+copy+'</p>'+(target?button(target,(k<4?'View account':target==='activity'?'View activity':'Search demo')+i('arrow-right'),'primary'):'')+'</section>']
 }
-function render(mode='forward',scroll=0){
+function saveView(){
+ return {range:app.querySelector('[data-pf][aria-pressed=true]')?.dataset.pf,holdings:[...app.querySelectorAll('details')].map(d=>d.open)}
+}
+function render(mode='forward',scroll=0,view){
  const focus=document.activeElement?.dataset.go
  document.body.classList.toggle('still',reduced)
  const start=page==='start',root=page==='home',inDemo=page!=='start'&&!stack.some(x=>x.page==='start')
@@ -115,6 +118,10 @@ function render(mode='forward',scroll=0){
  const main=app.querySelector('main')
  const compact=()=>main.classList.toggle('compact',main.scrollTop>38)
  main.onscroll=compact
+ if(view){
+  if(view.range!==undefined)app.querySelector('[data-pf="'+view.range+'"]')?.click()
+  app.querySelectorAll('details').forEach((d,k)=>d.open=!!view.holdings[k])
+ }
  main.scrollTop=scroll
  compact()
  if(mode!=='update')main.classList.add(mode)
@@ -128,10 +135,10 @@ function render(mode='forward',scroll=0){
 function go(a,fromTab=false){
  const scroll=app.querySelector('main').scrollTop
  if(a.startsWith('panel')){panel=+a.slice(5);return render('update')}
- if(a==='exit'){savedTabs={};panel=0;hide=reduced=false;expanded.clear();filter=0;query='';stack=[];page='start';tab='home';return render('backward')}
+ if(a==='exit'){drag=null;savedTabs={};panel=0;hide=reduced=false;expanded.clear();filter=0;query='';stack=[];page='start';tab='home';return render('backward')}
  if(a==='back'){
  if(!stack.length)return
- const prev=stack.pop();page=prev.page;panel=prev.panel;query=prev.query;return render('backward',prev.scroll)
+ const prev=stack.pop();page=prev.page;panel=prev.panel;query=prev.query;return render('backward',prev.scroll,prev.view)
  }
  if(a.startsWith('group')&&!reduced&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
   const k=+a.slice(5),before=app.querySelectorAll('.group')[k].getBoundingClientRect().height
@@ -151,25 +158,42 @@ function go(a,fromTab=false){
  return render('update',scroll)
  }
  if(tabs.some(t=>t[0]===a)){
-  if(page!=='start'&&tab!==a)savedTabs[tab]={page,stack,scroll,filter,panel,query}
+  if(page!=='start'&&tab!==a)savedTabs[tab]={page,stack,scroll,filter,panel,query,view:saveView()}
   const old=tab!==a&&savedTabs[a]
   tab=a
   if(old&&fromTab){
    ;({page,stack,filter,panel,query}=old)
-   return render('fade',old.scroll)
+   return render('fade',old.scroll,old.view)
   }
   filter=panel=0;stack=[];page=a;query='';return render('fade')
  }
  if(page===a)return
- stack.push({page,scroll,query,panel});panel=0;page=a;query='';render()
+ stack.push({page,scroll,query,panel,view:saveView()});panel=0;page=a;query='';render()
 }
 app.onclick=e=>{const b=e.target.closest('button[data-go]');if(b)go(b.dataset.go,!!b.closest('nav'))}
 let drag=null
 function release(commit=false){
  if(!drag)return
  const el=drag.el
+ const previousY=el.scrollTop
  drag=null
- if(commit){go('back');return}
+ if(commit){
+  if(reduced||matchMedia('(prefers-reduced-motion:reduce)').matches){go('back');return}
+  const offset=el.getBoundingClientRect().left-app.getBoundingClientRect().left
+  go('back')
+  const incoming=app.querySelector('main')
+  incoming.classList.remove('backward')
+  // Keep the outgoing surface inert as it finishes following the gesture.
+  const layer=document.createElement('div')
+  layer.inert=true
+  layer.setAttribute('aria-hidden','true')
+  layer.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:4'
+  const previousScroll=previousY
+  layer.append(el);app.append(layer)
+  el.scrollTop=previousScroll
+  el.animate([{transform:'translateX('+offset+'px)'},{transform:'translateX(100%)'}],{duration:175,easing:'ease-out',fill:'both'}).finished.then(()=>layer.remove(),()=>layer.remove())
+  return
+ }
  el.style.transition=reduced?'none':'transform .18s ease-out'
  el.style.transform=''
  el.style.boxShadow=''
