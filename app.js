@@ -647,7 +647,7 @@ function render(mode = "forward", scroll = 0, view) {
         ? button(
             "search",
             i("search") +
-              " Need help? Ask Finny <span aria-hidden=\"true\">" +
+              " Need help? Ask Fargo <span aria-hidden=\"true\">" +
               helpBubble() + noticeCount("help") +
               "</span>",
             "search",
