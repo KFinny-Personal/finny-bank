@@ -1,3 +1,7 @@
+# Pages r29 · encrypted history
+
+The history link supplies the decryption key via URL fragment. The public path keeps the preview. Never commit access links, QR images, keys, raw exports or decrypted responses. Local WebKit and Chromium checks verified both mappings, field equality, detail navigation, sign-off clearing and wrong-key rejection. Earlier published records remain in Git history. The access link grants access to anyone holding it. No new paid service. Physical iPhone unverified.
+
 # Pages r28 · static sample dashboard
 
 This release replaces the previous embedded checking page. It has no local reader, live account connection or transaction fixtures. Welcome controls are decorative except for preview navigation. Existing historical commits and prior downloads remain unchanged. This is a forward release and does not erase Git history. Do not roll back to an embedded-data build.

@@ -7,9 +7,47 @@ let profile=null, tx=[], accounts=[];
 const escapeText = value => String(value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
 const entriesFor = id => tx.filter(t=>t[3]===id);
 const net = items => price(items.reduce((sum,t)=>sum+t[6].cents,0)/100);
-const period="Sample accounts";
+const period="Imported checking history";
+let historyKey = location.hash.startsWith("#history=") ? location.hash.slice(9) : null;
+if (historyKey !== null) history.replaceState(null, "", location.pathname + location.search);
+async function openExport() {
+  const panel = document.querySelector(".localPanel");
+  if (panel.hasAttribute("aria-busy")) return;
+  panel.setAttribute("aria-busy","true");
+  const submit=panel.querySelector(".primary");
+  submit.disabled=true;
+  submit.textContent="Opening…";
+  try {
+    if (!/^[A-Za-z0-9_-]{43}$/.test(historyKey)) throw Error();
+    const bytes=Uint8Array.from(atob(historyKey.replaceAll("-","+").replaceAll("_","/")+"="),c=>c.charCodeAt(0));
+    const key=await crypto.subtle.importKey("raw",bytes,"AES-GCM",false,["decrypt"]);
+    const response=await fetch("./history-29.bin",{credentials:"omit",referrerPolicy:"no-referrer"});
+    if(!response.ok) throw Error();
+    const blob=new Uint8Array(await response.arrayBuffer());
+    const clear=await crypto.subtle.decrypt({name:"AES-GCM",iv:blob.slice(0,12)},key,blob.slice(12));
+    const data=JSON.parse(new TextDecoder().decode(clear));
+    if(!panel.isConnected || !historyKey) return;
+    const mapped=data.mapping;
+    const labels=data.names.map(escapeText);
+    const rows=data.rows.map(r=>[escapeText(r.raw[1]),r.cents/100,"receipt-text",
+      mapped[r.acct-1]??(4+r.acct),escapeText(r.raw[0]),escapeText(r.raw[4]),r]);
+    if(!rows.length)throw Error();
+    profile={credit:data.creditSnapshot,notices:data.noticeCounts,names:labels,groups:data.groups.map(escapeText),values:data.values,mapping:mapped};
+    accounts=labels.concat(["Checking.csv","Checking-2.csv"]);
+    tx=rows;
+    page=tab="home";
+    render("fade");
+
+  } catch {
+    panel.removeAttribute("aria-busy");
+    submit.disabled=false;
+    submit.textContent="Retry";
+    panel.querySelector(".previewNotice").textContent="Cannot open history. Check your link or connection.";
+  }
+}
 // Public Pages has no local file service. Keep the transaction list empty.
 function openHistory() {
+  if(historyKey !== null) return openExport();
   accounts = ["Business Checking", "Personal Checking", "Savings", "Brokerage", "Credit card"];
   profile = {
     groups: ["Business Accounts", "Personal Accounts"],
@@ -24,7 +62,7 @@ const amountFor=ids=>price(ids.reduce((n,id)=>n+profile.values[id],0)/100);
 function snapshotRow(id,staticView=false) {
   const label=id===3?"Value as of previous close":id===4?"Outstanding balance":"Available balance";
   const name='<b>'+accounts[id]+'</b>';
-  const broker=id===3?'<span class="broker">Sample brokerage account</span>':"";
+  const broker=id===3?'<span class="broker">Brokerage account</span>':"";
   if(staticView)return name+broker+"<h2>"+amountFor([id])+"</h2>"+label;
   return button("acct"+id,name+broker+'<strong>'+amountFor([id])+'</strong><small>'+label+(id===3?i('info'):'')+'</small>',"balanceRow");
 }
@@ -56,6 +94,11 @@ function creditCard() {
     <span class="creditCopy"><strong>${heading}</strong><u>Tap for details in Credit Close-Up</u><span>As of ${escapeText(credit.asOf)}</span></span>`, "card creditSnapshot");
 }
 function historyLinks() {
+ if(tx.length) {
+
+ return '<section class="card">'+row("activity","receipt-text","All CSV transactions")+
+ [0,1].map(n=>row("acct"+(profile.mapping[n]??(5+n)),"book-open",n?"Checking-2.csv":"Checking.csv")).join("")+'</section>';
+ }
   return '<section class="card">'+row("info17","receipt-text","About account history")+'</section>';
 }
 
@@ -93,7 +136,7 @@ const button = (action, html, cls = "", attrs = "") =>
   "</button>";
 const iconBtn = (action, icon, label) =>
   button(action, i(icon), "icon", 'aria-label="' + label + '"');
-const tag = '<span class="tag">Sample data</span>';
+const sampleTag = '<span class="tag">Sample data</span>';
 const price = (n) => (hide ? "••••••" : money(n));
 
 function welcomeGreeting() {
@@ -110,7 +153,7 @@ function welcome() {
     </div>
     <h1 id="welcomeGreeting">${title}</h1>
     <section class="localPanel" aria-label="Finny Bank preview. No authentication.">
-      <div class="previewNotice" role="status">Sample data · No sign-in</div>
+      <div class="previewNotice" role="status">${historyKey !== null ? "CSV history" : "Sample data"} · No sign-in</div>
       <div class="localField userPreview" inert>
         <div><small>Username</small>${greeting().split(", ")[1].slice(0,3).toLowerCase()}*****</div>
         <svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -119,7 +162,7 @@ function welcome() {
       </div>
       <div class="localField passwordPreview" inert>Password <u>Show</u></div>
       <div class="savePreview" inert><b>${i("check")}</b>Save username</div>
-      ${button("home", "Open preview", "primary")}
+      ${button("home", historyKey !== null ? "Open history" : "Open preview", "primary")}
       <div class="localLinks" inert><div>Sign on with a passkey</div><div>Forgot username or password?</div></div>
     </section>
     <div class="localShortcuts">
@@ -359,6 +402,15 @@ function settings() {
 }
 
 function searchResults() {
+ if(tx.length) {
+
+  const q = query.toLowerCase().trim();
+  return transactions(
+    tx.filter((t) =>
+      [accounts[t[3]], ...t[6].raw].join(" ").toLowerCase().includes(q),
+    ),
+  );
+ }
   const q = query.toLowerCase().trim();
   return accounts.map((name, id) => name.toLowerCase().includes(q)
     ? row("acct"+id, "book-open", name) : "").join("") || "<p>No accounts found.</p>";
@@ -393,17 +445,19 @@ function screen() {
     return ["Credit Close-Up", '<section class="card article"><h2>' +
       (hide ? "Score hidden" : "FICO® score · " + credit.score) + "</h2><p>" +
       (hide ? "" : "Change · " + (credit.change>0 ? "+" : "") + Number(credit.change) + " points<br>") +
-      "As of " + escapeText(credit.asOf) + "</p><p>From the sample preview. No live credit report is connected.</p></section>"];
+      "As of " + escapeText(credit.asOf) + "</p><p>Saved snapshot. No live credit report is connected.</p></section>"];
   }
   if (page.startsWith("info")){
+    if (tx.length && ["info10","info11","info17"].includes(page))
+      return ["CSV history","<p>Open either checking account or choose Menu for both exports. Exit clears the open history. Use your original link to reopen it.</p>"];
     const info={
-      info9:["Alerts","Badge counts come from the sample preview. Live notifications are unavailable."],
+      info9:["Alerts","Badge counts come from the saved snapshot. Live notifications are unavailable."],
       info10:["App guide","Open an account group to view example balances. All amounts are fictional."],
       info11:["Privacy","This preview uses sample data and does not sign you in."],
       info16:["Explore accounts","The dashboard groups cash accounts, investments and credit. Open a group to see the account snapshot."],
       info17:["Account history","Private transactions are excluded from this preview."],
       info13:["Deposit","Read-only view. Check deposits are unavailable."],
-      info0:["Checking","Expand Cash Accounts to view sample checking balances."],
+      info0:["Checking","Expand Cash Accounts to view checking balances."],
       info1:["Savings & CDs","No savings history has been imported."],
       info2:["Credit cards","Only a balance snapshot is available."],
       info15:["Mortgages & loans","No loan history has been imported."]
@@ -415,13 +469,13 @@ function screen() {
       "Search",
       '<label class="search">' +
         i("search") +
-        '<input type="search" maxlength="60" aria-label="Search Finny Bank" placeholder="Account name" autocomplete="off"></label><div id="results">' +
+        '<input type="search" maxlength="60" aria-label="Search Finny Bank" placeholder="' + (tx.length ? 'Account, merchant or date' : 'Account name') + '" autocomplete="off"></label><div id="results">' +
         searchResults() +
         "</div>",
     ];
   const k = Number(page.match(/\d+/)[0]);
   if (page.startsWith("acct")) {
-    if (!entriesFor(k).length) return [accounts[k],'<div class="card article">'+snapshotRow(k,true)+'<p>Transaction history is available only in the private viewer.</p></div>'+historyLinks()];
+    if (!entriesFor(k).length) return [accounts[k],'<div class="card article">'+snapshotRow(k,true)+'<p>No transaction export is linked to this account.</p></div>'+historyLinks()];
     return accountView(k);
   }
   if (page.startsWith("more"))
@@ -454,6 +508,7 @@ function render(mode = "forward", scroll = 0, view) {
     const [title, content] = screen();
     const checking = page.startsWith("acct") && entriesFor(+page.slice(4)).length>0,
       record = page.startsWith("tx");
+    const tag = tx.length ? '<span class="tag">CSV history</span>' : sampleTag;
     const fromChecking = record && stack.at(-1)?.page.startsWith("acct");
     const bar =
       '<div class="bar">' +
@@ -500,7 +555,7 @@ function render(mode = "forward", scroll = 0, view) {
               helpBubble() + noticeCount("help") +
               "</span>",
             "search",
-            Number.isInteger(profile?.notices?.help) ? 'aria-label="Search, ' + profile.notices.help + ' help messages in sample preview"' : "",
+            Number.isInteger(profile?.notices?.help) ? 'aria-label="Search, ' + profile.notices.help + ' help messages in snapshot"' : "",
           )
         : "") +
       '</header><div class="sheet">' +
@@ -599,7 +654,7 @@ function slideOut(outgoing, scroll, offset, interactive) {
 }
 function go(a, fromTab = false, interactive = false) {
   if(page==="start" && a==="home")return openHistory();
-  if(a==="exit"){tx=[];profile=null;accounts=[];}
+  if(a==="exit"){historyKey=null;tx=[];profile=null;accounts=[];}
   const scroll = app.querySelector("main").scrollTop;
   if (a === "ledgerFilter") {
     ledgerFilter = (ledgerFilter + 1) % 3;
@@ -867,7 +922,7 @@ function intro() {
   splash.className = "splash";
   splash.setAttribute(
     "aria-label",
-    "Finny Bank. Sample data. Skip introduction",
+    "Finny Bank. Skip introduction",
   );
   splash.innerHTML =
     '<span><b><svg aria-hidden="true" viewBox="0 0 144 144"><rect width="144" height="144" fill="#c30825"/></svg>Finny Bank</b><small>Preview</small></span>';
