@@ -1,0 +1,2 @@
+webkit matched segment edges, 340 ms, detached, reduced motion skipped
+chromium matched segment edges, 340 ms, detached, reduced motion skipped

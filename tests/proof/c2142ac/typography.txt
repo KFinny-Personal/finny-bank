@@ -1,0 +1,17 @@
+WebKit 26.0
+320 {'': 'e7178d18a14d', 'portfolio.css': '1c68540f9549', 'app.css': '4c02d6e3e41a', 'icons.js': '2b8c9c1d84b7', 'portfolio.js': 'b20e9b7fbe8e', 'app.js': '0b6453470522', 'local-look.css': '71a5d053e761'}
+320 1 False solid text samples 527
+320 1.5 False solid text samples 0
+320 1 True solid text samples 0
+320 1.5 True solid text samples 0
+375 {'': 'e7178d18a14d', 'app.css': '4c02d6e3e41a', 'icons.js': '2b8c9c1d84b7', 'portfolio.css': '1c68540f9549', 'portfolio.js': 'b20e9b7fbe8e', 'app.js': '0b6453470522', 'local-look.css': '71a5d053e761'}
+375 1 False solid text samples 527
+375 1.5 False solid text samples 0
+375 1 True solid text samples 0
+375 1.5 True solid text samples 0
+430 {'': 'e7178d18a14d', 'app.css': '4c02d6e3e41a', 'icons.js': '2b8c9c1d84b7', 'portfolio.css': '1c68540f9549', 'portfolio.js': 'b20e9b7fbe8e', 'app.js': '0b6453470522', 'local-look.css': '71a5d053e761'}
+430 1 False solid text samples 527
+430 1.5 False solid text samples 0
+430 1 True solid text samples 0
+430 1.5 True solid text samples 0
+Findings including repeated instances: 0

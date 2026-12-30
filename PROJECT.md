@@ -2,7 +2,7 @@
 
 ## State and authority
 
-App candidate 0ed35d7e0defd95382ed8cc314cf74992abdabb1 on main. The following documentation and evidence commit leaves all runtime files unchanged. Synthetic shell digest 6e7b1237e5afc05c1f4e7856bcc8913bb4104829d2b38543e273fa685f100809 using tests/qa.py. Independent original identity, local data and demo entry. No sign-in, payment, transfer, biometric verification, personal details, deposit processing or bank connections. No hosted deployment or physical device changes. No source recording, recorded pixels, session resources or source HTML included.
+App candidate c2142acdc370afa24f0383e49b87d8799d65fbc6 on main. The following documentation and evidence commit leaves all runtime files unchanged. Synthetic shell digest ea0272ccd68d1712867636f92d9310b9278c0abda03e4dba9dfe3c724a63a24e using tests/qa.py. Independent original identity, local data and demo entry. No sign-in, payment, transfer, biometric verification, personal details, deposit processing or bank connections. No hosted deployment or physical device changes. No source recording, recorded pixels, session resources or source HTML included.
 
 Primary target is portrait iPhone 15 Pro Max simulated at 430 × 932 CSS pixels, DPR 3 and 1290 × 2796 PNG output. Insets injected into CSS at 59 top and 34 bottom. The physical display density, Dynamic Island, real onscreen keyboard, landscape, native history gestures, Home Screen installation and on-device performance are unverified. The separate 375 × 667 @2x journey and 320/375/430 stress matrix do not establish device behavior.
 
@@ -13,7 +13,7 @@ Local analysis decoded 2,601 frames from an 84.218 s recording. Container metada
 | Recording seconds | State and interaction | Local equivalent and confidence |
 |---|---|---|
 | 0–0.93 | Dark recording lead-in | Omitted. OS launch time unavailable. |
-| 0.93–1.92 | Background fades up, central mark, then mark fades | Cold .splash, original 144 px symbol at y238, 920 ms mark animation. 2.06 s overall reveal, skippable. Warm and reduced motion bypass it. |
+| 0.93–1.92 | Background fades up, central mark, then mark fades | Cold .splash, original 144 px symbol at y238, 333 ms scenery rise and 220 ms mark fade beginning at 750 ms. 2.28 s overall reveal, skippable. Warm and reduced motion bypass it. |
 | 1.92–3.02 | Scenery, system overlay appears around 2.55 | Landscape retained. No biometric prompt. |
 | 3.02–5.24 | Greeting, lower panel, two tiles. System overlay recedes near 3.91 | Welcome, panel top 436 vs about 436, tiles top 753. Demo profile and entry replace authentication. Lower tile height follows the safe area. |
 | 5.24–5.95 | Panel disappears, dashboard settles | Continue → home. Local fixtures omit network and authentication delays. |
@@ -21,9 +21,9 @@ Local analysis decoded 2,601 frames from an 84.218 s recording. Container metada
 | 7.97–8.57 | Group opens, rows and illustration settle | group0. First row y367 vs 367, second y456 vs about 458. Demo feature after the second row. |
 | 8.57–9.80 | Scroll and compact header | home expanded. Header compacts at 38 px, threshold inferred. |
 | 9.80–11.00 | Account slides in, placeholder rows resolve | acct0. Shimmer during the 340 ms push. Reduced motion skips it. |
-| 11.00–13.35 | Balance, tabs and transaction list, scroll to shortcuts | acct0 panel 0, first five entries. Tab strip spans y268–334. The earlier estimate confused the top and bottom edges. Row pitch 82 vs about 82. |
+| 11.00–13.35 | Balance, tabs and transaction list, scroll to shortcuts | acct0 panel 0, first five entries. Tab strip spans y267–333. The earlier estimate confused the top and bottom edges. Row pitch 82 vs about 82. |
 | 13.35–14.00 | Deeper list slides in and loads | more0. Long list appearance approximated. |
-| 14.00–18.50 | List scrolling, changes in row density | Activity and more0. Individual transaction detail is an inferred extension. |
+| 14.00–18.50 | List scrolling, changes in row density | Activity and more0. See the separate receipt recording below. |
 | 18.50–21.57 | Return, scroll to account header | Back stack and restored scroll position. |
 | 21.57–24.09 | Alternate tab, placeholder then card illustration | acct0 panel 2. Fictional card illustration, no card controls. |
 | 24.09–26.91 | Return to expanded dashboard, scroll | home. Previous stack retained. |
@@ -38,11 +38,11 @@ Local analysis decoded 2,601 frames from an 84.218 s recording. Container metada
 | 78.07–81.65 | Return through dashboard, lower cards and text | Account shortcuts and help. Marketing and institutional disclosures omitted. |
 | 81.65–84.22 | Blank transition then deposit layout | Explore → Deposit guide. Illustration only, no forms, camera, uploads or submission. |
 
-Explore, Menu, Help and Services also use earlier visual observations. Search results, settings, alerts, transaction detail and empty states are independent demo designs. No visual parity claim for unseen or ambiguous states.
+Explore, Menu, Help and Services also use earlier visual observations. Search results, settings, alerts and empty states are independent demo designs. No visual parity claim for unseen or ambiguous states.
 
 ## Acceptance and measurement
 
-Frozen synthetic morning, Pacific time. Six locally generated WebKit baselines matched a second capture exactly. Reference comparisons are separate. Frame 314 at 6.618333 s was compared at native resolution with the WebKit dashboard. Only fixed perimeter bands were compared. Excluded interiors, copy, personal values, logos, icons and system chrome leave 14.047% of pixels. The diagnostic mean absolute channel difference was 6.409 on a 0–255 scale. This is not a whole-screen similarity score. The harness rejected a 9 px injected offset, missing input, blank frame and empty mask. Edge overlays and heatmaps remain outside Git.
+Frozen synthetic morning, Pacific time. Six locally generated WebKit baselines matched a second capture exactly. Reference comparisons are separate. Frame 314 at 6.618333 s was compared at native resolution with the WebKit dashboard. Only fixed perimeter bands were compared. Excluded interiors, copy, personal values, logos, icons and system chrome leave 14.047% of pixels. The diagnostic mean absolute channel difference was 6.368 on a 0–255 scale. This is not a whole-screen similarity score. The harness rejected a 9 px injected offset, missing input, blank frame and empty mask. Edge overlays and heatmaps remain outside Git.
 
 | Component | Reference x,y,w,h in CSS px | WebKit | Verdict |
 |---|---|---|---|
@@ -54,23 +54,29 @@ Frozen synthetic morning, Pacific time. Six locally generated WebKit baselines m
 | Score card | 16,748,398,84 | 16,747,398,84 | Within target |
 | Bottom surface | 20,849,390,62 | 20,848,390,62 | Within target, tap regions end at y898 |
 
-The 2 px position and 3 px size targets apply to corresponding geometry. Rounded edges and compression introduce about 1–2 px uncertainty. Ink bands are proxies, not exact font baselines. The greeting spans y124–145 vs 125–144. First account heading spans y302–316 vs 303–317. The account amount ends around y185 vs 183. Text, icon shapes, glass opacity and native shadow appearance are not exact. Lato, teal accents and the illustrated snowy park remain distinct. The opening sky near x180,y100 measured #c6d1db vs #c8d1dc. The dashboard background there measured #e9e6e1 in both. Sampled account surfaces were white in both. The lower scenery and promotional artwork intentionally differ.
+The 2 px position and 3 px size targets apply to corresponding geometry. Rounded edges and compression introduce about 1–2 px uncertainty. Ink bands are proxies, not exact font baselines. The greeting spans y125–146 vs 125–144. First account heading spans y303–316 vs 303–317. The account amount ends around y187 vs 183. Text, icon shapes, glass opacity and native shadow appearance are not exact. The local preview uses supplied fonts and the recording’s snowy park. The opening sky near x180,y100 measured #c5ccdb vs #c8d1dc. The dashboard background there measured #e9e6e1 in both. Sampled account surfaces were white in both. The promotional artwork differs.
 
-In both browsers sampled start/mid/end geometry was 81/475/507 px for expansion over 520 ms, 507/113/81 for collapse over 340 ms and x430/33/0 for forward navigation over 340 ms. These sample animation timelines, not display frame rates. In the recording expansion begins between 7.835 and 7.968 and the late illustration settles near 8.518. Its exact onset is uncertain. The deeper list transition near 13.35–13.70 is consistent with 340 ms to within 10%. Comparable midpoint landmarks for all transitions, exact easing and finger velocity are unavailable. No haptics or artificial loading delay.
+In both browsers sampled start/mid/end geometry was 81/475/507 px for expansion over 520 ms, 507/113/81 for collapse over 340 ms and x430/30/0 for forward navigation over 340 ms. These sample animation timelines, not display frame rates. In the recording expansion begins between 7.835 and 7.968 and the late illustration settles near 8.518. Its exact onset is uncertain. The deeper list transition near 13.35–13.70 is consistent with 340 ms to within 10%. Comparable midpoint landmarks for all transitions, exact easing and finger velocity are unavailable. No haptics or artificial loading delay.
 
 ## Paired review and scope
 
 24 selected timestamps were paired with staged WebKit screenshots outside Git. The local viewer was checked in both engines. Masks obscure private and ambiguous fields, including account data. Geometry-only views cannot verify original text weight or copy. This is a sample of states, not an exhaustive match. See the map for unseen and inferred routes.
 
-Three reviewers split the 24 pairs into launch/dashboard, account/list and investment/remaining views. A final review caught a late splash capture. The replacement was verified at 400 ms with the 144 px teal serif square at x143, y238.03. The park is original vector art. The installed title is Finny Bank, with a visible Fictional label in the app. Product illustration, icons, typography, photo texture and selected colors differ.
+The current local preview uses a clean frame shortly after 2.13 s. The upper 59 CSS px are reflected sky, excluding device chrome. The central 144 px square at x143 y238.03 uses the sampled #c30825. The mark stays stationary. The recording has variable frame gaps and the animation curve is approximate. A pseudo-element animation initially removed the splash early. Only the final reveal now ends the introduction. An initial 2803 ms cold result under concurrent load exceeded the 2800 ms test target. The isolated run passed. A compact-header assertion also failed during the parallel run and passed twice on separate reruns.
 
-At 50.145 s in the reference the bar baseline is near y418 and the allocation band starts at y769. WebKit at scroll 659 measured 417.91 and 769.20. At 51.578 s the strip starts near y260 and WebKit at end scroll measured 260.20. These are manually aligned scroll landmarks. The data series, chart scale, list density and nested pages differ. Range buttons near the bottom of the initial portfolio view can require scrolling. The first card shortcut centers around y551 vs about 552. Account and portfolio placeholders are sampled at 236 ms. They clear during the incoming transition with no simulated network wait. Loading duration differs from the recording and other views still resolve directly.
+Both browsers loaded the supplied regular serif and regular, semibold and bold sans faces at welcome on viewer revision 297556635f89. The local pack also defines light faces. The private preview files are ignored and are absent from the offline bundle and all Git evidence. The shipped shell uses Lato and the original illustration until distribution rights are verified. The six portable regression captures matched a repeat exactly. Prior proof folders cover earlier builds. Upgrade checks use prior main 28f7723 including a failed refresh and successful recovery of all 15 shell URLs.
 
-The first stress run caught a 36 px Exit width and chart bars exceeding their cells. Enlarging the touch area and widening the SVG rectangles within their view boxes restored the 44 px minimum and removed all reported overflow. Both engines verified placeholder alignment, removal and reduced motion. The six refreshed synthetic baselines passed a separate capture. No reference imagery is in this repository.
+## Second recording and checking flow
 
-Local inspection covered 38 supplied files. Seven fonts and four stylesheets informed measurements only. Mean relative differences for the selected substitute were about 1.53% regular and 2.03% semibold on synthetic text widths and cap/x heights. No redistribution grant was verified for the supplied fonts. Public checking and savings artwork differed from the recording. The winter photograph, corresponding product tiles and native loading graphics remain unavailable. No authenticated resources were retrieved for this review.
+The additional 1290 × 2796 recording produced 826 frames through 13.753333 s ignoring the edit list, and 825 through 13.736667 s with normal edits. 21 masked pairs use the first timeline. Presentation timestamps were read for each frame. No text recognition or real records were used. All comparisons remain outside the repository. WebKit captured the real app journey with animation sampling and staged scroll. Both WebKit and Chromium decoded both review files. Separate independent tap checks covered 27 WebKit and 28 Chromium steps on the primary profile. The first ledger row starts at y397 in both engines. The first row ink starts at y407, matching the reference, with 82 px row pitch.
 
-The previous proof files directly under tests/proof predate this candidate. Current upgrade checks cover the prior main revision 4c84bd2 through the 15-resource shell, including failed refresh and retry. No new paid services.
+| Opening, partial and settled frames | Observed / implemented reveal | Final action ink top, reference / WebKit |
+|---|---|---|
+| 50, 76, 110 | ~833 / 820 ms | 811 / 811 |
+| 213, 238, 275 | ~817 / 820 ms | 792 / 791 |
+| 425, 440, 480 | ~550 / 550 ms | 750 / 749 |
+
+Ink edges are approximate proxies. Native load timing, scroll bounce, icons, font rendering and exact labels are unverified. Detail title ink starts near y119. Checking receipts hide bottom tabs. The amount enters immediately and supplemental fields appear with motion, without waiting on a server. Back samples at 162, 384, 542 and 613 show the outgoing view at about x322 after 100 ms. The return takes 433 ms, with a shorter 175 ms completion for a committed drag. The list restored y0 and y96 exactly. At 686 the promo begins near y537 versus y538. By 757 it disappears before scrolling. Dismissal is an inferred user action. At 810 the staged 356 px scroll gives y236 versus y234 on the second row, with later group offsets up to about 8 px. The requested red replacements also affect originally teal charts. Remote releases, authentication and physical device tests are outside this pass.
 
 ## Workflow and remaining checks
 
@@ -82,4 +88,4 @@ No paid API calls, hosting deployment or paid services were added. Model, agent 
 
 ## Final local evidence
 
-[Current proof](tests/proof/0ed35d7) contains only local synthetic test results. Independent QA passed 33 Chromium and 28 WebKit checkpoints at 430 × 932, then the same counts at 375 × 667 for 122 total. The primary route inventory rendered 62 states in each browser, verifying screenshot dimensions, supplied insets, horizontal fit and end-of-scroll clearance. Direct route rendering is separate from journey testing. No unexpected external HTTP requests, page exceptions or blocked primary journey actions were observed. Additional checks passed for all five chart ranges, scroll threshold, filters, interrupted gestures, Escape, text stress at 150%, and four normal and interrupted cache upgrade scenarios. Contrast sampling covers solid backgrounds only. Cold entry was ready after 2240 ms in Chromium and 2302 ms in WebKit in the final local run. Warm reload took 202 and 48 ms respectively. These single observations are not performance guarantees.
+[Current proof](tests/proof/c2142ac) contains only local synthetic test results. Independent QA passed 33 Chromium and 28 WebKit checkpoints at 430 × 932, then the same counts at 375 × 667 for 122 total. The primary route inventory rendered 62 states in each browser, verifying screenshot dimensions, supplied insets, horizontal fit and end-of-scroll clearance. Direct route rendering is separate from journey testing. No unexpected external HTTP requests, page exceptions or blocked primary journey actions were observed. Additional checks passed for all five chart ranges, scroll threshold, filters, interrupted gestures, Escape, text stress at 150%, and four normal and interrupted cache upgrade scenarios. Contrast sampling covers solid backgrounds only. Cold entry was ready after 2427 ms in Chromium and 2521 ms in WebKit in the final local run. Warm reload took 43 and 59 ms respectively. These single observations are not performance guarantees.
