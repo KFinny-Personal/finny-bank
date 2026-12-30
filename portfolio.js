@@ -85,7 +85,7 @@ function portfolio() {
         1,
       ).toLocaleString("en-US", { month: "short" });
       const h = (92 * n) / Math.max(...income);
-      return `<div><svg class="pf-bar" viewBox="0 0 36 94" aria-hidden="true"><rect x="5" y="${94 - h}" width="26" height="${h}" rx="4"/></svg>${month}<small>${price(n)}</small></div>`;
+      return `<div><svg class="pf-bar" viewBox="0 0 36 94" aria-hidden="true"><rect x="2" y="${94 - h}" width="32" height="${h}" rx="4"/></svg>${month}<small>${price(n)}</small></div>`;
     })
     .join("");
   return `<div class="pf-wrap">

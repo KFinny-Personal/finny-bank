@@ -62,8 +62,8 @@ def sample(page, label, cold=False):
     assert not trace['unsafe'], 'unexpected credentials or biometric UI'
     if cold:
         assert frames and trace['seen'], 'missing splash'
-        assert any(opacity > .85 and ok and 'finny bank' in text.lower() and 'demo' in text.lower()
-                   for _,opacity,ok,text in frames), ('missing visible brand, demo or icon',frames[len(frames)//2])
+        assert any(opacity > .85 and ok and 'finny bank' in text.lower() and 'fictional' in text.lower()
+                   for _,opacity,ok,text in frames), ('missing visible brand, disclosure or icon',frames[len(frames)//2])
         high = next(i for i,f in enumerate(frames) if f[1]>.85)
         assert any(.02<f[1]<.85 for f in frames[high:]), 'missing fade out'
         assert ready is not None and ready<=2800, 'welcome missed launch deadline'
@@ -75,12 +75,12 @@ def sample(page, label, cold=False):
        const s=getComputedStyle(document.documentElement);
        return [innerWidth,innerHeight,devicePixelRatio,s.getPropertyValue('--top').trim(),s.getPropertyValue('--safe').trim()];
     }""")==[430,932,3,'59px','34px']
-    enter=page.get_by_role('button',name='Enter demo',exact=True)
-    assert enter.is_visible() and enter.is_enabled(), 'Enter demo not ready'
+    enter=page.get_by_role('button',name='Continue',exact=True)
+    assert enter.is_visible() and enter.is_enabled(), 'Continue not ready'
     box=enter.bounding_box()
     assert box['y']>=59 and box['y']+box['height']<=898, 'unsafe enter button'
     enter.tap()
-    exit_button=page.get_by_role('button',name='Exit demo',exact=True).first
+    exit_button=page.get_by_role('button',name='Exit',exact=True).first
     exit_button.wait_for()
     page.wait_for_timeout(300)
     exit_button.tap()

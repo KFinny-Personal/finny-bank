@@ -132,3 +132,89 @@
     font-size: 11px;
   }
 }
+/* Account portfolio only. Preserve the same scale for all six months. */
+.account .pf-plot {
+  margin: 14px auto;
+  width: 100%;
+}
+.account .pf-plot polyline { stroke-width: 1.6; stroke: #8050ae; }
+.account .pf-plot stop:first-child { stop-color: #c180cf; stop-opacity: .55; }
+.account .pf-plot stop:last-child { stop-color: #efdbf3; stop-opacity: .17; }
+.account .pf-plot circle { fill: #7540a2; }
+.account .pf-panel h3 { color: #302c29; }
+.account .pf-panel:has(.pf-bars) {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: clamp(24px, 9vw, 39px);
+  margin-bottom: clamp(22px, 8vw, 34px);
+}
+.account .pf-panel:has(.pf-bars) .pf-line {
+  order: 1;
+  margin-top: 24px;
+  border-top: 1px solid #e4e9ea;
+  padding-top: 28px;
+  color: #514e49;
+  font-size: 14px;
+}
+.account .pf-bars {
+  margin-top: 43px;
+  position: relative;
+  font-size: 13px;
+  line-height: 20px;
+  color: #464240;
+  margin-inline: -4px;
+}
+.account .pf-bars::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 95px;
+  background: repeating-linear-gradient(to top, #e4e9ea 0 1px, transparent 1px 31px);
+  pointer-events: none;
+}
+.account .pf-bar {
+  position: relative;
+  fill: #4c97a4;
+  margin-bottom: 12px;
+
+}
+.account .pf-bars > div:last-child .pf-bar { fill: #106a77; }
+.account .pf-bars small {
+  color: #302c29;
+  font-size: clamp(10px, 3.1vw, 13px);
+  line-height: 18px;
+  margin-top: 8px;
+  padding-top: 11px;
+  border-top: 1px solid #eeeae7;
+}
+.account .pf-wrap + .article {
+  padding: clamp(22px, 8vw, 34px) 18px 22px;
+}
+.account .pf-wrap + .article h2 { margin: 0 0 18px; font-size: 22px; }
+.account .pf-wrap + .article p {
+  font-size: 16px;
+  margin: 0 0 clamp(24px, 8.05vw, 35px);
+}
+.account .pf-wrap + .article .mix {
+  height: 30px;
+  margin-bottom: 28px;
+  border-radius: 15px;
+  background: linear-gradient(90deg, #16798b 57.37%, #8170a9 57.37% 88.42%, #d69154 88.42%);
+}
+.account .pf-wrap + .article dl > div {
+  min-height: 74px;
+  padding-inline: 0;
+  gap: 8px;
+  font-size: clamp(13px, 3.5vw, 15px);
+}
+.account .pf-wrap + .article dt::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: #16798b;
+}
+.account .pf-wrap + .article dl div:nth-child(2) dt::before { background: #8170a9; }
+.account .pf-wrap + .article dl div:nth-child(3) dt::before { background: #d69154; }

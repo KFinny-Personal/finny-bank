@@ -52,7 +52,7 @@ const sections = [
     "Savings",
     "piggy-bank",
     "Your reserve",
-    "Review monthly interest on your demo savings.",
+    "Review monthly interest on your sample savings.",
     "acct1",
   ],
   [
@@ -81,18 +81,18 @@ const sections = [
   [
     "About Finny Bank",
     "info",
-    "Finny Bank Demo",
+    "Finny Bank",
     "A fictional dashboard for exploring account layouts. All names, amounts and activity are invented. No banking connection or payments.",
   ],
   [
     "Alerts",
     "bell",
     "Two updates",
-    "A demo deposit posted to Everyday Checking. Your monthly credit snapshot is ready.",
+    "A sample deposit posted to Everyday Checking. Your monthly credit snapshot is ready.",
     "activity",
   ],
   [
-    "Demo guide",
+    "App guide",
     "book-open",
     "A quick tour",
     "Open a group on Accounts, select an account, then tap a transaction. Swipe right from inside the left edge to return. Use Settings to hide amounts or reduce motion.",
@@ -101,7 +101,7 @@ const sections = [
     "Privacy",
     "shield-check",
     "Private by design",
-    "There is no sign-in. Search runs on this device. Exiting the demo clears temporary preferences and selections.",
+    "There is no sign-in. Search runs on this device. Exiting the app clears temporary preferences and selections.",
   ],
   [
     "Find help",
@@ -146,21 +146,21 @@ const button = (action, html, cls = "", attrs = "") =>
   "</button>";
 const iconBtn = (action, icon, label) =>
   button(action, i(icon), "icon", 'aria-label="' + label + '"');
-const tag = '<span class="tag">Demo</span>';
+const tag = '<span class="tag">Fictional</span>';
 const price = (n) => (hide ? "••••••" : money(n));
 function welcome() {
   return (
-    '<main class="welcome"><div class="brand"><img src="icon-180.png" alt="">Finny Bank ' +
+    '<main class="welcome"><div class="brand"><strong>Finny Bank</strong> ' +
     tag +
     "</div><h1>" +
     greeting() +
     '.</h1><div class="glass"><h2>Welcome to Finny Bank</h2><p>Explore fictional accounts, transactions and investments.</p><div class="sample">' +
     i("circle-user-round") +
-    " Alex Reed <small>Demo profile</small></div>" +
-    button("home", "Enter demo " + i("arrow-right"), "primary") +
+    " Alex Reed <small>Sample profile</small></div>" +
+    button("home", "Continue " + i("arrow-right"), "primary") +
     '</div><div class="pair">' +
     [
-      ["book-open", "Demo guide", 10],
+      ["book-open", "App guide", 10],
       ["shield-check", "Privacy", 11],
     ]
       .map(([icon, t, k]) =>
@@ -263,7 +263,7 @@ function home() {
   return (
     '<div class="scope">' +
     i("layers") +
-    " All demo accounts" +
+    " All accounts" +
     iconBtn(
       "hide",
       hide ? "eye-off" : "eye",
@@ -311,7 +311,7 @@ function home() {
     "</section>" +
     button(
       "info4",
-      '<b class="meter">752</b><span><strong>Credit snapshot</strong><small>Demo score up 8 points</small></span>' +
+      '<b class="meter">752</b><span><strong>Credit snapshot</strong><small>Sample score up 8 points</small></span>' +
         i("chevron-right"),
       "card row score",
     ) +
@@ -364,7 +364,7 @@ function accountView(k) {
   if (tabs[panel] === "Activity") {
     content =
       '<div class="between"><span><strong>Recent activity</strong><small>Posted transactions · USD</small></span>' +
-      iconBtn("search", "search", "Search demo") +
+      iconBtn("search", "search", "Search Finny Bank") +
       "</div>" +
       transactions(entries.slice(0, 5)) +
       (entries.length > 3
@@ -400,11 +400,11 @@ function accountView(k) {
       '</p><progress value="8650" max="10000"></progress></div>';
   else
     content =
-      '<div class="plastic"><strong>Finny Bank</strong><span>DEMO</span>' +
+      '<div class="plastic"><strong>Finny Bank</strong><span>SAMPLE</span>' +
       i("mountain-snow") +
       "<small>" +
       (k === 3 ? "Summit Credit" : "Everyday Debit") +
-      '</small></div><div class="cardCaption">Demo card</div>' +
+      '</small></div><div class="cardCaption">Sample card</div>' +
       list([7, 11, 6]);
   return [
     name,
@@ -493,7 +493,7 @@ function settings() {
         ),
       )
       .join("") +
-    "</section><p>Preferences last until you exit this demo.</p>" +
+    "</section><p>Preferences last until you exit the app.</p>" +
     list([11, 8])
   );
 }
@@ -552,14 +552,14 @@ function screen() {
         i("circle-user-round") +
         "<span>Alex Reed<small>Fictional profile</small></span></div>" +
         list([7, 5, 4, 6, 8]) +
-        button("exit", i("log-out") + " Exit demo", "outline"),
+        button("exit", i("log-out") + " Exit", "outline"),
     ];
   if (page === "search")
     return [
       "Search",
       '<label class="search">' +
         i("search") +
-        '<input type="search" maxlength="60" aria-label="Search demo" placeholder="Account, merchant or page" autocomplete="off"></label><div id="results">' +
+        '<input type="search" maxlength="60" aria-label="Search Finny Bank" placeholder="Account, merchant or page" autocomplete="off"></label><div id="results">' +
         searchResults() +
         "</div>",
     ];
@@ -598,7 +598,7 @@ function screen() {
   if (k === 13)
     return [
       name,
-      `<section class="card article deposit"><small>Illustration only · No deposits</small><h3>Demo checking</h3><div class="detail">Example amount<h2>${price(0)}</h2></div><div class="pair"><div>${i("receipt-text")}Front</div><div>${i("receipt-text")}Back</div></div><p>These are sample check views. Finny Bank cannot capture checks, send information or move money.</p></section>`,
+      `<section class="card article deposit"><small>Illustration only · No deposits</small><h3>Sample checking</h3><div class="detail">Example amount<h2>${price(0)}</h2></div><div class="pair"><div>${i("receipt-text")}Front</div><div>${i("receipt-text")}Back</div></div><p>These are sample check views. Finny Bank cannot capture checks, send information or move money.</p></section>`,
     ];
   if (k === 14)
     return [
@@ -624,7 +624,7 @@ function screen() {
               ? "View account"
               : target === "activity"
                 ? "View activity"
-                : "Search demo") + i("arrow-right"),
+                : "Search Finny Bank") + i("arrow-right"),
             "primary",
           )
         : "") +
@@ -655,7 +655,7 @@ function render(mode = "forward", scroll = 0, view) {
       '<div class="space"></div>' +
       (inDemo
         ? iconBtn("info9", "bell", "Alerts") +
-          button("exit", "Exit demo", "exit")
+          button("exit", "Exit", "exit")
         : "") +
       "</div>";
     app.innerHTML =
@@ -717,6 +717,20 @@ function render(mode = "forward", scroll = 0, view) {
   main.scrollTop = scroll;
   compact();
   if (mode !== "update") main.classList.add(mode);
+  if (mode === "forward" && /^acct[0-2]$/.test(page) && !panel &&
+      !reduced && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    // Share the incoming page transition. Never hold back the local data.
+    const veil = document.createElement("div");
+    veil.className = "revealRows" + (page === "acct2" ? " investments" : "");
+    veil.setAttribute("aria-hidden", "true");
+    const edge = main.querySelector(".segments").getBoundingClientRect().bottom;
+    veil.style.top = edge - main.getBoundingClientRect().top + "px";
+    veil.innerHTML = "<i></i>" + "<b></b>".repeat(7);
+    veil.onanimationend = (event) => {
+      if (event.target === veil) veil.remove();
+    };
+    main.append(veil);
+  }
   if (page === "search") {
     const input = app.querySelector("input");
     input.value = query;
@@ -950,9 +964,9 @@ function intro() {
   const main = app.querySelector("main");
   const splash = document.createElement("button");
   splash.className = "splash";
-  splash.setAttribute("aria-label", "Finny Bank Demo. Skip introduction");
+  splash.setAttribute("aria-label", "Finny Bank. Fictional accounts. Skip introduction");
   splash.innerHTML =
-    '<span><img src="icon-180.png" alt="">Finny Bank <small>Demo</small></span>';
+    '<span><b><svg aria-hidden="true" viewBox="0 0 144 144"><rect width="144" height="144" fill="#075651"/></svg>Finny Bank</b><small>Fictional</small></span>';
   main.inert = true;
   app.append(splash);
   const finish = () => {

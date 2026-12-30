@@ -1623,3 +1623,254 @@ main.compact .bar:before {
     font-size: 13px;
   }
 }
+
+/* Cold launch and the upper wordmark use the same serif proportions. */
+.welcome .brand {
+  min-height: 39px;
+  color: #1c1918;
+}
+.brand strong, .splash b {
+  font: 700 26px/1 Georgia, "Times New Roman", serif;
+  text-transform: uppercase;
+  letter-spacing: -.7px;
+}
+.tag {
+  letter-spacing: .7px;
+  padding: 5px 8px;
+  color: #494440;
+  background: #ffffffd9;
+}
+.splash span {
+  width: 100%;
+  left: 0;
+  top: 25.54%;
+}
+.splash b {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(34vw,144px);
+  aspect-ratio: 1;
+  padding: 0 16px;
+  font-size: min(8vw,33px);
+  color: white;
+  isolation: isolate;
+  animation: mark .92s ease-in-out both;
+}
+.splash b svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  stroke: none;
+}
+.splash small {
+  margin-top: 12px;
+  color: #403d39;
+}
+.welcome .pair b {
+  background: #ffda71;
+  color: #443729;
+}
+.welcome .pair button {
+  border-radius: 30px;
+  color: #201e1c;
+  background: #e3e1dfec;
+}
+.welcome .glass {
+  background: #ebe9e7ed;
+  border-radius: 30px;
+}
+@media (min-height: 890px) and (min-width: 400px) {
+  .welcome .pair { margin: 17px -4px 0; gap: 16px; }
+  .welcome .pair button { min-height: 145px; padding: 14px; }
+  .welcome .pair b { width: 40px; height: 40px; }
+  .welcome .glass { min-height: 300px; padding-block: 26px; }
+}
+.dashboard {
+  background-image:
+    linear-gradient(45deg,#fff2 25%,transparent 25% 75%,#fff2 75%),
+    linear-gradient(135deg,#d5c9c54f 25%,transparent 25% 75%,#d5c9c54f 75%),
+    linear-gradient(#edeae7,#e7e4de 160px,#f0eeed 230px);
+}
+.dashboard .summary span:first-child em { font-size: clamp(16px,4.7vw,20px); }
+.dashboard .summary span:first-child small { font-weight: 700; }
+.dashboard .search { font-size: 15px; }
+nav button svg { width: 22px; height: 22px; stroke-width: 1.7; }
+nav button[aria-current] { background: #ecebea; }
+nav .lucide-house { fill: currentColor; }
+nav .lucide-house path:last-child { fill: #ecebea; stroke: #ecebea; }
+.welcome .pair small { color: #494542; }
+
+/* A single shimmer during the account push, beneath the fixed controls. */
+.revealRows {
+  display: none;
+  position: absolute;
+  inset: auto 0 0;
+  background: #fafafa;
+  padding: 32px 32px 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: rowsIn 340ms linear both;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.still) .revealRows { display: block; }
+}
+.revealRows i,.revealRows b,.revealRows b::after {
+  display: block;
+  background: #e4dedc;
+  border-radius: 7px;
+}
+.revealRows i { width: 30%; height: 16px; margin-bottom: 32px; }
+.revealRows b { position: relative; height: 56px; margin: 0 23% 32px 0; }
+.revealRows b::after {
+  content: "";
+  position: absolute;
+  left: 107%;
+  width: 23%;
+  height: 20px;
+}
+.investments.revealRows { padding-top: 84px; }
+.investments.revealRows i { height: 32px; margin-bottom: 26px; }
+.investments.revealRows b { height: 38px; margin: 0 0 22px; }
+.investments.revealRows b::after { display: none; }
+.revealRows::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg,transparent 34%,#ffffff85,transparent 66%);
+  animation: sweep 340ms linear both;
+}
+@keyframes sweep { from { transform: translateX(-65%); } to { transform: translateX(65%); } }
+@keyframes rowsIn { 0%,70% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+/* Checking, savings and card screens. Portfolio uses its own tab geometry. */
+.account:has(.overviewLink) {
+  background: #f2efed;
+}
+.account:has(.overviewLink) header h1 {
+  font-size: 16px;
+  letter-spacing: 0;
+  font-weight: 600;
+}
+.account:has(.overviewLink) .balance small {
+  color: #474340;
+  font-size: 14px;
+}
+.account .balance .overviewLink {
+  font-size: clamp(14px, 3.75vw, 16px);
+  color: #51418c;
+  gap: 2px;
+}
+.account .overviewLink svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 2.3;
+}
+.account .balance:has(.overviewLink) + .segments {
+  padding-inline: 16px;
+  border-radius: 26px 26px 0 0;
+  color: #191817;
+  box-shadow: inset 0 -1px #d9d6d4, 0 3px 8px #342c2510;
+}
+.account .balance:has(.overviewLink) + .segments button {
+  font-size: clamp(14px, 3.75vw, 16px);
+  line-height: 19px;
+  padding-block: 23px 9px;
+  align-items: flex-end;
+}
+.account .balance:has(.overviewLink) + .segments [aria-pressed="true"] {
+  font-weight: 700;
+  color: #103f3d;
+  border-color: currentColor;
+}
+.account:has(.overviewLink) .sheet:has(.transaction, .plastic) {
+  background-color: white;
+}
+.account .balance:has(.overviewLink) {
+  background: #f2efed;
+  box-shadow: 0 26px #f2efed;
+}
+.account .sheet > .between strong {
+  font-size: 16px;
+  color: #24201e;
+}
+.account .sheet > .between .icon svg {
+  width: 23px;
+  height: 23px;
+}
+.account .sheet > .between + .card,
+.account .cardCaption + .card,
+.fullList .card,
+.activityPage .card {
+  border-color: transparent;
+  box-shadow: 0 2px 14px #30251c09;
+}
+.account .sheet > .between + .card .transaction > span,
+.fullList .transaction > span,
+.activityPage .transaction > span {
+  font-size: 16px;
+  line-height: 20px;
+  color: #211e1c;
+}
+.account .sheet > .between + .card .transaction strong,
+.fullList .transaction strong,
+.activityPage .transaction strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+:is(.account, .fullList, .activityPage) .transaction small {
+  color: #504c49;
+  line-height: 16px;
+  margin-top: 4px;
+}
+:is(.account, .fullList, .activityPage) .transaction > svg:last-child,
+.account .cardCaption + .card .row > svg:last-child {
+  width: 17px;
+  height: 17px;
+  color: #595451;
+  stroke-width: 2;
+}
+:is(.account, .fullList, .activityPage) .transaction {
+  padding-right: 11px;
+  gap: 6px;
+}
+.activityPage .transaction .tone {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+}
+.activityPage .transaction .tone svg {
+  width: 19px;
+  height: 19px;
+}
+.account .plastic {
+  margin: 29px auto 24px !important;
+  box-shadow: 0 5px 12px #201e3026, 0 1px 3px #201e301c;
+}
+.account .plastic span {
+  font-size: 10px;
+  letter-spacing: 1.4px;
+}
+.account .cardCaption {
+  color: #383432;
+  font-size: 14px;
+  line-height: 20px;
+  margin-bottom: 26px;
+}
+.account .cardCaption + .card .row {
+  min-height: 52px;
+  padding: 9px 14px;
+  font-size: 16px;
+}
+.account .cardCaption + .card .tone {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+}
+.account .cardCaption + .card .tone svg {
+  width: 18px;
+  height: 18px;
+}
+
+.bar .exit { min-width: 44px; }

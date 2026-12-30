@@ -7,8 +7,8 @@ from playwright.sync_api import sync_playwright
 ROOT=Path(os.getenv('QA_ROOT',Path(__file__).resolve().parents[1])).resolve()
 def git(*args):
     return subprocess.check_output(['git','-C',str(ROOT),*args])
-prior=git('rev-parse','2a73eeb^{commit}').decode().strip()
-files=[k for k in git('ls-tree','--name-only',prior).decode().splitlines() if Path(k).suffix in ('.html','.js','.css','.svg','.webmanifest','.png')]
+prior=git('rev-parse','4c84bd2^{commit}').decode().strip()
+files=[k for k in git('ls-tree','--name-only',prior).decode().splitlines() if Path(k).suffix in ('.html','.js','.css','.svg','.webmanifest','.png','.woff2')]
 old={f:git('show',prior+':'+f) for f in files}
 fonts=sorted(f.name for f in ROOT.glob('*.woff2'))
 new={f:(ROOT/f).read_bytes() for f in files+fonts}
@@ -59,7 +59,7 @@ def check(p,server,expected):
         assert response.ok and response.from_service_worker, 'offline document response'
         p.locator('main button').first.wait_for()
         assert p.title()==re.search(r'<title>(.*?)</title>',expected['index.html'].decode()).group(1)
-        paths=shell+([*fonts] if expected is new else [])
+        paths=shell+fonts
         hashes=p.evaluate("""files=>Promise.all(files.map(async file=>{
             const response=await fetch('./'+file,{cache:'no-store'})
             if(!response.ok)throw Error(file)

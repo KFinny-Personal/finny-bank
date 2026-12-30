@@ -1,6 +1,6 @@
 {
-  "name": "Finny Bank Demo",
-  "short_name": "Finny Bank Demo",
+  "name": "Finny Bank",
+  "short_name": "Finny Bank",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
