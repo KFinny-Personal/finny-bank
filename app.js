@@ -27,8 +27,8 @@ const sections=[
  ['Privacy','shield-check','Private by design','There is no sign-in. Search runs on this device. Exiting the demo clears temporary preferences and selections.'],
  ['Find help','circle-help','Using the demo','Search by page, account or merchant. If a list is empty, clear your search or select All.','search']
 ]
-const tabs=[['home','house','Accounts'],['activity','receipt-text','Activity'],['explore','compass','Explore'],['menu','menu','Menu']]
-let stack=[],expanded=new Set(),hide=false,reduced=false,filter=0,tab='home',page='start',query=''
+const tabs=[['home','house','Accounts'],['activity','receipt-text','Activity'],['insights','chart-no-axes-combined','Insights'],['explore','compass','Explore'],['menu','menu','Menu']]
+let panel=0,stack=[],expanded=new Set(),hide=false,reduced=false,filter=0,tab='home',page='start',query=''
 const greeting=()=>{const h=new Date().getHours();return 'Good '+(h<12?'morning':h<18?'afternoon':'evening')}
 const button=(action,html,cls='',attrs='')=>'<button type="button" data-go="'+action+'" class="'+cls+'" '+attrs+'>'+html+'</button>'
 const iconBtn=(action,icon,label)=>button(action,i(icon),'icon','aria-label="'+label+'"')
@@ -49,7 +49,22 @@ function home(){
  '<div class="between"><strong>Recent activity</strong>'+button('activity','View all '+i('chevron-right'),'link')+'</div>'+transactions(tx.slice(0,3))
 }
 const row=(action,icon,title,end='')=>button(action,'<b class="tone">'+i(icon)+'</b><span>'+title+'</span>'+end+i('chevron-right'),'row')
-const accountRow=id=>row('acct'+id,accounts[id][2],accounts[id][0],'<strong>'+price(accounts[id][1])+'</strong>')
+const accountRow=id=>button('acct'+id,'<span><em>'+accounts[id][0]+'</em><small>'+accounts[id][3]+'</small></span><strong>'+price(accounts[id][1])+'</strong>'+i('chevron-right'),'row account-row')
+function accountView(k){
+ const [name,value,icon,label]=accounts[k]
+ const entries=tx.filter(t=>t[3]===k)
+ const tabs=k===2?['Portfolio','Activity','Details']:['Activity','Details',k===1?'Savings':'Card']
+ let content=''
+ if(tabs[panel]==='Activity'){
+  content='<div class="between"><strong>Recent activity</strong>'+iconBtn('search','search','Search demo')+'</div>'+transactions(entries.slice(0,3))+
+   (entries.length>3?button('more'+k,'See all transactions '+i('chevron-right'),'outline'):'')+
+   '<h3>Account shortcuts</h3>'+list([5,6])
+ }else if(tabs[panel]==='Portfolio')content=portfolio()
+ else if(tabs[panel]==='Details')content='<h3>Account overview</h3><dl class="card">'+[['Type',name],[label,price(value)],['Currency','USD'],['Status','Fictional account']].map(([a,b])=>'<div><dt>'+a+'</dt><dd>'+b+'</dd></div>').join('')+'</dl>'+list([5,6])
+ else if(tabs[panel]==='Savings')content='<div class="article card"><h2>Reserve goal</h2><p>'+price(value)+' of '+price(10000)+'</p><progress value="8650" max="10000"></progress></div>'
+ else content='<div class="plastic"><strong>Tarn</strong><span>DEMO</span>'+i('mountain-snow')+'<small>'+ (k===3?'Summit Credit':'Everyday Debit')+'</small></div>'+list([7,11,6])
+ return [name,'<div class="balance"><h2>'+price(value)+'</h2><small>'+label+'</small></div><div class="segments">'+tabs.map((t,k)=>button('panel'+k,t,'','aria-pressed="'+(panel===k)+'"')).join('')+'</div>'+content]
+}
 const list=ids=>'<section class="card">'+ids.map(k=>row('info'+k,sections[k][1],sections[k][0])).join('')+'</section>'
 function date(days){
  const d=new Date();d.setDate(d.getDate()-days);return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})
@@ -68,14 +83,13 @@ function searchResults(){
 function screen(){
  if(page==='home')return [greeting()+', Alex',home()]
  if(page==='activity')return ['Activity','<div class="filters">'+['All','Money in','Money out'].map((v,k)=>button('filter'+k,v,'','aria-pressed="'+(filter===k)+'"')).join('')+'</div>'+transactions(tx.filter(t=>!filter||(filter===1?t[1]>0:t[1]<0)))]
+ if(page==='insights')return ['Insights',portfolio()+list([4,3])]
  if(page==='explore')return ['Explore Tarn','<h3>Accounts & investing</h3>'+grid([0,1,2,3])+'<h3>Services</h3>'+grid([4,5,6,7])+'<h3>Learn more</h3>'+list([10,8])]
  if(page==='menu')return ['Menu','<div class="persona">'+i('circle-user-round')+'<span>Alex Reed<small>Fictional profile</small></span></div>'+list([7,5,4,6,8])+button('exit',i('log-out')+' Exit demo','outline')]
  if(page==='search')return ['Search','<label class="search">'+i('search')+'<input type="search" maxlength="60" aria-label="Search demo" placeholder="Account, merchant or page" autocomplete="off"></label><div id="results">'+searchResults()+'</div>']
  const k=Number(page.match(/\d+/)[0])
- if(page.startsWith('acct')){
- const [name,value,icon,label]=accounts[k]
- return [name,'<div class="hero">'+i(icon)+'<small>'+label+'</small><h2>'+price(value)+'</h2></div><h3>Recent activity</h3>'+transactions(tx.filter(t=>t[3]===k))]
- }
+ if(page.startsWith('acct'))return accountView(k)
+ if(page.startsWith('more'))return [accounts[k][0],'<h3>All transactions</h3>'+transactions(tx.filter(t=>t[3]===k))]
  if(page.startsWith('tx')){
  const [name,amount,icon,id,days,cat]=tx[k]
  return ['Transaction details','<div class="detail"><b class="tone">'+i(icon)+'</b><h2>'+name+'</h2><h1>'+price(amount)+'</h1>Fictional transaction</div><dl class="card">'+[['Status','Posted'],['Date',date(days)],['Category',cat],['Account',accounts[id][0]]].map(([l,v])=>'<div><dt>'+l+'</dt><dd>'+v+'</dd></div>').join('')+'</dl>']
@@ -94,10 +108,13 @@ function render(mode='forward',scroll=0){
  else{
  const [title,content]=screen()
  const bar='<div class="bar">'+(stack.length?iconBtn('back','arrow-left','Back'):'<img alt="Tarn" src="icon-180.png">')+tag+'<div class="space"></div>'+(inDemo?iconBtn('info9','bell','Alerts')+button('exit','Exit demo','exit'):'')+'</div>'
- app.innerHTML='<main class="'+(root?'dashboard':'sub')+'">'+bar+'<header><h1>'+title+'</h1>'+(root?button('search',i('search')+' Search Tarn <span>'+i('sparkles')+'</span>','search'):'')+'</header><div class="sheet">'+content+'</div></main>'+(inDemo?'<nav aria-label="Main">'+tabs.map(([key,icon,t])=>button(key,i(icon)+t,'',tab===key?'aria-current="page"':'')).join('')+'</nav>':'')
+ app.innerHTML='<main class="'+(root?'dashboard':page.startsWith('acct')?'sub account':'sub')+'">'+bar+'<header><h1>'+title+'</h1>'+(root?button('search',i('search')+' Search Tarn <span>'+i('sparkles')+'</span>','search'):'')+'</header><div class="sheet">'+content+'</div></main>'+(inDemo?'<nav aria-label="Main">'+tabs.map(([key,icon,t])=>button(key,i(icon)+t,'',tab===key?'aria-current="page"':'')).join('')+'</nav>':'')
  }
  const main=app.querySelector('main')
+ const compact=()=>main.classList.toggle('compact',main.scrollTop>38)
+ main.onscroll=compact
  main.scrollTop=scroll
+ compact()
  if(mode!=='update')main.classList.add(mode)
  if(page==='search'){
  const input=app.querySelector('input');input.value=query
@@ -108,10 +125,11 @@ function render(mode='forward',scroll=0){
 }
 function go(a){
  const scroll=app.querySelector('main').scrollTop
- if(a==='exit'){hide=reduced=false;expanded.clear();filter=0;query='';stack=[];page='start';tab='home';return render('backward')}
+ if(a.startsWith('panel')){panel=+a.slice(5);return render('update')}
+ if(a==='exit'){panel=0;hide=reduced=false;expanded.clear();filter=0;query='';stack=[];page='start';tab='home';return render('backward')}
  if(a==='back'){
  if(!stack.length)return
- const prev=stack.pop();page=prev.page;query=prev.query;return render('backward',prev.scroll)
+ const prev=stack.pop();page=prev.page;panel=prev.panel;query=prev.query;return render('backward',prev.scroll)
  }
  if(a==='hide'||a==='motion'||a.startsWith('group')||a.startsWith('filter')){
  if(a==='hide')hide=!hide
@@ -120,13 +138,14 @@ function go(a){
  else {const k=+a.slice(5);if(expanded.has(k))expanded.delete(k);else expanded.add(k)}
  return render('update',scroll)
  }
- if(tabs.some(t=>t[0]===a)){stack=[];page=tab=a;query='';return render('fade')}
+ if(tabs.some(t=>t[0]===a)){filter=panel=0;stack=[];page=tab=a;query='';return render('fade')}
  if(page===a)return
- stack.push({page,scroll,query});page=a;query='';render()
+ stack.push({page,scroll,query,panel});panel=0;page=a;query='';render()
 }
 app.onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.go)}
 let touch
-app.addEventListener('touchstart',e=>{touch=e.touches.length===1?e.touches[0]:null},{passive:true})
+app.addEventListener('touchstart',e=>{touch=!e.target.closest('input,textarea')&&e.touches.length===1?e.touches[0]:null},{passive:true})
+app.addEventListener('touchcancel',()=>touch=null)
 app.addEventListener('touchend',e=>{
  const end=e.changedTouches[0]
  if(touch&&stack.length&&touch.clientX-app.getBoundingClientRect().left<85&&end.clientX-touch.clientX>75&&Math.abs(end.clientY-touch.clientY)<45){if(e.cancelable)e.preventDefault();go('back')}
