@@ -67,7 +67,7 @@ function openHistory() {
   page=tab="home";
   render("fade");
 }
-function balanceCents(id) { return profile.values[id]; }
+function balanceCents(id) { return scenario.value(id); }
 function amountFor(ids) {
   const values=ids.map(balanceCents);
   if(hide) return "••••••";
@@ -81,7 +81,7 @@ function worthAmount(ids) {
 }
 const brokerAmount = () => amountFor([3]);
 function snapshotRow(id,staticView=false) {
-  const label=id===3?"Value as of previous close":id===4?"Outstanding balance":"Available balance";
+  const label=id===3?"Portfolio value":id===4?"Outstanding balance":"Available balance";
   const name='<b>'+accounts[id]+'</b>';
   const broker=id===3?'<span class="broker">Brokerage account</span>':"";
   if(staticView)return name+broker+"<h2>"+amountFor([id])+"</h2>"+label;
@@ -372,7 +372,7 @@ function accountView(id) {
       (panel === 0
         ? checkingActivity(items, id)
         : panel === 1
-          ? summary(id)
+          ? summary(id)+scenario.chart(id)
           : transactions(items)),
   ];
 }
@@ -431,7 +431,7 @@ function settings() {
 function searchResults() {
  if (tab==="menu") {
    const term=query.toLowerCase().trim();
-   return [["Profile & Settings","settings"],...menuEntries.map(([name],k)=>[name,"info"+(30+k)])]
+   return [["Profile & Settings","settings"],["What-if balances","scenario"],...menuEntries.map(([name],k)=>[name,"info"+(30+k)])]
      .filter(([name])=>name.toLowerCase().includes(term))
      .map(([name,a])=>row(a,"chevron-right",escapeText(name))).join("") || "<p>No menu items found.</p>";
  }
@@ -476,6 +476,7 @@ function screen() {
   if(page==="payments") return ["Pay & Transfer",paymentView()];
   if (page==="info13") return ["Deposit",depositView()];
   if(page==="info30") return ["Security Center",securityView()];
+  if(page==="scenario") return ["What-if",scenarioEditor()];
   if(page==="info35") return ["Estimated Net Worth",worthView()];
   if (/^info3[123]$/.test(page)) return [menuEntries[Number(page.slice(4))-30][0],servicesView(page)];
   if (page==="info37") return ["Help & Support",supportView()];
@@ -516,7 +517,7 @@ function screen() {
     ];
   const k = Number(page.match(/\d+/)[0]);
   if (page.startsWith("acct")) {
-    if (!entriesFor(k).length) return [accounts[k],'<div class="card article">'+snapshotRow(k,true)+(tx.length?'<p>No transaction export is linked to this account.</p>':'')+'</div>'+historyLinks()];
+    if (!entriesFor(k).length) return [accounts[k],'<div class="card article">'+snapshotRow(k,true)+(k===3?scenario.holdingsView():"")+(tx.length?'<p>No transaction export is linked to this account.</p>':'')+'</div>'+historyLinks()];
     return accountView(k);
   }
   if (page.startsWith("more"))
@@ -558,7 +559,7 @@ function render(mode = "forward", scroll = 0, view) {
       record = page.startsWith("tx");
     const tag = '<span class="tag">CSV history</span>';
     const fromChecking = record && /^(acct|more|activity|search)/.test(stack.at(-1)?.page);
-    const menu = page==="menu", support = /^info3[012357]$/.test(page) || page==="info13" || page==="payments";
+    const menu = page==="menu", support = page==="scenario" || /^info3[012357]$/.test(page) || page==="info13" || page==="payments";
     const quick = menu || support || page==="explore";
     const bar =
       '<div class="bar">' +
@@ -584,7 +585,7 @@ function render(mode = "forward", scroll = 0, view) {
         ? "dashboard"
         : page==="explore" ? "explorePage"
         : page==="payments" ? "supportPage paymentPage" : page==="info13" ? "supportPage depositPage"
-        : page==="info30" ? "supportPage securityPage" : page==="info35" ? "supportPage worthPage" : support ? "supportPage" : menu ? "menuPage"
+        : page==="scenario" ? "supportPage scenarioPage" : page==="info30" ? "supportPage securityPage" : page==="info35" ? "supportPage worthPage" : support ? "supportPage" : menu ? "menuPage"
         : page.startsWith("more") ? "sub allChecking"
         : checking
           ? "sub account checking"
@@ -619,6 +620,11 @@ function render(mode = "forward", scroll = 0, view) {
         : "");
   }
   const main = app.querySelector("main");
+  if (scenario.enabled && /^(home|scenario|acct\d+|tx\d+|more\d+|activity|search|info34|info35)$/.test(page)) {
+    const bar=main.querySelector(".bar,.brokerBar");
+    const target=bar.querySelector(".tag,.quickHelp,.brokerBar small");
+    if(target) target.outerHTML='<span class="scenarioBadge">What-if</span>';
+  }
   if (root && keepOpen) main.querySelector(".accountCluster details")?.setAttribute("open","");
   // Follow native scrolling in both directions, including a restored offset.
   const compact = () => {
@@ -719,7 +725,7 @@ function go(a, fromTab = false, interactive = false) {
   }
   if(a==="info39") return openLegal();
   if(page==="start" && a==="home")return openHistory();
-  if(a==="exit"){historyKey=null;tx=[];profile=null;accounts=[];}
+  if(a==="exit"){scenario.reset();historyKey=null;tx=[];profile=null;accounts=[];}
   const scroll = app.querySelector("main").scrollTop;
   if (a === "ledgerFilter") {
     ledgerFilter = (ledgerFilter + 1) % 3;

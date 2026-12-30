@@ -1,3 +1,11 @@
+# What-if · Local review only
+
+Based on the verified public bb80775. Choose Open history → Menu → What-if balances. Scenario changes stay in memory and reset on Exit, Reset or reload. A single pinned What-if badge identifies affected screens. Enter each cash balance, then choose a target portfolio value, a multiplier or stock values. Missing amounts remain unavailable. Source files, transaction amounts, dates and net activity are unchanged.
+
+Currency calculations use integer cents. Target allocations use proportional shares and largest remainders. Factors use the entered stock total, starting amount or source snapshot, never the previous result. The cash chart on each checking account’s Details tab shows a hypothetical path anchored on that account’s latest posting date and reverses later signed flows. The exports have no actual daily balances or investment history. Market research is an independent example.
+
+Run tests/scenario.py against the local loopback server. Synthetic mobile WebKit and Chromium passed mode changes, custom multiplier, repeat multipliers, allocation rounding, per-stock edits, missing history, invalid input, cash by date, scroll, brokerage navigation, reset and sign-off. Direct history and offline checks also passed locally. Release 31 evidence applies only to that revision. See the separate Round-31 status for public deployment evidence. A physical phone pass and publication of this branch remain pending. No paid service was added. Compute cost unknown.
+
 # Pages r31 · Direct checking and read-only navigation
 
 Base e7f6432. Ordinary link loads the approved public checking activity with no access file. The exports map to Clear Access Banking (965) and Initiate Business Checking (111). A local comparison verified every source row, posted date, signed integer cent and assignment. Descriptions are shortened. Raw exports, account suffixes, snapshot-only balances, score, access keys, recordings and private assets stay out of the new public dataset. Preserve original files and earlier Git history. Exit clears optional private access. Public history is downloadable and cached.

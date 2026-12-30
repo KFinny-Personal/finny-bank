@@ -37,6 +37,7 @@ function brokerView(state = "ready") {
     <details class="brokerBalance">
       <summary><span>balance details</span></summary>
       <div>Brokerage account <strong>${displayed}</strong></div>
+      ${scenario.holdingsView()}
       <div>Cash available <strong>Unavailable</strong></div>
     </details>
     <button type="button" class="brokerEdit" disabled>Edit Overview</button>

@@ -27,5 +27,6 @@ function menuBody() {
     return button("info" + (30 + index), '<span>' + title + subtitle + '</span>' + arrow,
       "menuItem" + (index === 0 ? " menuSecurity" : index === 9 ? " menuLegal" : ""));
   });
+  rows.splice(6,0,button("scenario","<span>What-if balances</span>"+arrow,"menuItem"));
   return profileButton + '<section class="menuSheet" aria-label="Menu">' + rows.join("") + '</section>';
 }
