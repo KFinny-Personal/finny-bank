@@ -18,7 +18,7 @@ const files = [
   "landscape.svg",
   "manifest.webmanifest?r=32",
   "finny-180.png",
-  "icon-192.png",
+  "finny-192.png",
   "finny-512.png",
 ];
 self.addEventListener("install", (e) =>

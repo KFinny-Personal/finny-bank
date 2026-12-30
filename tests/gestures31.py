@@ -14,7 +14,7 @@ FIXTURE = """const checkingSnapshot = {
   names: ['Demo1','Demo2','Demo3','Demo4','Demo5'], values: [111,222,333,444,555],
   rows: [[1,2,'01/02/2026','PURCHASE · SYNTHETIC',-333],[2,2,'01/01/2026','TRANSFER',111]]
 };"""
-ASSETS = set("""/ /index.html /manifest.webmanifest /finny-180.png /icon-192.png /finny-512.png
+ASSETS = set("""/ /index.html /manifest.webmanifest /finny-180.png /finny-192.png /finny-512.png
 /finny-wordmark.svg /landscape.svg /lato-400.woff2 /lato-600.woff2 /lato-700.woff2
 /app.css /app.js /icons.js /portfolio.css /menu.css /menu.js /deposit.js /deposit.css
 /appearance.js /launch.css /explore.js /explore.css /market.js /market.css /motion.js
