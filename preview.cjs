@@ -3,6 +3,10 @@ const fs = require("fs"),
 http
   .createServer((req, res) => {
     let f = req.url.split("?")[0].slice(1) || "index.html";
+    if (f === "local-look.css" && !fs.existsSync(f)) {
+      res.writeHead(200, { "Content-Type": "text/css" });
+      return res.end();
+    }
     if (
       !/^[\w-]+\.(css|html|js|webmanifest|png|svg|woff2)$/.test(f) ||
       !fs.existsSync("./" + f)

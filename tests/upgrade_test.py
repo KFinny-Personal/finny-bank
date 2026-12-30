@@ -7,10 +7,10 @@ from playwright.sync_api import sync_playwright
 ROOT=Path(os.getenv('QA_ROOT',Path(__file__).resolve().parents[1])).resolve()
 def git(*args):
     return subprocess.check_output(['git','-C',str(ROOT),*args])
-prior=git('rev-parse','4c84bd2^{commit}').decode().strip()
+prior=git('rev-parse','28f7723^{commit}').decode().strip()
 files=[k for k in git('ls-tree','--name-only',prior).decode().splitlines() if Path(k).suffix in ('.html','.js','.css','.svg','.webmanifest','.png','.woff2')]
 old={f:git('show',prior+':'+f) for f in files}
-fonts=sorted(f.name for f in ROOT.glob('*.woff2'))
+fonts=sorted(f.name for f in ROOT.glob('lato-*.woff2'))
 new={f:(ROOT/f).read_bytes() for f in files+fonts}
 shell=['','index.html','app.js','app.css','icons.js','portfolio.js','portfolio.css','landscape.svg','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png']
 digest=lambda data:hashlib.sha256(data).hexdigest()

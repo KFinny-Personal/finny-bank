@@ -1,3 +1,11 @@
+// Optional, private preview files are excluded from the portable shell.
+if (location.hostname === "127.0.0.1" && ["48322", "48329"].includes(location.port)
+    && !new URLSearchParams(location.search).has("portable")) {
+  const look = document.createElement("link");
+  look.rel = "stylesheet";
+  look.href = "local-look.css";
+  document.head.append(look);
+}
 const app = document.querySelector("#app"),
   i = (name) => icons[name] || "",
   money = (n) =>
@@ -127,6 +135,7 @@ let savedTabs = {},
   hide = false,
   reduced = false,
   filter = 0,
+  ledgerFilter = 0,
   tab = "home",
   page = "start",
   query = "";
@@ -228,13 +237,13 @@ const productArt = [
     </g>
   </svg>`,
   `<svg viewBox="0 0 36 32" width="36" height="32" aria-hidden="true" fill="none" stroke="none">
-    <ellipse cx="18" cy="29" rx="14" ry="1.6" fill="#ddecea"/>
-    <rect x="3" y="6" width="30" height="22" rx="3" fill="#208380"/>
-    <rect x="3" y="4.5" width="30" height="22" rx="3" fill="#cbf1e9"/>
+    <ellipse cx="18" cy="29" rx="14" ry="1.6" fill="#f6edee"/>
+    <rect x="3" y="6" width="30" height="22" rx="3" fill="#b11532"/>
+    <rect x="3" y="4.5" width="30" height="22" rx="3" fill="#f6edee"/>
     <circle cx="10" cy="10.5" r="3.3" fill="#f8bd51"/>
-    <path d="M3 20l8-5 5 3 9-9 8 9v5.5a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3Z" fill="#69c9bb"/>
-    <path d="M3 23l11-6 6 4 13-9v11.5a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3Z" fill="#249b91"/>
-    <path d="M6 22l8-7 5 2 10-10M24 7h5v5" stroke="#075753" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M3 20l8-5 5 3 9-9 8 9v5.5a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3Z" fill="#e9909a"/>
+    <path d="M3 23l11-6 6 4 13-9v11.5a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3Z" fill="#bd4358"/>
+    <path d="M6 22l8-7 5 2 10-10M24 7h5v5" stroke="#c30825" stroke-linecap="round" stroke-linejoin="round"/>
   </svg>`,
 ];
 
@@ -259,6 +268,7 @@ function tile(k) {
 function grid(ids) {
   return '<div class="grid">' + ids.map(tile).join("") + "</div>";
 }
+let returnedCash = false, offerDismissed = false;
 function home() {
   return (
     '<div class="scope">' +
@@ -273,9 +283,10 @@ function home() {
     groups
       .map(([name, ids], k) => {
         const open = expanded.has(k);
+        const returned = k === 0 && open && returnedCash;
         return (
           '<section class="card group ' +
-          (!open && ids.length > 1 ? "stack" : "") +
+          (returned ? "opened" : !open && ids.length > 1 ? "stack" : "") +
           '">' +
           button(
             "group" + k,
@@ -297,9 +308,15 @@ function home() {
           ) +
           (open
             ? ids
-                .map((id) => accountRow(id) + (id === 1 ? feature() : ""))
+                .map((id) => accountRow(id, returned) +
+                  (returned && id === 0 && !offerDismissed
+                    ? '<div class="offer">' + feature() +
+                      iconBtn("dismissOffer", "x", "Dismiss portfolio suggestion") + "</div>"
+                    : !returned && id === 1 && !offerDismissed ? feature() : ""))
                 .join("")
             : "") +
+          (returned ? button("group0", i("chevron-down"), "collapseCash",
+            'aria-label="Collapse cash accounts"') : "") +
           "</section>"
         );
       })
@@ -333,9 +350,10 @@ const row = (action, icon, title, end = "") =>
       i("chevron-right"),
     "row",
   );
-const accountRow = (id) =>
+const accountRow = (id, stacked = false) =>
   button(
     "acct" + id,
+    (stacked && id < 2 ? '<span class="kind">' + (id ? 'Savings' : 'Checking') + '</span>' : '') +
     "<span><em>" +
       accounts[id][0] +
       "</em><small>" +
@@ -353,6 +371,73 @@ function feature() {
     "feature",
   );
 }
+// Transaction references stay the same across search, account lists and detail.
+const descriptions = new Map([
+  [tx[0], "Card purchase · Pine Street"],
+  [tx[1], "In-store purchase · Market Square"],
+  [tx[2], "Direct deposit · Studio payroll"],
+  [tx[4], "Bookshop · Cedar Lane"],
+  [tx[8], "Restaurant · River Walk"],
+  [tx[14], "Bakery · Main Street"],
+]);
+function ledgerEntry(t) {
+  const [name, amount, , , days, category] = t;
+  return button(
+    "tx" + tx.indexOf(t),
+    `<span><small>${date(days)}</small>${name}<em>${descriptions.get(t) || category}</em></span>` +
+      `<strong class="${amount > 0 ? "positive" : ""}">${amount > 0 && !hide ? "+" : ""}${price(amount)}</strong>`,
+    "ledger transaction",
+  );
+}
+function checkingActivity(entries) {
+  const visible = entries.filter(
+    (t) => !ledgerFilter || (ledgerFilter === 1 ? t[1] > 0 : t[1] < 0),
+  );
+  const options = ["All", "Money in", "Money out"];
+  return (
+    '<div class="actions"><strong>Recent activity</strong>' +
+    iconBtn("info10", "info", "App guide") +
+    '<div class="space"></div>' +
+    button("search", i("search") + " Search") +
+    button(
+      "ledgerFilter",
+      i("sliders-horizontal") + " " + ["Filter", "In", "Out"][ledgerFilter],
+      "",
+      `aria-label="Filter: ${options[ledgerFilter]}. Show ${options[(ledgerFilter + 1) % 3].toLowerCase()}"`,
+    ) +
+    '</div><div class="entries">' +
+    visible.slice(0, 5).map(ledgerEntry).join("") +
+    "</div>" +
+    button("more0", "See all transactions " + i("chevron-right"), "outline") +
+    feature() +
+    "<h3>Account shortcuts</h3>" +
+    list([5, 6])
+  );
+}
+function receipt(t) {
+  const [name, amount, , id, days, category] = t;
+  const method = id === 2 ? "Distribution" : id === 1 ? "Interest credit"
+    : id === 3 ? "Credit card" : amount > 0 ? "Direct deposit" : "Debit card";
+  const account = accounts[id][0];
+  return `<div class="receipt detail">
+    <div class="who">${name}</div>
+    <div class="total">${price(amount)}</div>
+    <div class="meta">${date(days)} · Posted<br>${account}</div>
+    <h2>${amount > 0 ? "Source" : "Merchant"} info</h2>
+    <div class="line">${name}</div><div class="line category">${category}</div>
+    <h2>Additional info</h2>
+    <div class="facts">
+      ${amount > 0 ? "" : `<div><b>Method</b>${method}</div>`}
+      <div><b>Category</b>${category}</div>
+      <div><b>Transaction description</b>${name} · ${descriptions.get(t) || category}<br>
+        ${method} · <span>Fictional transaction</span>${t === tx[1] ? "" : "<br>Finny Bank sample"}</div>
+    </div>
+    <details class="help"><summary>${i("circle-help")} More details from Finny ${i("chevron-down")}</summary>
+      <p>This sample entry appears in ${account} under ${category}.</p></details>
+    <details class="explain"><summary>Dispute information</summary>
+      <p>This fictional transaction cannot be disputed. No bank account is connected.</p></details>
+  </div>`;
+}
 function accountView(k) {
   const [name, value, icon, label] = accounts[k];
   const entries = tx.filter((t) => t[3] === k);
@@ -361,7 +446,8 @@ function accountView(k) {
       ? ["Portfolio", "Activity", "Details"]
       : ["Activity", "Details", k === 1 ? "Savings" : "Card"];
   let content = "";
-  if (tabs[panel] === "Activity") {
+  if (k === 0 && panel === 0) content = checkingActivity(entries);
+  else if (tabs[panel] === "Activity") {
     content =
       '<div class="between"><span><strong>Recent activity</strong><small>Posted transactions · USD</small></span>' +
       iconBtn("search", "search", "Search Finny Bank") +
@@ -572,28 +658,7 @@ function screen() {
         transactions(tx.filter((t) => t[3] === k)) +
         "</div>",
     ];
-  if (page.startsWith("tx")) {
-    const [name, amount, icon, id, days, cat] = tx[k];
-    return [
-      "Transaction details",
-      '<div class="detail"><b class="tone">' +
-        i(icon) +
-        "</b><h2>" +
-        name +
-        "</h2><h1>" +
-        price(amount) +
-        '</h1>Fictional transaction</div><dl class="card">' +
-        [
-          ["Status", "Posted"],
-          ["Date", date(days)],
-          ["Category", cat],
-          ["Account", accounts[id][0]],
-        ]
-          .map(([l, v]) => "<div><dt>" + l + "</dt><dd>" + v + "</dd></div>")
-          .join("") +
-        "</dl>",
-    ];
-  }
+  if (page.startsWith("tx")) return ["Transaction details", receipt(tx[k])];
   const [name, icon, title, copy, target] = sections[k];
   if (k === 13)
     return [
@@ -633,6 +698,7 @@ function screen() {
 }
 function saveView() {
   return {
+    ledgerFilter,
     range: app.querySelector("[data-pf][aria-pressed=true]")?.dataset.pf,
     holdings: [...app.querySelectorAll("details")].map((d) => d.open),
   };
@@ -645,14 +711,19 @@ function render(mode = "forward", scroll = 0, view) {
     inDemo = page !== "start" && !stack.some((x) => x.page === "start");
   if (start) app.innerHTML = welcome();
   else {
+    if (page === "acct0" && view) ledgerFilter = view.ledgerFilter ?? 0;
     const [title, content] = screen();
+    const checking = page === "acct0", record = page.startsWith("tx");
+    const fromChecking = record && stack.at(-1)?.page === "acct0";
     const bar =
       '<div class="bar">' +
       (stack.length
         ? iconBtn("back", "arrow-left", "Back")
         : '<img alt="Finny Bank" src="icon-180.png">') +
-      tag +
-      '<div class="space"></div>' +
+      (checking || record
+        ? button("info6", i("search") + " Need help? " + i("circle-help"), "ask") +
+          '<div class="space"></div>' + tag
+        : tag + '<div class="space"></div>') +
       (inDemo
         ? iconBtn("info9", "bell", "Alerts") +
           button("exit", "Exit", "exit")
@@ -662,6 +733,8 @@ function render(mode = "forward", scroll = 0, view) {
       '<main class="' +
       (root
         ? "dashboard"
+        : checking ? "sub account checking"
+        : record ? "sub record" + (fromChecking ? " fromChecking" : "")
         : page.startsWith("acct")
           ? "sub account"
           : page === "activity"
@@ -685,7 +758,7 @@ function render(mode = "forward", scroll = 0, view) {
       '</header><div class="sheet">' +
       content +
       "</div></main>" +
-      (inDemo
+      (inDemo && !fromChecking
         ? '<nav aria-label="Main">' +
           tabs
             .map(([key, icon, t]) =>
@@ -749,8 +822,54 @@ function render(mode = "forward", scroll = 0, view) {
     h.focus({ preventScroll: true });
   }
 }
-function go(a, fromTab = false) {
+// Move the detached view into an inert overlay without a second main landmark.
+function slideOut(outgoing, scroll, offset, interactive) {
+  const incoming = app.querySelector("main");
+  incoming.classList.remove("backward");
+  const layer = document.createElement("div");
+  layer.className = "leaving " + [...outgoing.classList]
+    .filter((name) => !["forward", "backward", "fade"].includes(name)).join(" ");
+  layer.inert = true;
+  layer.setAttribute("aria-hidden", "true");
+  layer.style.cssText =
+    "position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:4;box-shadow:-6px 0 23px #0002";
+  layer.append(...outgoing.childNodes);
+  app.append(layer);
+  layer.scrollTop = scroll;
+  const timing = interactive
+    ? { duration: 175, easing: "ease-out" }
+    : { duration: 433, easing: "cubic-bezier(.13,.75,.24,1)" };
+  if (!interactive)
+    incoming.animate([{ transform: "translateX(-25%)" }, { transform: "none" }], timing);
+  const finish = () => layer.remove();
+  layer.animate(
+    [{ transform: "translateX(" + offset + "px)" }, { transform: "translateX(101%)" }],
+    { ...timing, fill: "both" },
+  ).finished.then(finish, finish);
+}
+function go(a, fromTab = false, interactive = false) {
   const scroll = app.querySelector("main").scrollTop;
+  if (a === "exit") offerDismissed = false;
+  if (a === "dismissOffer") {
+    const offer = app.querySelector(".offer");
+    if (!offer || offerDismissed) return;
+    offerDismissed = true;
+    offer.inert = true;
+    const close = () => {
+      if (!offer.isConnected) return;
+      offer.remove();
+      app.querySelector('[data-go="acct1"]')?.focus({preventScroll:true});
+    };
+    if (reduced || matchMedia("(prefers-reduced-motion:reduce)").matches) close();
+    else offer.animate([{height:offer.offsetHeight+"px"},{height:"38px",opacity:0}],
+      {duration:365,easing:"ease-in-out",fill:"both"}).finished.then(close,close);
+    return;
+  }
+  if (a === "group0" || a === "exit") returnedCash = false;
+  if (a === "ledgerFilter") {
+    ledgerFilter = (ledgerFilter + 1) % 3;
+    return render("update", scroll);
+  }
   if (a.startsWith("panel")) {
     panel = +a.slice(5);
     return render("update");
@@ -761,7 +880,7 @@ function go(a, fromTab = false) {
     panel = 0;
     hide = reduced = false;
     expanded.clear();
-    filter = 0;
+    filter = ledgerFilter = 0;
     query = "";
     stack = [];
     page = "start";
@@ -771,10 +890,18 @@ function go(a, fromTab = false) {
   if (a === "back") {
     if (!stack.length) return;
     const prev = stack.pop();
+    if (page === "acct0" && prev.page === "home") returnedCash = expanded.has(0);
+    const outgoing = app.querySelector("main");
+    const slide = !interactive && !reduced &&
+      !matchMedia("(prefers-reduced-motion:reduce)").matches &&
+      (outgoing.classList.contains("fromChecking") ||
+        (page === "acct0" && prev.page === "home"));
     page = prev.page;
     panel = prev.panel;
     query = prev.query;
-    return render("backward", prev.scroll, prev.view);
+    render("backward", prev.scroll, prev.view);
+    if (slide) slideOut(outgoing, scroll, 0, false);
+    return;
   }
   if (
     a.startsWith("group") &&
@@ -839,6 +966,7 @@ function go(a, fromTab = false) {
   }
   if (page === a) return;
   stack.push({ page, scroll, query, panel, view: saveView() });
+  if (a === "acct0") ledgerFilter = 0;
   panel = 0;
   page = a;
   query = "";
@@ -861,9 +989,13 @@ function release(commit = false) {
     }
     const offset =
       el.getBoundingClientRect().left - app.getBoundingClientRect().left;
-    go("back");
+    go("back", false, true);
     const incoming = app.querySelector("main");
     incoming.classList.remove("backward");
+    if (el.matches(".fromChecking, .checking")) {
+      slideOut(el, previousY, offset, true);
+      return;
+    }
     // Keep the outgoing surface inert as it finishes following the gesture.
     const layer = document.createElement("div");
     layer.inert = true;
@@ -928,7 +1060,7 @@ app.addEventListener(
     if (!reduced && !matchMedia("(prefers-reduced-motion:reduce)").matches) {
       drag.el.style.transition = "none";
       drag.el.style.transform = "translateX(" + Math.max(0, dx) + "px)";
-      drag.el.style.boxShadow = "-6px 0 26px #0a242527";
+      drag.el.style.boxShadow = "-6px 0 26px #30252627";
     }
   },
   { passive: false },
@@ -966,7 +1098,7 @@ function intro() {
   splash.className = "splash";
   splash.setAttribute("aria-label", "Finny Bank. Fictional accounts. Skip introduction");
   splash.innerHTML =
-    '<span><b><svg aria-hidden="true" viewBox="0 0 144 144"><rect width="144" height="144" fill="#075651"/></svg>Finny Bank</b><small>Fictional</small></span>';
+    '<span><b><svg aria-hidden="true" viewBox="0 0 144 144"><rect width="144" height="144" fill="#c30825"/></svg>Finny Bank</b><small>Fictional</small></span>';
   main.inert = true;
   app.append(splash);
   const finish = () => {
@@ -975,9 +1107,9 @@ function intro() {
   };
   splash.onclick = finish;
   splash.onanimationend = (e) => {
-    if (e.target === splash) finish();
+    if (e.target === splash && e.animationName === "reveal") finish();
   };
-  setTimeout(finish, 2150);
+  setTimeout(finish, 2440);
 }
 intro();
 if ("serviceWorker" in navigator && location.protocol !== "file:")

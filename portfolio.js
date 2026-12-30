@@ -68,7 +68,7 @@ function portfolio() {
         <defs><linearGradient id="pf-fill" x2="0%" y2="100%">
           <stop stop-color="#b2a4ed" stop-opacity=".72"/><stop offset="1" stop-color="#eae4ff" stop-opacity=".22"/>
         </linearGradient></defs>
-        <path d="M4 22H296 M4 65H296 M4 108H296" stroke="#eef0f1"/>
+        <path d="M4 22H296 M4 65H296 M4 108H296" stroke="#f6edee"/>
         <polygon points="4,130 ${points} 296,130" fill="url(#pf-fill)"/>
         <path d="M4 ${y(0)}H296" stroke="#a49fb6" stroke-dasharray="3 4"/>
         <polyline points="${points}" stroke="#7760c3" fill="none" stroke-linejoin="round"/>

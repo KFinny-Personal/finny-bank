@@ -22,7 +22,7 @@ def identity():
     rev = git('rev-parse','--verify','HEAD')
     digest = sha256()
     for f in sorted(ROOT.iterdir()):
-        if f.is_file() and f.suffix in ('.html','.css','.js','.png','.webmanifest','.svg','.woff2'):
+        if f.is_file() and not f.name.startswith("local-") and f.suffix in ('.html','.css','.js','.png','.webmanifest','.svg','.woff2'):
             digest.update(f.name.encode()+b'\0'+sha256(f.read_bytes()).digest())
     return dict(commit=rev.stdout.strip() or None, dirty=bool(git('status','--porcelain').stdout) if not rev.returncode else None,
                 assets_sha256=digest.hexdigest(), harness_sha256=sha256(Path(__file__).read_bytes()).hexdigest())

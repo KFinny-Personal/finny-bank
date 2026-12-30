@@ -6,11 +6,11 @@
   border-radius: 18px;
   background: white;
   margin: 14px 0;
-  box-shadow: 0 3px 12px #143f3b0b;
+  box-shadow: 0 3px 12px #3025260b;
 }
 .pf-panel h3 {
   margin: 0;
-  color: #132e31;
+  color: #2b2524;
 }
 .pf-line {
   display: flex;
@@ -27,10 +27,10 @@
 }
 .pf-line strong {
   font-size: 15px;
-  color: var(--green);
+  color: var(--accent);
 }
 .pf-up {
-  color: #076958;
+  color: #c30825;
 }
 .pf-down {
   color: #a43c44;
@@ -63,7 +63,7 @@
   color: #463381;
 }
 .pf-stock {
-  border-top: 1px solid #e9efee;
+  border-top: 1px solid #f6edee;
   margin-top: 12px;
   padding-top: 12px;
 }
@@ -109,15 +109,15 @@
   display: block;
   width: 100%;
   height: 95px;
-  fill: #64ada6;
+  fill: #bd4358;
   margin-bottom: 6px;
 }
 .pf-bars > div:last-child .pf-bar {
-  fill: #09635c;
+  fill: #c30825;
 }
 .pf-bars small {
   font-size: clamp(10px, 2.85vw, 12px);
-  color: #173a39;
+  color: #2b2524;
 }
 @media (max-width: 365px) {
   .pf-panel {
@@ -174,11 +174,11 @@
 }
 .account .pf-bar {
   position: relative;
-  fill: #4c97a4;
+  fill: #bd4358;
   margin-bottom: 12px;
 
 }
-.account .pf-bars > div:last-child .pf-bar { fill: #106a77; }
+.account .pf-bars > div:last-child .pf-bar { fill: #c30825; }
 .account .pf-bars small {
   color: #302c29;
   font-size: clamp(10px, 3.1vw, 13px);
@@ -199,7 +199,7 @@
   height: 30px;
   margin-bottom: 28px;
   border-radius: 15px;
-  background: linear-gradient(90deg, #16798b 57.37%, #8170a9 57.37% 88.42%, #d69154 88.42%);
+  background: linear-gradient(90deg, #c30825 57.37%, #8170a9 57.37% 88.42%, #d69154 88.42%);
 }
 .account .pf-wrap + .article dl > div {
   min-height: 74px;
@@ -214,7 +214,7 @@
   height: 10px;
   margin-right: 8px;
   border-radius: 50%;
-  background: #16798b;
+  background: #c30825;
 }
 .account .pf-wrap + .article dl div:nth-child(2) dt::before { background: #8170a9; }
 .account .pf-wrap + .article dl div:nth-child(3) dt::before { background: #d69154; }

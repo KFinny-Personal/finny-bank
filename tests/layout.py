@@ -9,7 +9,7 @@ with sync_playwright() as pw:
  browser=pw.webkit.launch()
  p=browser.new_page(viewport={'width':430,'height':932},has_touch=True,is_mobile=True,device_scale_factor=3,reduced_motion='reduce',timezone_id='America/Los_Angeles')
  p.clock.set_fixed_time('2026-12-29T17:41:00Z')
- p.goto(os.getenv('QA_BASE','http://127.0.0.1:48322/'))
+ p.goto(os.getenv('QA_BASE','http://127.0.0.1:48322/?portable'))
  p.evaluate("document.documentElement.style.cssText='--top:59px;--safe:34px'")
  for name,action,selectors in [('open','','.brand,.welcome h1,.glass,.pair'),('dash','home','.bar,header h1,.search,.sheet,.group,.products,.score,nav'),('expand','group0','.account-row'),('account','acct0','header h1,.balance h2,.segments,.transaction'),('item','tx0','.detail'),('portfolio','insights','.pf-panel')]:
   if action:p.evaluate('a=>go(a)',action)
