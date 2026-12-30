@@ -377,7 +377,7 @@ function accountView(k) {
       feature() +
       "<h3>Account shortcuts</h3>" +
       list([5, 6]);
-  } else if (tabs[panel] === "Portfolio") content = portfolio() + list([14]);
+  } else if (tabs[panel] === "Portfolio") content = portfolio() + allocationSummary() + list([14, 3, 4]);
   else if (tabs[panel] === "Details")
     content =
       '<h3>Account overview</h3><dl class="card">' +
@@ -603,16 +603,7 @@ function screen() {
   if (k === 14)
     return [
       name,
-      `<section class="card article"><h2>Allocation</h2><p>Fictional portfolio · USD</p><div class="mix" aria-hidden="true"></div><dl>${[
-        ["Domestic stocks", 15000.34],
-        ["International stocks", 8120.59],
-        ["Bonds", 3028],
-      ]
-        .map(
-          ([label, amount]) =>
-            "<div><dt>" + label + "</dt><dd>" + price(amount) + "</dd></div>",
-        )
-        .join("")}</dl></section>` + list([3, 4]),
+      allocationSummary() + list([3, 4]),
     ];
   if (k === 7) return [name, settings()];
   if (k === 5) return [name, list([7, 4, 9, 6])];
@@ -979,3 +970,16 @@ if ("serviceWorker" in navigator && location.protocol !== "file:")
   navigator.serviceWorker
     .register("./sw.js")
     .catch(() => console.warn("Offline cache unavailable"));
+
+function allocationSummary() {
+  return `<section class="card article"><h2>Allocation</h2><p>Fictional portfolio · USD</p><div class="mix" aria-hidden="true"></div><dl>${[
+    ["Domestic stocks", 15000.34],
+    ["International stocks", 8120.59],
+    ["Bonds", 3028],
+  ]
+    .map(
+      ([label, amount]) =>
+        "<div><dt>" + label + "</dt><dd>" + price(amount) + "</dd></div>",
+    )
+    .join("")}</dl></section>`;
+}
