@@ -1,5 +1,6 @@
-// All scenario inputs stay in this page. Calculations use integer cents.
+// Store only applied public preview inputs. Recompute cents on every open.
 const scenario = (() => {
+  const storageKey="finny-bank:what-if:v1";
   let active;
   const blank=()=>({cash:["","",""],mode:"target",target:"",factor:"",base:"",stocks:[]});
   const draft=()=>active ? structuredClone(active.input) : blank();
@@ -68,11 +69,48 @@ const scenario = (() => {
     const holdings=allocate(stocks,target,original);
     return {input,values:[...cash,target],holdings};
   }
+  function restore(){
+    active=null;
+    if(!profile?.preview) return;
+    try {
+      const saved=JSON.parse(localStorage.getItem(storageKey));
+      const text=v=>typeof v==="string";
+      if(!saved || !Array.isArray(saved.cash) || !saved.cash.every(text) ||
+         !Array.isArray(saved.stocks) || !saved.stocks.every(s=>s && text(s.symbol) && text(s.value)) ||
+         ![saved.target,saved.factor,saved.base].every(text)) return;
+      const {cash,mode,target,factor,base,stocks}=saved;
+      if((mode!=="factor" && (factor || base)) || (mode!=="target" && target) ||
+         (stocks.length && base)) return;
+      active=calculate({cash,mode,target,factor,base,stocks:stocks.map(({symbol,value})=>({symbol,value}))});
+    } catch {
+      // An invalid or inaccessible saved draft must never block opening accounts.
+      active=null;
+    }
+  }
   function apply(data){
-    active=calculate(data);
+    const next=calculate(data);
+    if(profile?.preview){
+      try {
+        const payload=JSON.stringify(next.input);
+        localStorage.setItem(storageKey,payload);
+        if(localStorage.getItem(storageKey)!==payload) throw Error();
+      }
+      catch { throw Error("Couldn’t save changes on this device. Check site storage and try again."); }
+    }
+    active=next;
     clearOldViews();
   }
-  function reset(){active=null;clearOldViews()}
+  function close(){active=null;clearOldViews()}
+  function reset(){
+    if(profile?.preview){
+      try {
+        localStorage.removeItem(storageKey);
+        if(localStorage.getItem(storageKey)!==null) throw Error();
+      }
+      catch { throw Error("Couldn’t reset saved amounts. Check site storage and try again."); }
+    }
+    close();
+  }
   function holdingsView(){
     if(!active?.holdings.length) return '<p>Holdings and historical prices unavailable.</p>';
     return '<div class="allocation"><h3>Holdings</h3>'+active.holdings.map(h=>
@@ -100,6 +138,6 @@ const scenario = (() => {
       '<svg viewBox="0 0 334 70" aria-hidden="true"><polyline fill="none" stroke="#644795" stroke-width="2" points="'+line+'"/></svg>'+
       '<details><summary>View all dates</summary>'+points.map(p=>'<div><span>'+p.day+'</span><b>'+price(p.cents/100)+'</b></div>').join("")+'</details></section>';
   }
-  return {draft,calculate,apply,reset,holdingsView,chart,series,
+  return {draft,calculate,apply,restore,close,reset,holdingsView,chart,series,
     get enabled(){return !!active},value(id){return active?.values[id]??profile.values[id]}};
 })();

@@ -1,20 +1,20 @@
-const cacheName = "finny-bank-demo-" + self.registration.scope + "-32";
+const cacheName = "finny-bank-demo-" + self.registration.scope + "-33";
 const files = [
   "./",
-  "portfolio.css", "scenario.js", "scenario-editor.js", "scenario.css",
+  "portfolio.css", "scenario.js?r=33", "scenario-editor.js?r=33", "scenario.css",
   "index.html",
   "app.css?r=32",
   "lato-400.woff2",
   "lato-600.woff2",
   "lato-700.woff2",
 
-  "app.js?r=32",
+  "app.js?r=33",
   "broker.js?r=32", "broker.css",
   "services.js", "services.css",
   "security.js", "security.css",
   "worth.js?r=32", "worth.css",
-  "market.js", "market.css", "explore.js", "explore.css", "checking.js", "support.js", "support.css", "motion.js",
-  "icons.js", "appearance.js?r=32", "finny-wordmark.svg?r=32", "deposit.js?r=32", "menu.js?r=32", "menu.css", "deposit.css?r=32", "launch.css?r=32",
+  "market.js", "market.css", "explore.js", "explore.css", "checking.js", "support.js?r=33", "support.css", "motion.js",
+  "icons.js", "appearance.js?r=33", "finny-wordmark.svg?r=32", "deposit.js?r=32", "menu.js?r=32", "menu.css", "deposit.css?r=32", "launch.css?r=32",
   "landscape.svg",
   "manifest.webmanifest?r=32",
   "finny-180.png",

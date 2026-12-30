@@ -1,4 +1,4 @@
-// The rendered controls own the draft. Only Apply and Reset touch session state.
+// The rendered controls own the draft. Only Apply and Reset change saved amounts.
 const scenarioEditor = (() => {
   const attr = value => String(value ?? "").replaceAll("&","&amp;").replaceAll('"',"&quot;")
     .replaceAll("<","&lt;").replaceAll(">","&gt;");
@@ -74,10 +74,7 @@ const scenarioEditor = (() => {
     const button = event.target.closest("main #scenarioEditor button:is([data-scenario],[data-factor])");
     if (!button) return;
     const editor = button.closest("#scenarioEditor");
-    if (hide) {
-      if(button.dataset.scenario==="reset"){scenario.reset();go("home")}
-      return;
-    }
+    if (hide && button.dataset.scenario!=="reset") return;
     const error = editor.querySelector(".scError");
     const action = button.dataset.scenario;
     error.hidden = true;
@@ -113,13 +110,15 @@ const scenarioEditor = (() => {
   });
 
   return function scenarioEditor() {
-    if(hide) return '<div id="scenarioEditor"><h1>What-if balances</h1><p>Amounts are hidden. Show them to edit your balances.</p>'+button("hide","Show amounts","scReveal")+'<button type="button" data-scenario="reset">Reset</button></div>';
+    if(hide) return '<div id="scenarioEditor"><h1>What-if balances</h1><p>Amounts are hidden. Show them to edit your balances.</p>'+button("hide","Show amounts","scReveal")+'<p role="alert" tabindex="-1" class="scError" hidden></p><button type="button" data-scenario="reset">Reset</button></div>';
     const draft = scenario.draft();
     const root = document.createElement("div");
     root.id = "scenarioEditor";
     const options = [["target","Target"],["factor","Multiplier"],["stocks","Stocks"]];
     root.innerHTML =
-      '<h1>What-if balances</h1><p>Finny Bank preview · Changes last until reset, exit or reload. Your records stay unchanged.</p>' +
+      '<h1>What-if balances</h1><p>' + (profile.preview
+        ? 'Apply saves your changes in this browser or installed app until you choose Reset. Your records stay unchanged.'
+        : 'Changes last until you exit or reload. Your records stay unchanged.') + '</p>' +
       '<section><h2>Cash balances</h2><p>Enter amounts in USD. Leave a field blank to keep its original balance.</p>' +
       [0,1,2].map(index => '<label class="scLine"><span>' +
         String(accounts[index] || "Cash account " + (index+1)).replaceAll("<","&lt;").replaceAll(">","&gt;") +

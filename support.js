@@ -21,7 +21,7 @@ function supportInfo(page) {
 
 const legalTopics = [
   ["Security, Privacy, Cookies & Legal", "Never enter a password, PIN or verification code in Finny Bank. This independent preview has no bank sign-in. Keep any private history link to yourself."],
-  ["Notice of Data Collection", "The preview caches app files for offline use and remembers whether you’ve seen the introduction in this session. Exit the preview when you’re done viewing history."],
+  ["Notice of Data Collection", "The preview caches app files for offline use and remembers whether you’ve seen the introduction in this session. Applied What-if amounts and stock entries stay in this browser or installed app after sign-off. Choose Reset in What-if balances to remove them. Private history link edits last only for the session."],
   ["Do Not Sell or Share My Personal Information", "This example shows where a privacy choice would appear. It cannot submit a privacy request or change preferences with any company."],
   ["Online Access Agreement", "Finny Bank lets you explore a sample interface. No account opens and no agreement takes effect when you use this preview."],
   ["ESIGN Consent to Use Electronic Records and Signatures", "This preview cannot collect your signature or record consent to electronic delivery."],

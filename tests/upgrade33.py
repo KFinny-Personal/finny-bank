@@ -1,10 +1,10 @@
-"""From repository root, check a warm Pages 31 installation against the working candidate."""
+"""From repository root, check a warm Pages 32 installation against the working candidate."""
 from pathlib import Path
 import http.server, subprocess, threading
 from playwright.sync_api import sync_playwright
 
-prior='bb807751573f63e3c366de42332fe1ede3f40afa'
-changed=['index.html','sw.js','app.js','app.css','menu.js','launch.css','broker.js','worth.js','finny-bank.svg']
+prior='bfda0acdd071d9669a8a7eef951d5eda9afc0273'
+changed=['index.html','sw.js','app.js','scenario.js','scenario-editor.js','appearance.js','support.js']
 old={name:subprocess.check_output(['git','show',prior+':'+name]) for name in changed}
 class Shell(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
@@ -36,10 +36,10 @@ with sync_playwright() as pw:
   p.goto('http://127.0.0.1:%d/'%server.server_port)
   poll('!!navigator.serviceWorker.controller')
   p.evaluate('caches.open("unrelated")')
-  assert p.evaluate('async()=> (await caches.keys()).some(k=>k.endsWith("-31"))')
+  assert p.evaluate('async()=> (await caches.keys()).some(k=>k.endsWith("-32"))')
   server.previous=False
   p.evaluate('async()=>{await (await navigator.serviceWorker.ready).update()}')
-  poll('async()=> (await caches.keys()).some(k=>k.endsWith("-32"))&& !(await caches.keys()).some(k=>k.endsWith("-31"))')
+  poll('async()=> (await caches.keys()).some(k=>k.endsWith("-33"))&& !(await caches.keys()).some(k=>k.endsWith("-32"))')
   assert p.evaluate('async()=> (await caches.keys()).includes("unrelated")')
   server.shutdown();server.server_close()
   p.reload()
@@ -51,5 +51,13 @@ with sync_playwright() as pw:
   p.locator('[name=cash0]').fill('15')
   p.locator('[data-scenario=apply]').tap()
   assert p.evaluate('scenario.enabled && balanceCents(0)===1500')
-  print(engine.name,'v31 to v32 offline editor passed',flush=True)
+  p.reload()
+  p.locator('.primary').tap()
+  assert p.evaluate('scenario.enabled && balanceCents(0)===1500')
+  p.locator('.scenarioEdit').tap()
+  p.locator('[data-scenario=reset]').tap()
+  p.reload()
+  p.locator('.primary').tap()
+  assert p.evaluate('!scenario.enabled && balanceCents(0)===825000')
+  print(engine.name,'v32 to v33 offline editor, restore and reset passed',flush=True)
   b.close()

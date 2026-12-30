@@ -20,7 +20,7 @@ with sync_playwright() as pw:
    p.wait_for_timeout(140)
   def go(a):tap('[data-go="'+a+'"]')
   tap('.primary')
-  assert p.locator('.noticeCount').count()==2 and p.locator('.tag').is_visible()
+  assert p.locator('.noticeCount').count()==2 and not p.locator('.dashboard .tag,.scenarioBadge').count()
   assert p.evaluate('tx.length===1076 && document.querySelector("main").scrollWidth===430')
   for a in ['infoCredit','info0','info1','info2','info15','info9']:
    go(a);assert p.evaluate('page')==a;go('back')

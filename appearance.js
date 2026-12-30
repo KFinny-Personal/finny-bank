@@ -1,4 +1,4 @@
-// Only appearance assets can survive a page reload. The history key is never stored.
+// Appearance assets are stored separately from What-if inputs. The history key is never stored.
 const themeSlot = 'finny-bank:local-appearance:1';
 let localFaces = [], sceneURL;
 async function applyAppearance(assets) {

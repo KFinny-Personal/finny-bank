@@ -62,6 +62,7 @@ function openHistory() {
   accounts=checkingSnapshot.names.map(escapeText);
   profile={names:accounts, groups:["Business Accounts","Personal Accounts"],
     values:sampleBalances.map((fallback,id)=>checkingSnapshot.values[id]??fallback), preview:true, mapping, notices:{alerts:6,help:4}};
+  scenario.restore();
   tx=checkingSnapshot.rows.map(([acct,row,day,label,cents])=>{
     const amount=cents/100;
     const raw=[day,label,amount.toFixed(2),"","Posted"];
@@ -507,7 +508,7 @@ function screen() {
       info10:["Account activity","Open Cash Accounts and select a checking account. For the full list, choose See all transactions. Balances in the preview are examples. Use What-if balances in Menu to adjust them."],
       info11:["Privacy","The checking activity on this site is public. Hide amounts changes the display only."],
       info16:["Explore accounts","The dashboard groups cash accounts, investments and credit. Open a group to see the account snapshot."],
-      info17:["Account history","Open Accounts to browse posted transactions. This preview uses sample balances and public transaction activity. No live accounts are connected."],
+      info17:["Account history","Open Accounts to browse posted transactions. Starting amounts are illustrative. The transaction list is public. No live accounts are connected."],
 
       info0:["Checking","Expand Cash Accounts to view checking balances."],
       info1:["Savings & CDs","No savings activity available."],
@@ -568,7 +569,7 @@ function render(mode = "forward", scroll = 0, view) {
     const [title, content] = screen();
     const checking = page.startsWith("acct") && entriesFor(+page.slice(4)).length>0,
       record = page.startsWith("tx");
-    const tag = '<span class="tag">'+(profile?.preview && root ? "Sample balances" : "Preview")+'</span>';
+    const tag = root && profile?.preview && !scenario.enabled ? "" : '<span class="tag">Preview</span>';
     const fromChecking = record && /^(acct|more|activity|search)/.test(stack.at(-1)?.page);
     const menu = page==="menu", support = page==="scenario" || /^info3[012357]$/.test(page) || page==="info13" || page==="payments";
     const quick = menu || support || page==="explore";
@@ -739,7 +740,7 @@ function go(a, fromTab = false, interactive = false) {
   }
   if(a==="info39") return openLegal();
   if(page==="start" && a==="home")return openHistory();
-  if(a==="exit"){scenario.reset();historyKey=null;tx=[];profile=null;accounts=[];}
+  if(a==="exit"){scenario.close();historyKey=null;tx=[];profile=null;accounts=[];}
   const scroll = app.querySelector("main").scrollTop;
   if (a === "ledgerFilter") {
     ledgerFilter = (ledgerFilter + 1) % 3;

@@ -1,4 +1,10 @@
-# Pages r32 · What-if balances and Finny wordmark
+# Pages r33 · Saved What-if inputs
+
+Based on bfda0ac. Supersedes the r32 default badge and session-only behavior for the regular Accounts route. No default dashboard tag. Edited views retain the pinned What-if marker. Apply stores only the editor input in versioned site storage. Account entry validates the draft and recomputes totals in cents. Sign off clears runtime state. Reset removes the saved draft. Private-link views remain memory-only. Imported history and the starting figures are unchanged. Client data never needs a Git operation.
+
+Run node tests/storage.cjs and node tests/scenario_math.cjs for storage failures, isolation and arithmetic. Run tests/scenario.py, tests/direct_history.py and tests/public_preview.py against loopback with a trailing slash. Run python3 tests/upgrade33.py with bfda0ac in local history for cache replacement and offline reopen after Apply and Reset. Acceptance requires no default badge, an active What-if badge, successful close and restore, no draft leakage, no compounding, verified reset and no false success after storage failures. Verify hosted files and taps after deployment. Use a follow-up commit for any repair. No additional service or paid infrastructure. Agent and runtime costs unknown. The installation on physical hardware needs separate verification.
+
+# Historical Pages r32 · What-if balances and Finny wordmark
 
 The no-file public route uses earlier illustrative amounts from e7f6432 for missing values. The checking data file stays byte-identical to bb80775. A pinned label distinguishes sample balances and What-if mode. Menu opens the editor and the brokerage household view. Accounts no longer displays file names or an extra brokerage link. Session edits are held only in memory. Reset, sign-off and reload restore the starting values. Blank fields keep the original value. Hidden amounts also hide editor fields. Historical cash calculations remain hypothetical. No asset or historical stock prices are inferred.
 

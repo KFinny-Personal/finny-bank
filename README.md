@@ -4,7 +4,9 @@
 
 Choose **Open accounts → Cash Accounts**, then either checking account. Tap a charge for details and use Back or swipe from the left edge. **See all transactions** opens the complete list. No access file, password or sign-in is required.
 
-**Menu → What-if balances** changes the sample cash and portfolio amounts for the current session. Enter one or more amounts, then tap **Apply**. Tap **What-if** on Accounts to edit them again. **Reset**, sign-off and reload return to the starting amounts. Open a checking account’s **Details** tab for the calculation by posting date. Measurements and live quotes for stocks are unavailable.
+**Menu → What-if balances** lets you adjust cash amounts, the portfolio target, a multiplier or individual stock values. Tap **Apply** to save in this browser or Home Screen app. Sign-off, reopening and reload keep those edits. Tap **What-if** on Accounts to edit again. **Reset** clears the saved changes and restores the starting values. Leaving the editor without applying discards the draft.
+
+The regular preview stores those inputs in local site storage. They stay on this device, visible to anyone who can open the same browser profile. Clearing site data removes the edits. Other devices, browsers and the Home Screen installation can have separate storage. The older private link keeps edits in memory only. A checking account’s **Details** tab shows hypothetical cash by posting date. Historical stock prices and live quotes are unavailable.
 
 This website and repository are public. The two checking exports are represented by 1,076 posted transactions with dates, amounts, source rows and shortened descriptions. Anyone with the URL can read or copy them. The offline cache retains this public data. Hiding amounts only changes the display. Original exports, access keys, private credit information and separate balance snapshots are excluded from the public activity data. The dashboard starts with the original Finny preview’s sample balances. A dash means a value is unavailable. Net activity is not an account balance.
 
