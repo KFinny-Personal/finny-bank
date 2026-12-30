@@ -183,8 +183,6 @@ function welcome() {
       <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
     </div>
     <h1 id="welcomeGreeting">${title}</h1>
-    <section class="localPanel" aria-label="Finny Bank preview. No authentication.">
-      <div class="previewNotice" role="status">Finny Bank preview · No sign-in</div>
       <div class="localField userPreview" inert>
         <div><small>Username</small>${greeting().split(", ")[1].slice(0,3).toLowerCase()}*****</div>
         <svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -193,7 +191,7 @@ function welcome() {
       </div>
       <div class="localField passwordPreview" inert>Password <u>Show</u></div>
       <div class="savePreview" inert><b>${i("check")}</b>Save username</div>
-      ${button("home", "Open accounts", "primary")}
+      ${button("home", "Sign On", "primary")}
       <div class="localLinks" inert><div>Sign on with a passkey</div><div>Forgot username or password?</div></div>
     </section>
     <div class="localShortcuts">
@@ -1131,7 +1129,7 @@ function intro() {
   splash.className = "splash";
   splash.setAttribute(
     "aria-label",
-    "Finny Bank. Skip introduction",
+    "Wells Fargo. Skip introduction",
   );
   splash.innerHTML = '<div class="launchMark"><div></div><div></div></div>';
   main.inert = true;
