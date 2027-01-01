@@ -3,7 +3,7 @@ function brokerageHeader(detail=false) {
   return '<div class="investBar">' +
     button('back','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="'+(detail?'M4 4l16 16M20 4 4 20':'m17 2-10 10 10 10')+'"/></svg>', 'ivBack','aria-label="Back"')+
     button('search',i('search')+'Need help?<span>'+helpBubble()+'<b class="noticeCount" aria-hidden="true">2</b></span>','quickHelp')+
-    '<span class="scenarioBadge">What-if</span>'+
+    '<span class="scenarioBadge"> </span>'+
     alertsButton()+button('exit','Sign off','ivExit')+'</div>';
 }
 
@@ -30,14 +30,14 @@ const investmentUI = (() => {
       <defs><linearGradient id="ivArea" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#a744b1" stop-opacity=".34"/><stop offset="1" stop-color="#a744b1" stop-opacity="0"/></linearGradient></defs>
       <path d="${curve} V142 H0Z" fill="url(#ivArea)"/><path d="${curve}" stroke="#a040b0" stroke-width="2" fill="none"/><circle cx="311" cy="5" r="4" fill="#a040b0"/></svg>
       <div class="ivMonths"><span>Nov</span><span>Jan<br>2026</span><span>Mar</span><span>May</span><span>Jul</span><span>Sep</span><span>Nov</span></div>`)+
-      '</div><div class="ivTrend">Recorded shape <span>What-if history unavailable</span></div>'+
+      '</div><div class="ivTrend">Recorded shape <span>History unavailable</span></div>'+
       '<div class="ivFunds"><button disabled>'+i('banknote')+' Add funds</button><button disabled>'+i('wallet')+' Withdraw funds</button></div>'+
       '<div class="ivLine">Brokerage cash<strong>'+(cash?price(cash.cents/100):'—')+'</strong></div>'+
       '<div class="ivLine">Available for withdrawal<strong>—</strong></div>'+
       '<details data-iv="balance"><summary>See balance details</summary><div class="ivLine">Total account value<strong>'+amountFor([3])+'</strong></div>'+button('holdings','See all holdings','ivJump')+'</details></div></section>';
   }
   function income(){
-    return '<section class="ivIncome">'+heading('Estimated income','No forecast is available for these What-if positions.')+
+    return '<section class="ivIncome">'+heading('Estimated income','No forecast is available for these positions.')+
       '<div class="ivCard">'+choices('ivRange',['3 months','6 months','12 months'])+
       choices('ivFormat',['Chart','Table'])+'<div class="ivIncomePanel"></div>'+
       '<div class="ivForecast">'+['Next month','Next 3 months','Estimated annual income'].map(s=>'<div class="ivLine">'+s+'<strong>—</strong></div>').join('')+'</div>'+
@@ -45,7 +45,7 @@ const investmentUI = (() => {
       '<details class="ivCard ivRealized" data-iv="realized"><summary>Realized gain &amp; loss'+i('chevron-right')+'</summary><p>Sales and realized gains are unavailable.</p></details></section>';
   }
   function render(){
-    const account=profile.preview?'Finny Bank brokerage':accounts[3];
+    const account=profile.preview?'Brokerage Account 9624':accounts[3];
     const periods=choices('ivHorizon',['Short term','Long term']);
     return brokerageHeader()+'<div class="ivSummary"><h1>'+account+'</h1><div>Portfolio snapshot</div>'+
       '<div class="ivLabel">Total account value</div><div class="ivValue">'+amountFor([3])+'</div>'+
@@ -55,7 +55,7 @@ const investmentUI = (() => {
       button("info36","Market<br>research")+button('scenario','Manage')+'</div>'+
       '<div class="ivOverview"><details class="ivCustomize" data-iv="custom"><summary>Customize</summary>'+
       ['Performance','Balances','Estimated income'].map((label,k)=>'<label><input type="checkbox" data-section="'+k+'" checked> '+label+'</label>').join('')+'</details>'+
-      '<section class="ivPerformance">'+heading('Performance','The recording doesn’t provide the historical cash flows needed to calculate What-if returns.')+
+      '<section class="ivPerformance">'+heading('Performance','The recording doesn’t provide the historical cash flows needed to calculate returns.')+
       '<div class="ivCard">'+periods+'<div class="ivTerms">'+termRows(0)+'</div></div></section>'+
       balances()+income()+investmentBreakdown()+'</div></div>';
   }
