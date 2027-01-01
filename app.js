@@ -601,7 +601,7 @@ function render(mode = "forward", scroll = 0, view) {
     const [title, content] = screen();
     const checking = page.startsWith("acct") && entriesFor(+page.slice(4)).length>0,
       record = page.startsWith("tx");
-    const tag = root && (profile?.preview || scenario.enabled) ? "" : '<span class="tag">Preview</span>';
+    const tag = root && (profile?.preview || scenario.enabled) ? "" : '<span class="tag"> </span>';
     const fromChecking = record && /^(acct|more|activity|search)/.test(stack.at(-1)?.page);
     const menu = page==="menu", support = page==="scenario" || /^info3[012357]$/.test(page) || page==="info13" || page==="payments";
     const quick = menu || support || page==="explore";
